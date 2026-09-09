@@ -1,0 +1,444 @@
+{
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "add": "Add",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "clear": "Clear",
+    "loading": "Loading…"
+  },
+  "home": {
+    "subtitle": "Chat, documents, and voice — in one panel.",
+    "tools": {
+      "files": {
+        "title": "Files",
+        "description": "Upload, browse, and open files"
+      },
+      "chat": {
+        "title": "AI Chat",
+        "description": "Ask a question and continue the same thread in the panel"
+      },
+      "ocr": {
+        "title": "Image to Text",
+        "description": "Get text from images and PDFs"
+      },
+      "voice": {
+        "title": "Voice / Transcribe",
+        "description": "Turn audio and video into text"
+      }
+    },
+    "mdViewer": "MD Viewer",
+    "settings": "Settings",
+    "billing": "Buy credit"
+  },
+  "landing": {
+    "nav": {
+      "features": "What it does",
+      "useCases": "Who it’s for",
+      "how": "How it works",
+      "channels": "Start here",
+      "benchmark": "Why it’s different",
+      "sample": "Sample output"
+    },
+    "cta": {
+      "signIn": "Sign in",
+      "start": "Get started",
+      "dashboard": "Open dashboard",
+      "features": "Learn more",
+      "telegram": "Send to Telegram bot",
+      "benchmark": "Compare output"
+    },
+    "hero": {
+      "badge": "Mirza · Raw audio → clean text",
+      "title": "Turn a voice meeting into precise notes you can work with in AI",
+      "subtitle": "Send a class or meeting recording. Mirza quickly turns it into structured text — clean, searchable, ready for AI — without dropping content.",
+      "trust": {
+        "account": "No content loss",
+        "files": "Structured notes, not a messy dump",
+        "viewer": "Ready to use with AI"
+      },
+      "preview": {
+        "title": "The flow",
+        "input": "Raw input",
+        "inputHint": "Meeting voice note, lecture audio, or sound file",
+        "processing": "Transcribe + structure",
+        "output": "Clean output",
+        "outputHint": "Sectioned notes, precise, ready to ask AI and edit"
+      },
+      "files": {
+        "pdf": "PDF",
+        "audio": "Audio",
+        "image": "Image",
+        "docx": "Word",
+        "video": "Video",
+        "chat": "Ask AI"
+      }
+    },
+    "features": {
+      "overline": "Product focus",
+      "title": "From raw audio to something you can actually use",
+      "subtitle": "The goal is not “get any transcript.” The goal is output you can read, search, and ask AI about.",
+      "chat": {
+        "title": "Work with AI on the same content",
+        "description": "After conversion, ask questions on that meeting — summarize, extract points, continue."
+      },
+      "ocr": {
+        "title": "Documents are covered too",
+        "description": "PDFs and images also become clean text; the main focus stays on audio."
+      },
+      "voice": {
+        "title": "Meeting and class audio",
+        "description": "Voice notes and audio files become accurate text — content is not thrown away."
+      },
+      "convert": {
+        "title": "Usable deliverables",
+        "description": "Markdown, Word, or PDF — for studying, sharing, or next steps."
+      },
+      "links": {
+        "title": "Links and YouTube",
+        "description": "If the source is a media link, it follows the same clean-up path."
+      },
+      "files": {
+        "title": "Keep it in the panel",
+        "description": "Store outputs and come back later to work on them with AI."
+      }
+    },
+    "useCases": {
+      "overline": "Real need",
+      "title": "When you have audio, but not usable text",
+      "subtitle": "Classes, meetings, interviews share one problem: raw audio is hard to study or feed to AI.",
+      "study": {
+        "title": "Classes and lecture notes",
+        "description": "Turn a lecture voice note into sectioned notes ready for review and exams."
+      },
+      "work": {
+        "title": "Work meetings",
+        "description": "From meeting audio, get clean minutes, decisions, and follow-ups."
+      },
+      "content": {
+        "title": "Interviews and podcasts",
+        "description": "Get an accurate transcript, then ask AI for titles, summaries, or drafts."
+      }
+    },
+    "steps": {
+      "overline": "Path",
+      "title": "Three steps",
+      "one": {
+        "title": "Send the audio",
+        "description": "In Telegram, Bale, or the panel — a voice note or audio file."
+      },
+      "two": {
+        "title": "Clean conversion",
+        "description": "Transcription + structure: headings, sections, points — without dropping content."
+      },
+      "three": {
+        "title": "Continue with AI",
+        "description": "Ask questions, build final notes, or download the result."
+      }
+    },
+    "channels": {
+      "overline": "Fast start",
+      "title": "Send a voice note now",
+      "subtitle": "For most people, Telegram is the fastest path. The panel is for fuller workflows.",
+      "web": {
+        "title": "Web panel",
+        "description": "Upload files, review output, and keep working with AI in one place."
+      },
+      "telegram": {
+        "title": "Telegram bot",
+        "description": "Send the meeting voice there; get clean structured output back.",
+        "action": "Open Telegram bot"
+      },
+      "bale": {
+        "title": "Bale bot",
+        "description": "Same audio → clean text path, inside Bale.",
+        "action": "Open Bale bot"
+      }
+    },
+    "benchmark": {
+      "overline": "Output difference",
+      "title": "Raw text isn’t enough — you need usable notes",
+      "subtitle": "Typical tools return one messy paragraph. Mirza turns the same audio into structured output you can read and use with AI — without cutting content.",
+      "ours": {
+        "label": "Mirza output",
+        "badge": "Precise, sectioned notes",
+        "input": "Input: lecture voice note",
+        "s1": {
+          "title": "1. Core idea of the session",
+          "bullets": "Problem stated in plain language|Key points the speaker stressed|Examples from the discussion"
+        },
+        "s2": {
+          "title": "2. Reviewable detail",
+          "bullets": "Definitions kept separate|Discussion order preserved|Side notes not discarded"
+        },
+        "s3": {
+          "title": "3. Ready for next work",
+          "bullets": "Ask AI follow-up questions|Build final lecture notes|Make a summary or quiz"
+        }
+      },
+      "others": {
+        "overline": "Typical output elsewhere",
+        "flatLabel": "Sample raw dump",
+        "flatText": "So today we talked then they said this and that then an example then questions then we continued and basically lots of talk about the topic and then it ended and next time we continue...",
+        "genericAsr": {
+          "name": "Raw transcription",
+          "note": "Linear text; no headings, no sections, hard to study or use with AI."
+        },
+        "chatbot": {
+          "name": "General chatbot",
+          "note": "Without a careful prompt, you often get a loose summary that drops detail."
+        },
+        "foreign": {
+          "name": "Foreign meeting tools",
+          "note": "Often weak on Persian lectures and lightly structured."
+        }
+      }
+    },
+    "minutes": {
+      "overline": "Sample output",
+      "title": "From meeting audio to clean minutes",
+      "subtitle": "Same idea for work meetings: raw audio in, tidy agenda/decisions/actions out.",
+      "docTitle": "Weekly product minutes",
+      "meta": "2026-08-28 · 45 min · from audio file",
+      "badge": "Mirza sample output",
+      "attendeesTitle": "Attendees",
+      "attendees": "Mehrad (product) · Sara (eng) · Nazanin (ops)",
+      "agendaTitle": "Agenda",
+      "agenda": {
+        "1": "Audio-to-text conversion status",
+        "2": "Lecture-note and minutes quality",
+        "3": "Next week priorities"
+      },
+      "decisionsTitle": "Decisions",
+      "decisions": {
+        "1": "Keep product focus on raw audio → clean, AI-ready output.",
+        "2": "Do not drop content during conversion; add structure instead.",
+        "3": "Make Telegram the primary fast-start on the landing page."
+      },
+      "actionsTitle": "Action items",
+      "actions": {
+        "1": {
+          "owner": "Mehrad",
+          "task": "Rewrite landing around the user need",
+          "due": "Due: today"
+        },
+        "2": {
+          "owner": "Sara",
+          "task": "Monitor Persian transcription quality",
+          "due": "Due: Thursday"
+        }
+      },
+      "ctaTelegram": "Send a voice note on Telegram",
+      "ctaChannels": "Other channels"
+    },
+    "ctaBanner": {
+      "title": "Send your first voice note now",
+      "subtitle": "Give us the meeting or class audio; get clean notes you can use with AI."
+    },
+    "footer": {
+      "copy": "Raw audio → clean, AI-ready text",
+      "signIn": "Sign in",
+      "panel": "Panel",
+      "viewer": "Viewer",
+      "telegram": "Telegram"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "loadError": "Failed to load profile",
+    "loading": "Loading from USSO…",
+    "saveSuccess": "Profile saved",
+    "saveError": "Save failed",
+    "email": "Email",
+    "phone": "Phone",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "avatarUrl": "Avatar URL",
+    "identifiersTitle": "Account identifiers",
+    "identifiersSubtitle": "Identifiers registered for sign-in and account contact.",
+    "connected": "Connected",
+    "verified": "Verified",
+    "primary": "Primary",
+    "unverified": "Unverified",
+    "noIdentifiers": "No identifiers found.",
+    "identifiersLoading": "Loading identifiers…",
+    "identifiersLoadError": "Failed to load identifiers",
+    "typeEmail": "Email",
+    "typePhone": "Phone",
+    "typeUsername": "Username",
+    "typeTelegram": "Telegram",
+    "typeBale": "Bale",
+    "typeGoogle": "Google",
+    "security": {
+      "title": "Account security",
+      "subtitle": "If you signed in with OTP or a passkey, secure verification is already active. Otherwise you will be asked for OTP only when an action requires it.",
+      "channelPhone": "phone",
+      "channelEmail": "email",
+      "noStepUp": "A phone number or email is required for secure verification.",
+      "bootstrapHint": "No phone or email on this account yet. Add one first so you can change your password or set up a passkey.",
+      "contactType": "Type",
+      "contactPhone": "Phone number",
+      "contactEmail": "Email",
+      "contactRequired": "Enter a phone number or email",
+      "addContact": "Save & send code",
+      "contactAdded": "Saved — verification code sent",
+      "contactFailed": "Failed to add phone/email",
+      "noUser": "User id missing — please sign in again",
+      "stepUpHint": "A code will be sent to your {{channel}} ({{target}}).",
+      "captchaRequired": "Complete the captcha first",
+      "sendOtp": "Send verification code",
+      "resendOtp": "Resend code",
+      "otpSent": "Code sent to {{channel}}",
+      "otpFailed": "Failed to send code",
+      "otpCode": "Verification code",
+      "otpRequired": "Enter the verification code",
+      "verifyOtp": "Verify",
+      "verified": "Secure verification complete",
+      "verifiedHint": "Secure session active. You can change your password or add a passkey.",
+      "secureStepUpRequired": "Secure verification is required. Enter the OTP code; your action will retry automatically after verification.",
+      "reverify": "Verify again with OTP",
+      "verifyFailed": "Code verification failed",
+      "needVerify": "Complete OTP verification first",
+      "passwordTitle": "Password",
+      "passwordHint": "Changing the password signs you out of every session. Min 8 chars with upper/lower, number, and symbol.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "passwordPolicy": "Password does not meet policy requirements",
+      "passwordMismatch": "Passwords do not match",
+      "changePassword": "Change password",
+      "passwordChanged": "Password updated — please sign in again",
+      "passwordFailed": "Failed to change password",
+      "passkeyTitle": "Passkeys",
+      "passkeyHint": "Sign in without a password using Face ID, fingerprint, or a security key.",
+      "addPasskey": "Add passkey",
+      "passkeyAdded": "Passkey registered",
+      "passkeyFailed": "Failed to register passkey",
+      "passkeyRemoved": "Passkey removed",
+      "passkeyRemoveFailed": "Failed to remove passkey",
+      "noPasskeys": "No passkeys registered yet.",
+      "webauthnUnavailable": "This browser does not support passkeys."
+    }
+  },
+  "prompts": {
+    "title": "My prompts",
+    "subtitle": "Personal templates for chat quick actions — stored on your USSO profile.",
+    "loadError": "Failed to load",
+    "validationError": "Each prompt needs title and body",
+    "saveSuccess": "Prompts saved",
+    "saveError": "Save failed",
+    "empty": "No personal prompts yet.",
+    "createFirst": "Create first prompt",
+    "promptTitle": "Title",
+    "promptBody": "Prompt body"
+  },
+  "settingsPage": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "darkMode": "Dark mode",
+    "languageLayout": "Language & layout",
+    "language": "Language",
+    "currentLayout": "Current layout: {{direction}} — detected from system/browser language on first visit."
+  },
+  "chatDrawer": {
+    "title": "AI chat",
+    "pageHint": "Chat is available as a side panel on every page. Open it from the bottom-end button or the sidebar.",
+    "open": "Open chat",
+    "backHome": "Back to home"
+  },
+  "billing": {
+    "title": "Billing",
+    "paymentSuccess": "Payment succeeded. Refreshing balance.",
+    "paymentSuccessWithCode": "Payment succeeded ({{code}}). Refreshing balance.",
+    "paymentPending": "Payment is still pending…",
+    "paymentIncomplete": "Payment did not complete (status: {{status}}).",
+    "coinBalance": "Coin balance",
+    "postpaidMode": "Postpaid billing",
+    "remainingHeadroom": "Remaining headroom",
+    "outstandingDebt": "Outstanding debt",
+    "creditUsage": "Usage vs credit limit",
+    "creditUsageLine": "{{used}} of {{limit}}",
+    "prepaidLeftover": "Prepaid leftover: {{amount}}",
+    "creditLimitLine": "Credit limit: {{amount}}",
+    "coinWorkspaceHint": "Coin balance is for the current workspace.",
+    "walletNeedsWorkspace": "Pick a real workspace to see the accounting wallet.",
+    "loadingSaas": "Loading balance…",
+    "balanceError": "Failed to load balance",
+    "assetLine": "asset: {{asset}}",
+    "unitSuffix": " · unit: {{unit}}",
+    "overdue": "You have overdue debt; new usage is blocked until settled.",
+    "wallet": "Wallet",
+    "history": "History",
+    "historyTitle": "Transaction history",
+    "historyHint": "Accounting wallet transactions for the current workspace.",
+    "backToBilling": "Back to billing",
+    "historyColWhen": "When",
+    "historyColDescription": "Description",
+    "historyColCurrency": "Currency",
+    "historyColAmount": "Amount",
+    "historyShowing": "Showing {{shown}} of {{total}}",
+    "loadingWallet": "Loading wallet…",
+    "walletError": "Failed to load wallet",
+    "noWallet": "No wallet found.",
+    "emptyWallet": "Wallet balance is empty.",
+    "transactions": "Transactions",
+    "loadingTransactions": "Loading transactions…",
+    "transactionsError": "Failed to load transactions",
+    "noTransactions": "No transactions yet.",
+    "transactionFallback": "Wallet transaction",
+    "buyCredit": "Buy credit",
+    "buyCreditHint": "Coins for chat, image-to-text, and transcription.",
+    "coinCount": "{{count}} coins",
+    "bonusCoins": "+{{count}} bonus",
+    "bestValue": "Best value",
+    "durationDays": "{{days}} days of credit",
+    "loadingProducts": "Loading packages…",
+    "productsError": "Failed to load products",
+    "noProducts": "No active packages available.",
+    "redirecting": "Redirecting…",
+    "buy": "Buy",
+    "buyError": "Failed to start purchase",
+    "checkoutTitle": "Checkout",
+    "checkoutHint": "Choose a payment method. For crypto, send the exact amount to the address shown.",
+    "checkoutLoading": "Loading purchase…",
+    "checkoutLoadError": "Failed to load purchase",
+    "checkoutMissing": "Purchase id is missing from the URL.",
+    "checkoutAmount": "Order amount",
+    "chooseMethod": "Payment method",
+    "payCard": "Pay by card ({{ipg}})",
+    "payCrypto": "Pay with crypto",
+    "cryptoNetworkLabel": "Network",
+    "cryptoPayTitle": "Crypto payment",
+    "cryptoWaiting": "Waiting for the on-chain transfer. Keep this page open.",
+    "cryptoNetwork": "Network: {{network}}",
+    "copyAddress": "Copy address",
+    "copied": "Copied",
+    "noPaymentMethods": "No payment methods are available for this purchase."
+  },
+  "profilePopover": {
+    "defaultUser": "User",
+    "profile": "Profile",
+    "profileDesc": "Linked accounts, phone, email",
+    "prompts": "My prompts",
+    "promptsDesc": "Personal chat prompt templates",
+    "settings": "Settings",
+    "settingsDesc": "Language, theme, display",
+    "billing": "Billing",
+    "billingDesc": "Balance, usage history",
+    "support": "Contact support",
+    "supportDesc": "Chat or submit a ticket",
+    "logout": "Logout"
+  },
+  "workspacesPopover": {
+    "title": "Workspaces",
+    "switchFailed": "Could not switch workspace",
+    "loadFailed": "Could not load workspaces",
+    "empty": "No shared workspaces yet",
+    "create": "New workspace",
+    "createName": "Workspace name",
+    "createSubmit": "Create",
+    "createCancel": "Cancel",
+    "createSuccess": "Workspace created",
+    "createFailed": "Could not create workspace"
+  }
+}

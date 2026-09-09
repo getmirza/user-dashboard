@@ -1,0 +1,18 @@
+{
+  "subheaders": {
+    "overview": "نمای کلی",
+    "ai": "هوش مصنوعی",
+    "account": "حساب کاربری"
+  },
+  "items": {
+    "home": "خانه",
+    "myFiles": "فایل‌های من",
+    "chat": "چت",
+    "imageToText": "تصویر به متن",
+    "voice": "صدا / رونویسی",
+    "profile": "پروفایل",
+    "myPrompts": "پرامپت‌های من",
+    "billing": "صورتحساب",
+    "settings": "تنظیمات"
+  }
+}

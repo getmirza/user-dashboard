@@ -1,0 +1,444 @@
+import { CONFIG } from 'src/global-config';
+
+import { purgeLegacyAccessToken } from 'src/lib/auth-token';
+
+// ----------------------------------------------------------------------
+// Cookie-only USSO session. Identity comes from GET /auth/me.
+// Refresh is GET /auth/refresh (HttpOnly cookie). Nothing is stored in
+// localStorage.
+// ----------------------------------------------------------------------
+
+const DEFAULT_USSO_API_BASE = 'https://usso.uln.me/api/sso/v1';
+
+export function ussoApiBase() {
+  return (CONFIG.ussoApiBase || process.env.NEXT_PUBLIC_USSO_API_BASE || DEFAULT_USSO_API_BASE).replace(
+    /\/$/,
+    ''
+  );
+}
+
+export function ussoProxyBase() {
+  return '/api/usso';
+}
+
+/**
+ * Public tenant config via BFF. Used to show USSO social providers
+ * from tenant config without opening the USSO dashboard.
+ */
+export async function ussoPublicConfig() {
+  try {
+    const res = await fetch(`${ussoProxyBase()}/tenants/config/`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Map USSO public tenant config → buttons/methods this page should render.
+ * Social providers come from `integration` (oauth_secrets + oauth_providers).
+ * Password / OTP / magic-link come from `auth.login_flow`.
+ */
+export function parseUssoPublicConfig(config) {
+  const integration = Array.isArray(config?.integration)
+    ? config.integration.map((item) => String(item).toLowerCase().trim()).filter(Boolean)
+    : [];
+  const flow = config?.auth?.login_flow || {};
+  const identifiers = Array.isArray(flow.allowed_identifiers)
+    ? flow.allowed_identifiers.map((item) => String(item))
+    : [];
+  const methods = Array.isArray(flow.steps?.[0]?.methods)
+    ? flow.steps[0].methods.map((item) => String(item))
+    : [];
+
+  const socialProviders = [...new Set(integration)];
+  if (config?.telegram_client_id && !socialProviders.includes('telegram')) {
+    socialProviders.push('telegram');
+  }
+  if (methods.includes('telegram_token') && config?.telegram_client_id && !socialProviders.includes('telegram')) {
+    socialProviders.push('telegram');
+  }
+
+  return {
+    identifiers,
+    methods,
+    socialProviders,
+    telegramClientId: config?.telegram_client_id ? String(config.telegram_client_id) : '',
+    canPassword: methods.includes('password') || methods.length === 0,
+    canPhoneOtp: methods.includes('phone/otp'),
+    canMagicLink: methods.includes('magic_link'),
+  };
+}
+
+/**
+ * Start USSO OAuth in the browser.
+ * Must hit USSO directly so Google/Telegram callback cookies stay on usso.uln.me.
+ */
+export function ussoOAuthAuthorizeUrl(provider, returnUrl) {
+  const params = new URLSearchParams({ return_url: returnUrl });
+  return `${ussoApiBase()}/auth/oauth/${encodeURIComponent(provider)}/authorize?${params}`;
+}
+
+/** Non-HttpOnly flag cookie USSO sets alongside access/refresh. */
+export function isUssoCookieSessionAvailable() {
+  if (typeof document === 'undefined') return false;
+  return /(?:^|;\s*)usso-(?:access|refresh)-available=true(?:;|$)/.test(document.cookie);
+}
+
+function extractErrorMessage(json, fallback = 'Request failed') {
+  if (!json) return fallback;
+  if (typeof json.detail === 'string') return json.detail;
+  if (json.message?.fa) return json.message.fa;
+  if (json.message?.en) return json.message.en;
+  if (typeof json.message === 'string') return json.message;
+  return fallback;
+}
+
+function detectIdentifierType(value) {
+  const v = String(value || '').trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'email';
+  if (/^(\+98|0)?9\d{9}$/.test(v.replace(/\s/g, ''))) return 'phone';
+  return 'username';
+}
+
+export async function ussoRefresh() {
+  const res = await fetch(`${ussoProxyBase()}/auth/refresh/`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  });
+
+  if (res.status === 401 || !res.ok) return null;
+
+  try {
+    return (await res.json()) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Login via panel → USSO proxy.
+ * Success = HTTP 200 + completed/refreshed (cookie session).
+ */
+export async function ussoLogin({ identifier, password, captchaPayload } = {}) {
+  const id = String(identifier || '').trim();
+  const type = detectIdentifierType(id);
+  const body = {
+    method: 'password',
+    type,
+    identifier: id,
+    secret: password,
+  };
+
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  };
+  if (captchaPayload) {
+    headers['x-altcha-payload'] = captchaPayload;
+  }
+
+  const res = await fetch(`${ussoProxyBase()}/auth/login/`, {
+    method: 'POST',
+    headers,
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
+
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+
+  if (!res.ok) {
+    throw new Error(extractErrorMessage(json, 'Login failed'));
+  }
+
+  return finishCookieSession(json);
+}
+
+/**
+ * Telegram Login JS SDK → USSO POST /auth/telegram { id_token }.
+ */
+export async function ussoTelegramLogin(idToken) {
+  const token = String(idToken || '').trim();
+  if (!token) {
+    throw new Error('Telegram login did not return a token');
+  }
+
+  const res = await fetch(`${ussoProxyBase()}/auth/telegram/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify({ id_token: token }),
+  });
+
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+
+  if (!res.ok) {
+    throw new Error(extractErrorMessage(json, 'Telegram login failed'));
+  }
+
+  return finishCookieSession(json);
+}
+
+async function finishCookieSession(json) {
+  const status = json?.status || 'completed';
+
+  if (status === 'verification_required') {
+    const err = new Error('حساب هنوز تکمیل/تأیید نشده است.');
+    err.code = 'verification_required';
+    err.payload = json;
+    throw err;
+  }
+  if (status === 'mfa_required') {
+    const err = new Error('ورود چندمرحله‌ای لازم است.');
+    err.code = 'mfa_required';
+    err.payload = json;
+    throw err;
+  }
+  if (status && status !== 'completed' && status !== 'refreshed') {
+    throw new Error(`وضعیت ورود: ${status}`);
+  }
+
+  purgeLegacyAccessToken();
+
+  let user = null;
+  try {
+    user = await ussoMe();
+    if (!user && isUssoCookieSessionAvailable()) {
+      await ussoRefresh();
+      user = await ussoMe({ allowRefresh: false });
+    }
+  } catch {
+    user = null;
+  }
+
+  if (!user && !isUssoCookieSessionAvailable()) {
+    throw new Error('ورود انجام شد ولی نشست کاربر برقرار نشد');
+  }
+
+  return { payload: json, status, user };
+}
+
+/**
+ * Current user via cookie session. GET /auth/me is the source of truth.
+ */
+export async function ussoMe({ allowRefresh = true } = {}) {
+  const load = () =>
+    fetch(`${ussoProxyBase()}/auth/me/`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      credentials: 'include',
+    });
+
+  let res = await load();
+  if (res.ok) {
+    const data = await res.json();
+    return data?.data || data?.user || data || null;
+  }
+
+  if (res.status === 401 && allowRefresh) {
+    const refreshed = await ussoRefresh();
+    if (refreshed) {
+      return ussoMe({ allowRefresh: false });
+    }
+  }
+
+  return null;
+}
+
+/**
+ * List workspaces the current session's user belongs to.
+ */
+export async function ussoWorkspacesMine() {
+  const load = () =>
+    fetch(`${ussoProxyBase()}/workspaces/mine/`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      credentials: 'include',
+    });
+
+  let res = await load();
+  if (res.status === 401) {
+    const refreshed = await ussoRefresh();
+    if (!refreshed) return [];
+    res = await load();
+  }
+
+  if (!res.ok) return [];
+
+  const json = await res.json();
+  return json?.items || json?.data?.items || [];
+}
+
+/**
+ * Switch the active session into another workspace.
+ * Refresh token stays in its httpOnly cookie — never read/sent from JS.
+ */
+export async function ussoWorkspaceLogin(workspaceId) {
+  const payload = {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify({ workspace_id: workspaceId }),
+  };
+
+  let res = await fetch(`${ussoProxyBase()}/auth/workspace-login/`, payload);
+  if (res.status === 401) {
+    const refreshed = await ussoRefresh();
+    if (refreshed) {
+      res = await fetch(`${ussoProxyBase()}/auth/workspace-login/`, payload);
+    }
+  }
+
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+
+  if (!res.ok) {
+    throw new Error(extractErrorMessage(json, 'Workspace switch failed'));
+  }
+
+  return json;
+}
+
+/**
+ * Create a workspace for the current user (POST /workspaces).
+ * Creator is added as a member by USSO when member create is allowed.
+ */
+export async function ussoCreateWorkspace({ name }) {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) {
+    throw new Error('Workspace name is required');
+  }
+
+  const payload = {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify({ name: trimmed }),
+  };
+
+  let res = await fetch(`${ussoProxyBase()}/workspaces/`, payload);
+  if (res.status === 401) {
+    const refreshed = await ussoRefresh();
+    if (refreshed) {
+      res = await fetch(`${ussoProxyBase()}/workspaces/`, payload);
+    }
+  }
+
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+
+  if (!res.ok) {
+    throw new Error(extractErrorMessage(json, 'Failed to create workspace'));
+  }
+
+  return json?.data || json;
+}
+
+export async function ussoLogout() {
+  try {
+    await fetch(`${ussoProxyBase()}/auth/logout/`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+  } catch {
+    // ignore network errors on logout
+  } finally {
+    purgeLegacyAccessToken();
+  }
+}
+
+function passkeyRequestHeaders(extra = {}) {
+  const headers = { Accept: 'application/json', ...extra };
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    headers['x-browser-origin'] = window.location.origin;
+  }
+  return headers;
+}
+
+/** GET /auth/passkey — WebAuthn authentication challenge. */
+export async function ussoPasskeyChallenge() {
+  const res = await fetch(`${ussoProxyBase()}/auth/passkey/`, {
+    method: 'GET',
+    credentials: 'include',
+    headers: passkeyRequestHeaders(),
+  });
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  if (!res.ok) {
+    throw new Error(extractErrorMessage(json, 'Passkey challenge failed'));
+  }
+  return json;
+}
+
+/** POST /auth/passkey assertion and establish session cookies. */
+export async function ussoPasskeyComplete(assertion) {
+  const res = await fetch(`${ussoProxyBase()}/auth/passkey/`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: passkeyRequestHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify(assertion),
+  });
+
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  if (!res.ok) {
+    throw new Error(extractErrorMessage(json, 'Passkey login failed'));
+  }
+
+  return finishCookieSession(json);
+}
+
+/**
+ * Passkey login: GET challenge → browser assertion → POST /auth/passkey.
+ * Pass a pre-built assertion to skip the browser prompt (conditional UI).
+ */
+export async function ussoPasskeyLogin(existingAssertion = null) {
+  const { getPasskeyAssertion } = await import('./webauthn');
+
+  const assertion =
+    existingAssertion || (await getPasskeyAssertion(await ussoPasskeyChallenge()));
+
+  return ussoPasskeyComplete(assertion);
+}

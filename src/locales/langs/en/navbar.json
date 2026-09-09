@@ -1,0 +1,18 @@
+{
+  "subheaders": {
+    "overview": "Overview",
+    "ai": "AI",
+    "account": "Account"
+  },
+  "items": {
+    "home": "Home",
+    "myFiles": "My Files",
+    "chat": "Chat",
+    "imageToText": "Image to Text",
+    "voice": "Voice / Transcribe",
+    "profile": "Profile",
+    "myPrompts": "My prompts",
+    "billing": "Billing",
+    "settings": "Settings"
+  }
+}

@@ -1,0 +1,69 @@
+# syntax=docker/dockerfile:1
+
+# -----------------------------------------------------------------------------
+# ULN Portal (Next.js) — Bun 1.4 build + runtime (standalone)
+# Image: oven/bun:canary-alpine == Bun 1.4.x (no 1.4-alpine tag on Hub yet)
+# -----------------------------------------------------------------------------
+
+FROM oven/bun:canary-alpine AS deps
+WORKDIR /app
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+
+FROM oven/bun:canary-alpine AS builder
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+# NEXT_PUBLIC_* are inlined at build time
+ARG NEXT_PUBLIC_TOOLKIT_URL=https://toolkit.uln.me/api/ai/v1
+ARG NEXT_PUBLIC_MEDIA_URL=https://media.uln.me/v1/f
+ARG NEXT_PUBLIC_VIEWER_URL=https://viewer.uln.me
+ARG NEXT_PUBLIC_SHORTENER_URL=https://uln.me
+ARG NEXT_PUBLIC_SSO_LOGIN_URL=https://usso.uln.me/login
+ARG NEXT_PUBLIC_SAAS_API_BASE=https://saas.uln.me/api/saas/v1
+ARG NEXT_PUBLIC_SHOP_API_BASE=https://shop.uln.me/api/shop/v1
+ARG NEXT_PUBLIC_WALLETS_API_BASE=https://wallets.uln.me/api/accounting/v1
+ARG NEXT_PUBLIC_NOTIFICATION_API_BASE=https://notification.uln.me/api/notification/v1
+ARG NEXT_PUBLIC_TELEGRAM_BOT_URL=https://t.me/mirzabenevisbot
+ARG NEXT_PUBLIC_BALE_BOT_URL=https://ble.ir/mirzabenevis_bot
+ARG NEXT_PUBLIC_ASSETS_DIR=
+ARG NEXT_PUBLIC_AUTH_SKIP=false
+
+ENV NEXT_PUBLIC_TOOLKIT_URL=$NEXT_PUBLIC_TOOLKIT_URL \
+    NEXT_PUBLIC_MEDIA_URL=$NEXT_PUBLIC_MEDIA_URL \
+    NEXT_PUBLIC_VIEWER_URL=$NEXT_PUBLIC_VIEWER_URL \
+    NEXT_PUBLIC_SHORTENER_URL=$NEXT_PUBLIC_SHORTENER_URL \
+    NEXT_PUBLIC_SSO_LOGIN_URL=$NEXT_PUBLIC_SSO_LOGIN_URL \
+    NEXT_PUBLIC_SAAS_API_BASE=$NEXT_PUBLIC_SAAS_API_BASE \
+    NEXT_PUBLIC_SHOP_API_BASE=$NEXT_PUBLIC_SHOP_API_BASE \
+    NEXT_PUBLIC_WALLETS_API_BASE=$NEXT_PUBLIC_WALLETS_API_BASE \
+    NEXT_PUBLIC_NOTIFICATION_API_BASE=$NEXT_PUBLIC_NOTIFICATION_API_BASE \
+    NEXT_PUBLIC_TELEGRAM_BOT_URL=$NEXT_PUBLIC_TELEGRAM_BOT_URL \
+    NEXT_PUBLIC_BALE_BOT_URL=$NEXT_PUBLIC_BALE_BOT_URL \
+    NEXT_PUBLIC_ASSETS_DIR=$NEXT_PUBLIC_ASSETS_DIR \
+    NEXT_PUBLIC_AUTH_SKIP=$NEXT_PUBLIC_AUTH_SKIP \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NODE_ENV=production
+
+RUN bun run build
+
+FROM oven/bun:canary-alpine AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+
+RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
+
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+EXPOSE 3000
+
+CMD ["bun", "server.js"]
