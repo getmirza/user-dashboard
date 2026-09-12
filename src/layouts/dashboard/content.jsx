@@ -6,6 +6,7 @@ import { styled } from '@mui/material/styles';
 import Container from '@mui/material/Container';
 
 import { useSettingsContext } from 'src/components/settings';
+import { IdentityBanner } from 'src/components/identity-banner';
 
 import { layoutClasses } from '../core';
 
@@ -53,6 +54,10 @@ export function DashboardContent({
       ]}
       {...other}
     >
+      {/* Every dashboard page renders through this container, so the identity
+          notice lives here instead of in each view. It returns null once the
+          user is verified. */}
+      <IdentityBanner sx={{ mb: 3, ...(disablePadding && { mx: 3, mt: 3 }) }} />
       {children}
     </Container>
   );
