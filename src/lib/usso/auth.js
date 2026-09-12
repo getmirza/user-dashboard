@@ -1,5 +1,4 @@
 import { CONFIG } from 'src/global-config';
-
 import { purgeLegacyAccessToken } from 'src/lib/auth-token';
 
 // ----------------------------------------------------------------------
@@ -80,7 +79,7 @@ export function parseUssoPublicConfig(config) {
  * Must hit USSO directly so Google/Telegram callback cookies stay on usso.uln.me.
  */
 export function ussoOAuthAuthorizeUrl(provider, returnUrl) {
-  const params = new URLSearchParams({ return_url: returnUrl });
+  const params = new URLSearchParams({ return_url: returnUrl, handoff: 'true' });
   return `${ussoApiBase()}/auth/oauth/${encodeURIComponent(provider)}/authorize?${params}`;
 }
 
@@ -194,6 +193,31 @@ export async function ussoTelegramLogin(idToken) {
   if (!res.ok) {
     throw new Error(extractErrorMessage(json, 'Telegram login failed'));
   }
+
+  return finishCookieSession(json);
+}
+
+/** Redeem the one-time code returned after a cross-domain OAuth login. */
+export async function ussoRedeemOAuthHandoff(code) {
+  const handoff = String(code || '').trim();
+  if (!handoff) throw new Error('کد بازگشت ورود نامعتبر است');
+
+  const res = await fetch(
+    `${ussoProxyBase()}/auth/oauth/handoff?code=${encodeURIComponent(handoff)}`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    }
+  );
+
+  let json = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  if (!res.ok) throw new Error(extractErrorMessage(json, 'OAuth login could not be completed'));
 
   return finishCookieSession(json);
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
-import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
@@ -17,27 +17,28 @@ import { paths } from 'src/routes/paths';
 import { useRouter, useSearchParams } from 'src/routes/hooks';
 
 import { CONFIG } from 'src/global-config';
-import { Logo } from 'src/components/logo';
+import { DirectionToggle } from 'src/layouts/components/direction-toggle';
+import { isWebAuthnAvailable, getPasskeyAssertion } from 'src/lib/usso/webauthn';
+import { hasPasskeyOnDevice, markPasskeyOnDevice, clearPasskeyOnDevice } from 'src/lib/usso/passkey-hint';
 import {
   ussoLogin,
   ussoPublicConfig,
+  ussoPasskeyComplete,
+  ussoPasskeyChallenge,
   parseUssoPublicConfig,
   ussoOAuthAuthorizeUrl,
-  ussoPasskeyChallenge,
-  ussoPasskeyComplete,
+  ussoRedeemOAuthHandoff,
 } from 'src/lib/usso/auth';
-import { isWebAuthnAvailable, getPasskeyAssertion } from 'src/lib/usso/webauthn';
-import { markPasskeyOnDevice, hasPasskeyOnDevice, clearPasskeyOnDevice } from 'src/lib/usso/passkey-hint';
-import { DirectionToggle } from 'src/layouts/components/direction-toggle';
 
+import { Logo } from 'src/components/logo';
 import { Iconify } from 'src/components/iconify';
 import { useSettingsContext } from 'src/components/settings';
 import { UssoAltcha } from 'src/components/usso-altcha/usso-altcha';
+
+import { useAuthContext } from 'src/auth/hooks';
 import { FormHead } from 'src/auth/components/form-head';
 import { FormSocials } from 'src/auth/components/form-socials';
 import { FormDivider } from 'src/auth/components/form-divider';
-
-import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 // This page is the login UI. USSO is only the auth backend:
@@ -265,16 +266,25 @@ export function SignInView() {
   }, []);
 
   useEffect(() => {
+    const handoffCode = searchParams.get('oauth_handoff');
     const tokenFromQuery =
       searchParams.get('access_token') || searchParams.get('token') || searchParams.get('jwt');
-    if (!tokenFromQuery) return;
+    if (!handoffCode && !tokenFromQuery) return;
 
     (async () => {
-      await checkUserSession?.();
-      toast.success(t.success);
-      router.replace(returnTo);
+      try {
+        if (handoffCode) await ussoRedeemOAuthHandoff(handoffCode);
+        await checkUserSession?.();
+        toast.success(t.success);
+        router.replace(returnTo);
+      } catch (err) {
+        setError(err?.message || t.failed);
+        const clean = new URLSearchParams();
+        if (returnTo) clean.set('returnTo', returnTo);
+        router.replace(`${paths.auth.signIn}?${clean.toString()}`);
+      }
     })();
-  }, [checkUserSession, router, returnTo, searchParams, t.success]);
+  }, [checkUserSession, router, returnTo, searchParams, t.failed, t.success]);
 
   // Auto fingerprint only when this browser previously completed a passkey login
   // (localStorage hint). Never prompt cold visitors.

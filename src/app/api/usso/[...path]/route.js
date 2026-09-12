@@ -4,7 +4,7 @@ import { CONFIG } from 'src/global-config';
 
 // ----------------------------------------------------------------------
 // Same-origin BFF proxy → USSO (no CORS on usso.uln.me).
-// Cookie auth is the source of truth; we rewrite Set-Cookie onto Domain=.uln.me.
+// Cookie auth is the source of truth; we set upstream cookies on this app's host.
 // JWTs stay HttpOnly — they are never copied into the JSON body.
 // ----------------------------------------------------------------------
 
@@ -86,10 +86,11 @@ function decodeCookieValue(raw) {
 }
 
 /**
- * Force cookies onto shared parent domain so panel.uln.me can store/send them
- * (USSO often emits host-only cookies based on usso.uln.me).
+ * A proxy response is received by this app's browser origin.  Keep cookies
+ * host-only so this works for both getmirza.ir and *.uln.me; a response from
+ * getmirza.ir is not allowed to set Domain=.uln.me (and vice versa).
  */
-function rewriteSetCookieForUln(raw) {
+function rewriteSetCookieForAppHost(raw) {
   const parts = String(raw)
     .split(';')
     .map((p) => p.trim())
@@ -110,7 +111,7 @@ function rewriteSetCookieForUln(raw) {
     else if (lower.startsWith('expires=')) expires = attr;
   }
 
-  const out = [nameValue, 'Path=/', 'Domain=.uln.me', 'SameSite=Lax', 'Secure'];
+  const out = [nameValue, 'Path=/', 'SameSite=Lax', 'Secure'];
   if (httpOnly) out.push('HttpOnly');
   if (maxAge) out.push(maxAge);
   if (expires) out.push(expires);
@@ -119,7 +120,7 @@ function rewriteSetCookieForUln(raw) {
 
 function forwardSetCookie(upstream, response) {
   for (const cookie of getUpstreamSetCookies(upstream)) {
-    const rewritten = rewriteSetCookieForUln(cookie);
+    const rewritten = rewriteSetCookieForAppHost(cookie);
     if (rewritten) response.headers.append('set-cookie', rewritten);
   }
 }
