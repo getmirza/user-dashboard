@@ -47,6 +47,10 @@ const EN_STRINGS = {
 function applyWidgetFont(host, fontFamily) {
   const root = host?.shadowRoot;
   if (!root || !fontFamily) return;
+
+  host.style.fontFamily = fontFamily;
+  host.style.setProperty('--uln-altcha-font-family', fontFamily);
+
   let style = root.getElementById('uln-altcha-font');
   if (!style) {
     style = document.createElement('style');
@@ -54,8 +58,24 @@ function applyWidgetFont(host, fontFamily) {
     root.appendChild(style);
   }
   style.textContent = `
-    :host, .altcha, .altcha * {
-      font-family: ${fontFamily} !important;
+    :host {
+      font-family: var(--uln-altcha-font-family) !important;
+    }
+
+    .altcha,
+    .altcha *,
+    input,
+    button,
+    label {
+      font-family: var(--uln-altcha-font-family) !important;
+      font-variant-numeric: normal;
+    }
+
+    .altcha-code-challenge-input,
+    .altcha-code-challenge-verify,
+    .altcha-code-challenge-reload,
+    .altcha-code-challenge-audio {
+      font-family: var(--uln-altcha-font-family) !important;
     }
   `;
 }
@@ -102,6 +122,8 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
     if (!current || !isLoaded) return undefined;
 
     applyWidgetFont(current, fontFamily);
+    const frame = requestAnimationFrame(() => applyWidgetFont(current, fontFamily));
+    const timeout = window.setTimeout(() => applyWidgetFont(current, fontFamily), 100);
     const observer = new MutationObserver(() => applyWidgetFont(current, fontFamily));
     if (current.shadowRoot) {
       observer.observe(current.shadowRoot, { childList: true, subtree: true });
@@ -139,6 +161,8 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
     current.addEventListener('statechange', onState);
     current.addEventListener('verified', onVerified);
     return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timeout);
       observer.disconnect();
       current.removeEventListener('statechange', onState);
       current.removeEventListener('verified', onVerified);
