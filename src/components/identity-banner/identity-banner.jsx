@@ -15,12 +15,12 @@ import { Iconify } from 'src/components/iconify';
 // ----------------------------------------------------------------------
 
 /**
- * Shown on every dashboard page while the signed-in user has not completed
- * identity verification. Rendered once by the dashboard layout rather than
- * per page, so a new page cannot forget it.
+ * Shown on every dashboard page while the signed-in user has no verified
+ * identifier. Rendered once by the dashboard layout rather than per page, so
+ * a new page cannot forget it.
  *
- * It is a banner, not a blocking gate: the user can still read the panel and
- * only needs verification before trading.
+ * It is a notice, not a blocking gate: the user can still read the panel. The
+ * action goes to the profile page, where identifiers are confirmed.
  */
 
 export function IdentityBanner({ sx }) {
@@ -28,10 +28,10 @@ export function IdentityBanner({ sx }) {
   const pathname = usePathname();
   const { shouldPrompt } = useIdentityVerified();
 
-  // No need to prompt someone who is already on the verification page.
-  const onVerifyPage = pathname?.startsWith(paths.dashboard.verifyIdentity);
+  // No need to prompt someone already on the page that fixes it.
+  const onProfile = pathname?.startsWith(paths.dashboard.profile);
 
-  if (!shouldPrompt || onVerifyPage) return null;
+  if (!shouldPrompt || onProfile) return null;
 
   return (
     <Alert
@@ -44,7 +44,7 @@ export function IdentityBanner({ sx }) {
           color="warning"
           variant="contained"
           component={RouterLink}
-          href={paths.dashboard.verifyIdentity}
+          href={paths.dashboard.profile}
         >
           {t('identity.verifyCta')}
         </Button>

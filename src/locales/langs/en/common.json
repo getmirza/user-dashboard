@@ -576,24 +576,6 @@
   },
   "identity": {
     "unverified": "Your identity is not verified. Complete this step before trading.",
-    "verifyCta": "Verify identity",
-    "title": "Identity verification",
-    "description": "Enter your national code and birth date. These are matched against the civil registry and are required before trading.",
-    "nationalCode": "National code",
-    "nationalCodePlaceholder": "10 digits, no dashes",
-    "nationalCodeHint": "Your own 10-digit national code.",
-    "nationalCodeInvalid": "That national code is not valid. Check the digits.",
-    "birthDate": "Birth date",
-    "day": "Day",
-    "month": "Month",
-    "year": "Year",
-    "birthDateHint": "In the Jalali calendar, as printed on your ID.",
-    "submit": "Submit for verification",
-    "submitting": "Submitting…",
-    "submitSuccess": "Your identity is verified.",
-    "submitError": "Verification did not go through. Check the details and resend.",
-    "alreadyVerified": "Your identity is verified.",
-    "pending": "Your verification request is under review.",
-    "rejected": "The previous request was not approved. Check the details and resend."
+    "verifyCta": "Verify identity"
   }
 }

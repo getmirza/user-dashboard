@@ -21,7 +21,6 @@ const ICONS = {
   image: componentIcon('ic-extra-image'),
   booking: icon('ic-booking'),
   colors: componentIcon('ic-colors'),
-  lock: icon('ic-lock'),
 };
 
 // ----------------------------------------------------------------------
@@ -67,11 +66,6 @@ export function useNavData() {
           title: t('items.profile'),
           path: paths.dashboard.profile,
           icon: ICONS.user,
-        },
-        {
-          title: t('items.verifyIdentity'),
-          path: paths.dashboard.verifyIdentity,
-          icon: ICONS.lock,
         },
         {
           title: t('items.myPrompts'),
