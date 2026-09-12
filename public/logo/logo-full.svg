@@ -1,3 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mirza">
-  <image href="/brand/mirza-mark-512.png" width="512" height="512" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" role="img" aria-labelledby="title desc">
+  <title id="title">Mirza mark</title>
+  <desc id="desc">A blue and teal Mirza monogram with transparent document and connection details.</desc>
+  <defs>
+    <linearGradient id="blue" x1="185" y1="294" x2="674" y2="898" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#075DF0"/>
+      <stop offset=".62" stop-color="#0757E4"/>
+      <stop offset="1" stop-color="#034ED2"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="348" y1="294" x2="788" y2="889" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4DDAF1"/>
+      <stop offset=".52" stop-color="#16AEED"/>
+      <stop offset="1" stop-color="#19C5E6"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="718" y1="353" x2="1069" y2="921" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#14C5E4"/>
+      <stop offset=".53" stop-color="#09D0CB"/>
+      <stop offset="1" stop-color="#13D8B8"/>
+    </linearGradient>
+    <mask id="cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="1254" height="1254">
+      <rect width="1254" height="1254" fill="#fff"/>
+      <rect x="249" y="626" width="186" height="42" rx="21" fill="#000"/>
+      <rect x="249" y="712" width="186" height="42" rx="21" fill="#000"/>
+      <path d="M917 511C890 511 872 530 852 556c-15 19-30 31-53 33" fill="none" stroke="#000" stroke-width="34" stroke-linecap="round"/>
+      <circle cx="958" cy="502" r="49" fill="#000"/>
+      <path d="M917 727c-27 0-46 14-66 34-14 14-27 25-45 27" fill="none" stroke="#000" stroke-width="34" stroke-linecap="round"/>
+      <circle cx="958" cy="716" r="49" fill="#000"/>
+    </mask>
+  </defs>
+  <g mask="url(#cutouts)">
+    <path fill="url(#blue)" d="M347 293c-8 1-15 5-21 12L204 424c-13 13-20 27-20 45v414c0 48 27 74 72 74h42c15 0 28-5 41-14l145-105c13-9 20-20 20-36V635L370 502c-15-13-23-27-23-42V293Z"/>
+    <path fill="url(#teal)" d="M936 293c-25 0-43 8-63 25L699 464c-16 14-16 26-2 40l61 65c12 13 24 19 38 19h10v295c0 48 27 74 74 74h116c47 0 74-27 74-74V421c0-79-55-128-134-128Z"/>
+    <path fill="url(#fold)" d="M347 293h57c31 0 58 12 82 36l287 287c10 11 15 23 15 40v224c0 10-6 12-15 8-12-5-23-13-35-24L371 501c-16-15-24-28-24-43V293Z"/>
+  </g>
 </svg>

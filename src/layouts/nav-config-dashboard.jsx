@@ -20,6 +20,7 @@ const ICONS = {
   user: icon('ic-user'),
   image: componentIcon('ic-extra-image'),
   booking: icon('ic-booking'),
+  colors: componentIcon('ic-colors'),
 };
 
 // ----------------------------------------------------------------------
@@ -80,6 +81,11 @@ export function useNavData() {
           title: t('items.settings'),
           path: paths.dashboard.settings,
           icon: ICONS.dashboard,
+        },
+        {
+          title: t('items.design'),
+          path: paths.dashboard.design,
+          icon: ICONS.colors,
         },
       ],
     },

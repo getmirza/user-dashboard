@@ -440,5 +440,138 @@
     "createCancel": "Cancel",
     "createSuccess": "Workspace created",
     "createFailed": "Could not create workspace"
+  },
+  "design": {
+    "title": "Brand kit",
+    "subtitle": "The reference for how Mirza looks and sounds. Colours are sampled from the real mark and the running theme, so what you copy here is what ships.",
+    "copy": "Copy {{value}}",
+    "copied": "Copied",
+    "logo": {
+      "title": "The mark",
+      "description": "An M built from two halves: a document panel on the left, circuit nodes on the right. It reads as the product's whole job — a recording goes in, structured output comes out.",
+      "specimenAlt": "Mirza mark",
+      "onWhite": "On white, the primary lockup",
+      "onInk": "On Ink well, where the transparent mark now sits cleanly",
+      "doTitle": "Do",
+      "dontTitle": "Don't",
+      "do": {
+        "clearSpace": "Keep clear space of at least half the mark's height on every side.",
+        "minSize": "Hold the mark at 24px or larger. The circuit nodes fill in below that.",
+        "surfaces": "Place it on white, or on Ink where a dark surface is needed."
+      },
+      "dont": {
+        "recolour": "Recolour the mark, including tinting it to match a surface.",
+        "distort": "Rotate, stretch, or crop it to a circle.",
+        "busyBackground": "Set it on a mid-tone or photographic background."
+      },
+      "gapsTitle": "Known gaps in the current files",
+      "gaps": {
+        "noWordmark": "There is no wordmark. “Mirza” is currently set in live text beside the mark.",
+        "sameFile": "logo-full.svg and logo-single.svg are byte-identical to mirza-mark.svg, so there is no separate full lockup yet.",
+        "primaryMismatch": "The theme's primary blue (#3366FF) is not the mark's blue (#0060F3). Side by side they read as two brands; the theme is the one to move."
+      }
+    },
+    "color": {
+      "title": "Colour",
+      "description": "One continuous ramp from blue to mint, travelling the same direction as the mark's diagonal. Blue carries the interface; mint marks a finished result and never appears on a control.",
+      "onLight": "on white",
+      "onDark": "on Ink well",
+      "roles": {
+        "ink": "Deepest blue. Body text and icons on light surfaces.",
+        "blue": "The core brand blue. Primary actions and links.",
+        "sky": "The diagonal stroke. Accents and the gradient midpoint.",
+        "cyan": "Transition into the circuit side of the mark.",
+        "mint": "Gradient end point. Signals finished, clean output.",
+        "paper": "Cards and raised surfaces in light mode.",
+        "canvas": "Page background in light mode.",
+        "hairline": "Dividers and input outlines.",
+        "muted": "Secondary text and placeholders.",
+        "slate": "Cards in dark mode, and primary text on light.",
+        "inkwell": "Page background in dark mode.",
+        "primary": "Buttons, links, and the active nav item.",
+        "info": "Neutral notices and hints.",
+        "success": "Transcription finished.",
+        "warning": "Low balance, slow processing.",
+        "error": "Failed upload, rejected audio."
+      },
+      "gradientTitle": "The brand gradient",
+      "gradientUsage": "Reserved for one element per screen, such as a masthead rule or a single hero surface. It is not a card background.",
+      "neutralsTitle": "Neutrals",
+      "neutralsDescription": "The surfaces everything else sits on, read from the theme's grey ramp.",
+      "semanticTitle": "Semantic colours",
+      "semanticDescription": "Status colours as the product ships them today, measured against both page backgrounds."
+    },
+    "type": {
+      "title": "Type",
+      "description": "Two families with clearly separate jobs: one for everything a person reads in the panel, one for marketing headlines only.",
+      "specimen": "Send the audio, get clean notes",
+      "roles": {
+        "body": "Interface and body",
+        "display": "Display headings (h1 to h3)"
+      },
+      "details": {
+        "body": "Covers Persian and Latin in one family, so a mixed sentence keeps a single voice. Used for everything a person reads inside the panel.",
+        "display": "Latin only, and noticeably narrower than the body face. Reserved for marketing headlines; Persian headings fall back to the body face."
+      },
+      "usage": {
+        "h1": "Landing hero only",
+        "h2": "Landing section titles",
+        "h3": "Marketing sub-sections",
+        "h4": "Dashboard page title",
+        "h6": "Card titles",
+        "subtitle1": "Group labels inside a card",
+        "body1": "Long-form reading and transcripts",
+        "body2": "Default supporting text",
+        "caption": "Timestamps, file sizes, meta"
+      }
+    },
+    "voice": {
+      "title": "Voice",
+      "summary": "Mirza does one job and says so plainly: it turns a recording into notes someone can study, search, and hand to an AI. Copy stays concrete about the input and the output, and never oversells the model.",
+      "instead": "Instead of",
+      "write": "Write",
+      "pairs": {
+        "overselling": {
+          "instead": "Revolutionary AI-powered transcription engine",
+          "write": "Send a class recording. Get sectioned notes back.",
+          "why": "Names the input and the output instead of praising the technology."
+        },
+        "error": {
+          "instead": "Oops! Something went wrong.",
+          "write": "That file is 45 minutes long. The limit is 30. Trim it and resend.",
+          "why": "An error says what happened and what to do next. It does not apologise."
+        },
+        "empty": {
+          "instead": "No files here yet!",
+          "write": "Upload a recording to get your first set of notes.",
+          "why": "An empty screen is an invitation to act, not a status report."
+        },
+        "button": {
+          "instead": "Submit",
+          "write": "Start transcribing",
+          "why": "A button names its own action, and keeps that name through the flow."
+        }
+      }
+    },
+    "assets": {
+      "title": "Files",
+      "description": "Everything currently in the repository. Read the gaps above before using these outside the product.",
+      "download": "Download",
+      "items": {
+        "markPng": {
+          "label": "Mark, 512px PNG",
+          "note": "Raster fallback, with alpha."
+        },
+        "markSvg": {
+          "label": "Mark, SVG vector",
+          "note": "The canonical file. True vector with transparent cutouts."
+        },
+        "favicon": {
+          "label": "Favicon, ICO",
+          "note": "16 and 32px."
+        }
+      },
+      "source": "Values come from src/theme/brand.js. The logo ramp is read from the gradient stops declared in public/brand/mirza-mark.svg; neutrals, semantics, and the type scale are read from the live theme, so this page updates when the theme does."
+    }
   }
 }

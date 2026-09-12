@@ -46,6 +46,8 @@ export const paths = {
     billingCheckout: `${ROOTS.DASHBOARD}/account/billing/checkout`,
     billingHistory: `${ROOTS.DASHBOARD}/account/billing/history`,
     settings: `${ROOTS.DASHBOARD}/account/settings`,
+    // Brand kit — the reference for Mirza's colour, type, and voice
+    design: `${ROOTS.DASHBOARD}/design`,
   },
   share: {
     document: (token) => `${ROOTS.SHARE}/${token}`,

@@ -27,7 +27,7 @@ export function Logo({ sx, disabled, className, href = '/', isSingle = true, ...
       {...other}
     >
       <img
-        src="/brand/mirza-mark-512.png"
+        src="/brand/mirza-mark.svg"
         alt=""
         width={40}
         height={40}

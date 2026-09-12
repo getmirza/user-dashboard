@@ -33,6 +33,7 @@ export const metadata = {
   description: 'Mirza turns spoken content into useful documents.',
   icons: [
     { rel: 'icon', url: '/favicon.ico', sizes: 'any' },
+    { rel: 'icon', url: '/brand/mirza-mark.svg', type: 'image/svg+xml' },
     { rel: 'icon', url: '/brand/mirza-mark-512.png', type: 'image/png', sizes: '512x512' },
     { rel: 'apple-touch-icon', url: '/brand/mirza-mark-512.png', sizes: '512x512' },
   ],
