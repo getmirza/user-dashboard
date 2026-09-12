@@ -106,6 +106,7 @@ export const brandTypeScale = [
 export const brandAssets = [
   { id: 'markSvg', href: '/brand/mirza-mark.svg' },
   { id: 'markPng', href: '/brand/mirza-mark-512.png' },
+  { id: 'markPng4x', href: '/brand/mirza-mark-4x.png' },
   { id: 'favicon', href: '/favicon.ico' },
 ];
 

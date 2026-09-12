@@ -562,6 +562,10 @@
           "label": "Mark, 512px PNG",
           "note": "Raster fallback, with alpha."
         },
+        "markPng4x": {
+          "label": "Mark, 4× PNG",
+          "note": "Large export for print and high-resolution uses."
+        },
         "markSvg": {
           "label": "Mark, SVG vector",
           "note": "The canonical file. True vector with transparent cutouts."
