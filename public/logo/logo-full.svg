@@ -1,18 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="128" viewBox="0 0 360 128" fill="none">
-  <defs>
-    <linearGradient id="ulnFull" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#84A9FF"/>
-      <stop offset="0.5" stop-color="#3366FF"/>
-      <stop offset="1" stop-color="#1939B7"/>
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#ulnFull)"/>
-  <path fill="#FFFFFF" d="M36 32c0-4.418 3.582-8 8-8h8c4.418 0 8 3.582 8 8v36c0 11.046 8.954 20 20 20s20-8.954 20-20V32c0-4.418 3.582-8 8-8h8c4.418 0 8 3.582 8 8v36c0 24.301-19.699 44-44 44s-44-19.699-44-44V32Z"/>
-  <circle cx="98" cy="36" r="9" fill="#FFFFFF" fill-opacity="0.35"/>
-  <circle cx="98" cy="36" r="5" fill="#FFFFFF"/>
-  <g fill="#1C252E">
-    <path d="M152 36c0-4.418 3.582-8 8-8h8c4.418 0 8 3.582 8 8v36c0 11.046 8.954 20 20 20s20-8.954 20-20V36c0-4.418 3.582-8 8-8h8c4.418 0 8 3.582 8 8v36c0 24.301-19.699 44-44 44s-44-19.699-44-44V36Z"/>
-    <path d="M238 28c0-4.418 3.582-8 8-8h8c4.418 0 8 3.582 8 8v56h24c4.418 0 8 3.582 8 8v8c0 4.418-3.582 8-8 8h-40c-6.627 0-12-5.373-12-12V28Z"/>
-    <path d="M298 28c0-4.418 3.582-8 8-8h8c4.418 0 8 3.582 8 8v24l36-32c1.8-1.6 4.1-2.4 6.5-2.4h1.5c5.5 0 10 4.5 10 10v70c0 4.4-3.6 8-8 8h-8c-4.4 0-8-3.6-8-8V73l-36 32c-1.8 1.6-4.1 2.4-6.5 2.4H302c-5.5 0-10-4.5-10-10V28Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mirza">
+  <image href="/brand/mirza-mark-512.png" width="512" height="512" />
 </svg>

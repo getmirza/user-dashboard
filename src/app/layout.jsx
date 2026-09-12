@@ -29,10 +29,12 @@ export const viewport = {
 };
 
 export const metadata = {
+  title: 'Mirza',
+  description: 'Mirza turns spoken content into useful documents.',
   icons: [
-    { rel: 'icon', url: `${CONFIG.assetsDir}/logo/logo-single.svg`, type: 'image/svg+xml' },
-    { rel: 'icon', url: `${CONFIG.assetsDir}/favicon.png`, type: 'image/png', sizes: '32x32' },
-    { rel: 'apple-touch-icon', url: `${CONFIG.assetsDir}/logo/logo-single.png` },
+    { rel: 'icon', url: '/favicon.ico', sizes: 'any' },
+    { rel: 'icon', url: '/brand/mirza-mark-512.png', type: 'image/png', sizes: '512x512' },
+    { rel: 'apple-touch-icon', url: '/brand/mirza-mark-512.png', sizes: '512x512' },
   ],
 };
 
