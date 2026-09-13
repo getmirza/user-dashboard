@@ -67,6 +67,9 @@ export function LandingView() {
                 <Link href="#channels" color="inherit" underline="none" variant="subtitle2">
                   {t('landing.nav.channels')}
                 </Link>
+                <Link component={RouterLink} href="/blog/" color="inherit" underline="none" variant="subtitle2">
+                  بلاگ
+                </Link>
               </Stack>
             ),
             rightArea: (
@@ -139,6 +142,9 @@ export function LandingView() {
               </Link>
               <Link component={RouterLink} href={paths.dashboard.root} variant="body2" color="inherit">
                 {t('landing.footer.panel')}
+              </Link>
+              <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">
+                بلاگ
               </Link>
               <Link
                 href={CONFIG.telegramBotUrl}

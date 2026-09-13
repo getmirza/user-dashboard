@@ -1,13 +1,13 @@
 export default function Head() {
   return (
     <>
-      <title>میرزا | چت، OCR و رونویسی</title>
+      <title>میرزا | صوت و ویدئو به جزوه و صورت‌جلسه</title>
       <meta
         name="description"
-        content="میرزا صدا، سند و گفتگو را به خروجی قابل‌استفاده تبدیل می‌کند. OCR، رونویسی، چت و فایل‌ها در پنل وب یا تلگرام."
+        content="میرزا ویس، ویدئو و فایل را به جزوه و صورت‌جلسهٔ ساختاریافته و قابل‌استفاده تبدیل می‌کند."
       />
       <meta name="robots" content="index,follow" />
-      <link rel="canonical" href="https://ai.uln.me/" />
+      <link rel="canonical" href="https://getmirza.ir/" />
     </>
   );
 }

@@ -8,11 +8,12 @@ export const metadata = {
     title: 'میرزا — از صوت خام تا جزوهٔ دقیق',
     description:
       'جلسهٔ صوتی را به خروجی تمیز، بخش‌بندی‌شده و قابل‌کار با AI تبدیل کن.',
-    url: 'https://ai.uln.me',
+    url: 'https://getmirza.ir/',
     siteName: 'Mirza',
     locale: 'fa_IR',
     type: 'website',
   },
+  alternates: { canonical: 'https://getmirza.ir/' },
 };
 
 export default function Page() {

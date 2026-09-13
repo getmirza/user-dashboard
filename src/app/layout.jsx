@@ -29,6 +29,7 @@ export const viewport = {
 };
 
 export const metadata = {
+  metadataBase: new URL('https://getmirza.ir'),
   title: 'Mirza',
   description: 'Mirza turns spoken content into useful documents.',
   icons: [

@@ -1,0 +1,9 @@
+const publicPages = [
+  { url: 'https://getmirza.ir/', changeFrequency: 'weekly', priority: 1 },
+  { url: 'https://getmirza.ir/brand/', changeFrequency: 'monthly', priority: 0.4 },
+  { url: 'https://getmirza.ir/blog/', changeFrequency: 'weekly', priority: 0.7 },
+];
+
+export default function sitemap() {
+  return publicPages.map((page) => ({ ...page, lastModified: new Date() }));
+}
