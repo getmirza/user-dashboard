@@ -1,6 +1,6 @@
 'use client';
 
-import { useScrollOffsetTop } from 'minimal-shared/hooks';
+import { useState, useEffect } from 'react';
 import { varAlpha, mergeClasses } from 'minimal-shared/utils';
 
 import AppBar from '@mui/material/AppBar';
@@ -8,6 +8,60 @@ import { styled } from '@mui/material/styles';
 import Container from '@mui/material/Container';
 
 import { layoutClasses } from './classes';
+
+// ----------------------------------------------------------------------
+
+function useContainerScrollOffsetTop(top = 16) {
+  const [isOffset, setIsOffset] = useState(false);
+
+  useEffect(() => {
+    let attachedElement = null;
+
+    const getTarget = () =>
+      document.querySelector('#scroll-target .simplebar-content-wrapper') ||
+      document.querySelector('.simplebar-content-wrapper') ||
+      window;
+
+    const onScroll = () => {
+      const scrollY =
+        attachedElement && attachedElement !== window
+          ? attachedElement.scrollTop
+          : (window.scrollY || 0);
+      setIsOffset(scrollY > top);
+    };
+
+    const attach = () => {
+      const target = getTarget();
+      if (target !== attachedElement) {
+        if (attachedElement) {
+          attachedElement.removeEventListener('scroll', onScroll);
+        }
+        attachedElement = target;
+        if (attachedElement) {
+          attachedElement.addEventListener('scroll', onScroll, { passive: true });
+        }
+        onScroll();
+      }
+    };
+
+    attach();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const timer1 = setTimeout(attach, 150);
+    const timer2 = setTimeout(attach, 500);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      if (attachedElement) {
+        attachedElement.removeEventListener('scroll', onScroll);
+      }
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [top]);
+
+  return { offsetTop: isOffset };
+}
 
 // ----------------------------------------------------------------------
 
@@ -21,7 +75,7 @@ export function HeaderSection({
   layoutQuery = 'md',
   ...other
 }) {
-  const { offsetTop: isOffset } = useScrollOffsetTop();
+  const { offsetTop: isOffset } = useContainerScrollOffsetTop();
 
   return (
     <HeaderRoot
@@ -104,6 +158,14 @@ const HeaderRoot = styled(AppBar, {
 
   return {
     zIndex: 'var(--layout-header-zIndex)',
+    borderBottom: '1px solid transparent',
+    transition: theme.transitions.create(['border-color', 'background-color', 'box-shadow'], {
+      easing: theme.transitions.easing.easeInOut,
+      duration: theme.transitions.duration.shorter,
+    }),
+    ...(isOffset && {
+      borderBottom: `1px solid ${varAlpha(theme.vars.palette.grey['500Channel'], 0.16)}`,
+    }),
     ...(!disableOffset && { '&::before': bgStyles }),
     ...(!disableElevation && { '&::after': shadowStyles }),
   };

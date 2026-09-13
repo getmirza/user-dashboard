@@ -235,31 +235,28 @@ export function DesignView() {
           slots: {
             leftArea: <Logo isSingle={false} />,
             centerArea: (
-              <Stack direction="row" spacing={3} sx={{ display: { xs: 'none', lg: 'flex' } }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                alignItems="center"
+                sx={{ display: { xs: 'none', md: 'flex' } }}
+              >
                 <Link
                   component={RouterLink}
                   href="/"
                   color="inherit"
-                  underline="none"
+                  underline="hover"
                   variant="subtitle2"
+                  sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
                 >
                   {t('landing.nav.home', 'خانه')}
                 </Link>
-                <Link href="#logo" color="inherit" underline="none" variant="subtitle2">
-                  {t('design.logo.title')}
-                </Link>
-                <Link href="#colors" color="inherit" underline="none" variant="subtitle2">
-                  {t('design.color.title')}
-                </Link>
-                <Link href="#typography" color="inherit" underline="none" variant="subtitle2">
-                  {t('design.type.title')}
-                </Link>
-                <Link href="#voice" color="inherit" underline="none" variant="subtitle2">
-                  {t('design.voice.title')}
-                </Link>
-                <Link href="#assets" color="inherit" underline="none" variant="subtitle2">
-                  {t('design.assets.title')}
-                </Link>
+                <Typography variant="body2" sx={{ color: 'text.disabled' }}>
+                  /
+                </Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                  {t('design.title', 'راهنمای هویت بصری')}
+                </Typography>
               </Stack>
             ),
             rightArea: (
@@ -475,8 +472,11 @@ export function DesignView() {
       <Box
         sx={{
           position: 'sticky',
-          top: { xs: 56, md: 64 },
-          zIndex: 100,
+          top: {
+            xs: 'var(--layout-header-mobile-height, 64px)',
+            md: 'var(--layout-header-desktop-height, 72px)',
+          },
+          zIndex: (theme) => theme.zIndex.appBar,
           bgcolor: (th) => alpha(th.palette.background.paper, 0.92),
           backdropFilter: 'blur(12px)',
           borderBottom: (th) => `1px solid ${th.palette.divider}`,
