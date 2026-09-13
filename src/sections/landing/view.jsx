@@ -15,6 +15,7 @@ import { CONFIG } from 'src/global-config';
 import { useTranslate } from 'src/locales';
 import { SimpleLayout } from 'src/layouts/simple';
 import { DirectionToggle } from 'src/layouts/components/direction-toggle';
+import { ThemeModeToggle } from 'src/layouts/components/theme-mode-toggle';
 
 import { Logo } from 'src/components/logo';
 
@@ -74,6 +75,7 @@ export function LandingView() {
             ),
             rightArea: (
               <Stack direction="row" spacing={1} alignItems="center">
+                <ThemeModeToggle />
                 <DirectionToggle />
                 <Button
                   component="a"
