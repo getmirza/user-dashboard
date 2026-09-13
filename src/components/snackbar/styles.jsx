@@ -65,14 +65,19 @@ export const SnackbarRoot = styled(Toaster)(({ theme }) => {
       display: 'flex',
       borderRadius: 12,
       alignItems: 'center',
+      direction: theme.direction,
+      fontFamily: theme.typography.fontFamily,
+      fontFeatureSettings: '"ss01"',
     },
     /**
      * Content
      */
     [`& .${snackbarClasses.content}`]: {
       flex: '1 1 auto',
+      fontFamily: 'inherit',
     },
     [`& .${snackbarClasses.title}`]: {
+      fontFamily: 'inherit',
       fontSize: theme.typography.body2.fontSize,
       fontWeight: theme.typography.fontWeightMedium,
     },
