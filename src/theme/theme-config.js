@@ -27,11 +27,11 @@ export const themeConfig = {
    *************************************** */
   palette: {
     primary: {
-      lighter: '#DBEAFE',
-      light: '#60A5FA',
-      main: '#1D4ED8',
-      dark: '#1E40AF',
-      darker: '#172554',
+      lighter: '#D6E4FF',
+      light: '#84A9FF',
+      main: '#3366FF',
+      dark: '#1939B7',
+      darker: '#091A7A',
       contrastText: '#FFFFFF',
     },
     secondary: {
@@ -43,11 +43,11 @@ export const themeConfig = {
       contrastText: '#FFFFFF',
     },
     info: {
-      lighter: '#E0F2FE',
-      light: '#7DD3FC',
-      main: '#0284C7',
-      dark: '#0369A1',
-      darker: '#0C4A6E',
+      lighter: '#CAFDF5',
+      light: '#61F3F3',
+      main: '#00B8D9',
+      dark: '#006C9C',
+      darker: '#003768',
       contrastText: '#FFFFFF',
     },
     success: {
