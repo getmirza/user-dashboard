@@ -58,21 +58,21 @@ const baseTypography = {
 export const typography = {
   ...baseTypography,
   h1: {
-    fontFamily: secondaryFont,
+    fontFamily: primaryFont,
     fontWeight: baseTypography.fontWeightExtraBold,
     lineHeight: 80 / 64,
     fontSize: pxToRem(40),
     ...responsiveFontSizes({ sm: 52, md: 58, lg: 64 }),
   },
   h2: {
-    fontFamily: secondaryFont,
+    fontFamily: primaryFont,
     fontWeight: baseTypography.fontWeightExtraBold,
     lineHeight: 64 / 48,
     fontSize: pxToRem(32),
     ...responsiveFontSizes({ sm: 40, md: 44, lg: 48 }),
   },
   h3: {
-    fontFamily: secondaryFont,
+    fontFamily: primaryFont,
     fontWeight: baseTypography.fontWeightBold,
     lineHeight: 1.5,
     fontSize: pxToRem(24),

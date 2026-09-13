@@ -81,7 +81,7 @@ export const brandFonts = [
   },
   {
     id: 'display',
-    name: themeConfig.fontFamily.secondary,
+    name: 'Barlow',
     specimen: { fa: null, en: 'Raw audio becomes usable text' },
   },
 ];

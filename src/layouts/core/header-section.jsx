@@ -138,7 +138,8 @@ const HeaderRoot = styled(AppBar, {
       duration: theme.transitions.duration.shorter,
     }),
     ...(isOffset && {
-      borderBottom: `1px solid ${varAlpha(theme.vars.palette.grey['500Channel'], 0.16)}`,
+      borderBottom: `1px solid ${theme.vars.palette.divider}`,
+      boxShadow: '0 4px 20px 0 rgba(0, 0, 0, 0.08)',
     }),
     ...(!disableOffset && { '&::before': bgStyles }),
     ...(!disableElevation && { '&::after': shadowStyles }),

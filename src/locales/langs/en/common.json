@@ -445,7 +445,9 @@
     "title": "Brand kit",
     "subtitle": "The reference for how Mirza looks and sounds. Colours are sampled from the real mark and the running theme, so what you copy here is what ships.",
     "heroBadge": "Mirza Brand Guidelines & Design System · v1.0",
-    "heroTitle": "Official Visual Identity Guide for",
+    "heroTitle": "Official Visual Identity Guide for Mirza",
+    "heroTitlePrefix": "Official Visual Identity Guide for",
+    "heroBrandName": "Mirza",
     "copy": "Copy {{value}}",
     "copied": "Copied",
     "logo": {

@@ -20,7 +20,7 @@ export const themeConfig = {
    *************************************** */
   fontFamily: {
     primary: 'Estedad Variable',
-    secondary: 'Barlow',
+    secondary: 'Estedad Variable',
   },
   /** **************************************
    * Palette — Blue (not indigo/purple)

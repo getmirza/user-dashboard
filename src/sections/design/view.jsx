@@ -328,23 +328,25 @@ export function DesignView() {
                 variant="h2"
                 component="h1"
                 sx={{
+                  fontFamily: (theme) => theme.typography.fontFamily,
                   fontWeight: 900,
                   fontSize: { xs: '2rem', sm: '2.75rem', md: '3.25rem' },
-                  lineHeight: 1.2,
+                  lineHeight: 1.25,
                   letterSpacing: '-0.02em',
                 }}
               >
-                {t('design.heroTitle')}{' '}
+                {t('design.heroTitlePrefix', 'راهنمای جامع هویت بصری و طراحی')}{' '}
                 <Box
                   component="span"
                   sx={{
+                    fontFamily: (theme) => theme.typography.fontFamily,
                     background: brandGradient,
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
                     display: 'inline-block',
                   }}
                 >
-                  {CONFIG.appName}
+                  {t('design.heroBrandName', 'میرزا')}
                 </Box>
               </Typography>
 
