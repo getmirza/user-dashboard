@@ -44,11 +44,13 @@ const EN_STRINGS = {
   reload: 'Reload',
 };
 
+// ALTCHA renders its form controls inside a shadow DOM. Do not inherit this
+// value from a user preference: the sign-in challenge is part of Mirza's
+// product UI and must always use the product typeface.
+const ALTCHA_FONT_FAMILY = '"Estedad Variable", Tahoma, sans-serif';
+
 function applyWidgetStyles(host, theme) {
   const root = host?.shadowRoot;
-  // Keep ALTCHA independent from browser-native form controls. It renders in a
-  // shadow root, so it otherwise falls back to the browser's default font.
-  const fontFamily = theme?.typography?.fontFamily || '"Estedad Variable", Tahoma, sans-serif';
   if (!root) return;
 
   const primary = theme.palette.primary.main;
@@ -58,8 +60,8 @@ function applyWidgetStyles(host, theme) {
   const textPrimary = theme.palette.text.primary;
   const textSecondary = theme.palette.text.secondary;
 
-  host.style.fontFamily = fontFamily;
-  host.style.setProperty('--uln-altcha-font-family', fontFamily);
+  host.style.fontFamily = ALTCHA_FONT_FAMILY;
+  host.style.setProperty('--uln-altcha-font-family', ALTCHA_FONT_FAMILY);
   host.style.setProperty('--altcha-color-active', primary);
 
   let style = root.getElementById('uln-altcha-custom-styles');
@@ -70,7 +72,7 @@ function applyWidgetStyles(host, theme) {
   }
   style.textContent = `
     :host {
-      font-family: var(--uln-altcha-font-family) !important;
+      font-family: "Estedad Variable", Tahoma, sans-serif !important;
     }
 
     .altcha,
@@ -78,7 +80,7 @@ function applyWidgetStyles(host, theme) {
     input,
     button,
     label {
-      font-family: var(--uln-altcha-font-family) !important;
+      font-family: "Estedad Variable", Tahoma, sans-serif !important;
       font-variant-numeric: normal;
     }
 
@@ -119,7 +121,7 @@ function applyWidgetStyles(host, theme) {
     }
 
     .altcha-code-challenge-input {
-      font-family: var(--uln-altcha-font-family) !important;
+      font-family: "Estedad Variable", Tahoma, sans-serif !important;
       border: 1px solid ${divider} !important;
       border-radius: 8px !important;
       padding: 0.5rem 0.75rem !important;
@@ -141,7 +143,7 @@ function applyWidgetStyles(host, theme) {
     }
 
     .altcha-code-challenge-verify {
-      font-family: var(--uln-altcha-font-family) !important;
+      font-family: "Estedad Variable", Tahoma, sans-serif !important;
       background: ${primary} !important;
       color: ${primaryContrast} !important;
       border: none !important;
@@ -159,7 +161,7 @@ function applyWidgetStyles(host, theme) {
 
     .altcha-code-challenge-audio,
     .altcha-code-challenge-reload {
-      font-family: var(--uln-altcha-font-family) !important;
+      font-family: "Estedad Variable", Tahoma, sans-serif !important;
       border-radius: 8px !important;
       border: 1px solid ${divider} !important;
       background: transparent !important;
@@ -190,7 +192,7 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
   const widgetRef = useRef(null);
   const [value, setValue] = useState(null);
   const [isLoaded, setIsLoaded] = useState(false);
-  const fontFamily = theme.typography.fontFamily;
+  const fontFamily = ALTCHA_FONT_FAMILY;
 
   useEffect(() => {
     let cancelled = false;
