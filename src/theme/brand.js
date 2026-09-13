@@ -29,15 +29,15 @@ import { themeConfig } from './theme-config';
  * swatch names normally do.
  */
 export const brandColors = [
-  { id: 'ink', name: 'Ink', hex: '#034ED2' },
-  { id: 'blue', name: 'Blue', hex: '#075DF0' },
-  { id: 'sky', name: 'Sky', hex: '#4DDAF1' },
-  { id: 'cyan', name: 'Cyan', hex: '#14C5E4' },
-  { id: 'mint', name: 'Mint', hex: '#13D8B8' },
+  { id: 'ink', name: 'Ink', hex: '#0F172A' },
+  { id: 'cobalt', name: 'Cobalt', hex: '#1D4ED8' },
+  { id: 'blue', name: 'Tech Blue', hex: '#2563EB' },
+  { id: 'sky', name: 'Sky', hex: '#0284C7' },
+  { id: 'cyan', name: 'Cyan', hex: '#38BDF8' },
 ];
 
-/** Runs bottom-left to top-right, matching the mark's own diagonal. */
-export const brandGradient = 'linear-gradient(45deg, #075DF0 0%, #16AEED 52%, #13D8B8 100%)';
+/** Runs bottom-left to top-right, matching the mark's own diagonal: Deep Ink -> Royal Cobalt -> Serene Sky. */
+export const brandGradient = 'linear-gradient(45deg, #0F172A 0%, #1D4ED8 50%, #0284C7 100%)';
 
 /** Neutral surfaces, pulled straight from the theme's grey ramp. */
 export const brandNeutrals = [

@@ -293,8 +293,8 @@ export function DesignView() {
           pb: { xs: 6, md: 8 },
           background: (th) =>
             th.palette.mode === 'dark'
-              ? `radial-gradient(ellipse at 50% 0%, ${alpha('#075DF0', 0.25)} 0%, ${th.palette.background.default} 70%)`
-              : `radial-gradient(ellipse at 50% 0%, ${alpha('#075DF0', 0.12)} 0%, ${th.palette.background.default} 75%)`,
+              ? `radial-gradient(ellipse at 50% 0%, ${alpha('#1D4ED8', 0.25)} 0%, ${th.palette.background.default} 70%)`
+              : `radial-gradient(ellipse at 50% 0%, ${alpha('#1D4ED8', 0.1)} 0%, ${th.palette.background.default} 75%)`,
           borderBottom: (th) => `1px solid ${th.palette.divider}`,
         }}
       >
@@ -316,10 +316,10 @@ export function DesignView() {
                     fontWeight: 700,
                     px: 1,
                     py: 2,
-                    bgcolor: (th) => alpha('#075DF0', th.palette.mode === 'dark' ? 0.2 : 0.08),
-                    color: '#075DF0',
+                    bgcolor: (th) => alpha(th.palette.primary.main, th.palette.mode === 'dark' ? 0.2 : 0.08),
+                    color: 'primary.main',
                     border: '1px solid',
-                    borderColor: (th) => alpha('#075DF0', 0.24),
+                    borderColor: (th) => alpha(th.palette.primary.main, 0.24),
                   }}
                 />
               </Box>
@@ -1113,13 +1113,13 @@ export function DesignView() {
                 />
 
                 <Typography variant="h3" sx={{ fontWeight: 900, lineHeight: 1.3 }}>
-                  طیف هوشمند میرزا؛ پیوند نور، داده و وضوح
+                  طیف هوشمند میرزا؛ پیوند جوهر، داده و خروجی متین
                 </Typography>
 
                 <Typography variant="body1" sx={{ opacity: 0.95, lineHeight: 1.8 }}>
-                  ترکیب آبی اصلی (#075DF0) در ابتدا، نقطهٔ عطف فیروزه‌ای (#16AEED در ۵۲٪) و نقطهٔ
-                  پایان نعنایی درخشان (#13D8B8 در ۱۰۰٪). این گرادیان نماد تغییر و ارتقای داده‌های
-                  خام صوتی به خروجی فاخر و ساختاریافته است.
+                  ترکیب سرمه‌ای عمیق جوهر (#0F172A) در ابتدا، کبالت سلطنتی (#1D4ED8 در ۵۰٪) و نقطهٔ
+                  پایان آسمانی متین (#0284C7 در ۱۰۰٪). این گرادیان نماد تغییر و تبدیل صوت خام به
+                  اسناد فاخر و ساختاریافته است.
                 </Typography>
 
                 <Box
