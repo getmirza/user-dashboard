@@ -181,6 +181,16 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
     '--altcha-color-error-text': theme.palette.error.main,
     '--altcha-color-footer-bg':
       theme.palette.mode === 'dark' ? theme.palette.grey[800] : theme.palette.grey[100],
+    // Checkbox
+    '--altcha-color-checkbox-bg': theme.palette.primary.main,
+    '--altcha-color-checkbox-border': theme.palette.primary.main,
+    // Button (verify/reload)
+    '--altcha-color-btn-bg': theme.palette.primary.main,
+    '--altcha-color-btn-text': theme.palette.primary.contrastText,
+    // Input
+    '--altcha-color-input-bg': theme.palette.background.paper,
+    '--altcha-color-input-border': theme.palette.divider,
+    '--altcha-color-input-text': theme.palette.text.primary,
   };
 
   if (!isLoaded) {

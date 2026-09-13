@@ -84,7 +84,7 @@ export function useNavData() {
         },
         {
           title: t('items.design'),
-          path: paths.dashboard.design,
+          path: paths.brand,
           icon: ICONS.colors,
         },
       ],
