@@ -116,7 +116,7 @@ export function MarkdownRenderer({ content, baseUrl, sx }) {
             py: 0.2,
             borderRadius: 0.75,
             fontSize: '0.85em',
-            fontFamily: '"Fira Code", "Courier New", monospace',
+            fontFamily: '"Vazir Code", "Vazir Code Hack", monospace',
             bgcolor: 'grey.100',
             color: 'error.dark',
             border: '1px solid',
@@ -132,7 +132,7 @@ export function MarkdownRenderer({ content, baseUrl, sx }) {
             fontSize: '0.85rem',
             lineHeight: 1.65,
             mb: 2,
-            fontFamily: '"Fira Code", "Courier New", monospace',
+            fontFamily: '"Vazir Code", "Vazir Code Hack", monospace',
             '& code': { bgcolor: 'transparent', color: 'inherit', border: 'none', p: 0 },
           },
 

@@ -201,7 +201,7 @@ function Block({ block, onUpdate, onDelete, onSendToAI, baseUrl }) {
                 fontFamily:
                   dir === 'rtl'
                     ? '"Estedad Variable", Tahoma, sans-serif'
-                    : '"Fira Code", "Courier New", monospace',
+                    : '"Vazir Code", "Vazir Code Hack", monospace',
                 fontSize: '0.875rem',
                 lineHeight: 1.7,
               },

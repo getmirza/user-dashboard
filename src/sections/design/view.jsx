@@ -114,7 +114,7 @@ function CopyableValue({ value, label, sx }) {
             py: 0.5,
             borderRadius: 1,
             direction: 'ltr',
-            fontFamily: 'monospace',
+            fontFamily: '"Vazir Code", "Vazir Code Hack", monospace',
             fontSize: '0.8125rem',
             fontWeight: 600,
             color: 'inherit',
@@ -1138,7 +1138,7 @@ export function DesignView() {
                   <Typography
                     variant="caption"
                     sx={{
-                      fontFamily: 'monospace',
+                      fontFamily: '"Vazir Code", "Vazir Code Hack", monospace',
                       fontSize: '0.8125rem',
                       direction: 'ltr',
                       color: '#FFFFFF',

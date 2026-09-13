@@ -110,7 +110,10 @@ export function MarkdownViewer({ url, sx, onContentLoad, baseUrl }) {
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
           Failed to load document
         </Typography>
-        <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>
+        <Typography
+          variant="body2"
+          sx={{ fontFamily: '"Vazir Code", "Vazir Code Hack", monospace', fontSize: '0.8rem' }}
+        >
           {error}
         </Typography>
       </Box>

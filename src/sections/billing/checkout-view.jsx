@@ -227,7 +227,7 @@ export function BillingCheckoutView() {
                 ) : null}
                 <Typography
                   variant="body2"
-                  sx={{ fontFamily: 'monospace', wordBreak: 'break-all' }}
+                  sx={{ fontFamily: '"Vazir Code", "Vazir Code Hack", monospace', wordBreak: 'break-all' }}
                 >
                   {walletAddress}
                 </Typography>
