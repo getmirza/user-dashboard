@@ -262,8 +262,8 @@ export function DesignView() {
             ),
             rightArea: (
               <Stack direction="row" spacing={1} alignItems="center">
-                <ThemeModeToggle />
-                <DirectionToggle />
+                <ThemeModeToggle sx={{ width: 36, height: 36 }} />
+                <DirectionToggle sx={{ width: 36, height: 36 }} />
                 <Button
                   component="a"
                   href="/brand/mirza-mark.svg"
@@ -272,11 +272,17 @@ export function DesignView() {
                   color="inherit"
                   size="small"
                   startIcon={<Iconify icon="solar:download-bold" width={16} />}
-                  sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+                  sx={{ display: { xs: 'none', sm: 'inline-flex' }, height: 36 }}
                 >
                   SVG
                 </Button>
-                <Button component={RouterLink} href={primaryHref} variant="contained" size="small">
+                <Button
+                  component={RouterLink}
+                  href={primaryHref}
+                  variant="contained"
+                  size="small"
+                  sx={{ height: 36 }}
+                >
                   {primaryLabel}
                 </Button>
               </Stack>
@@ -478,6 +484,72 @@ export function DesignView() {
         </Container>
       </Box>
 
+      {/* ----------------- NAVIGATION GRID ----------------- */}
+      <Box
+        sx={(theme) => ({
+          py: { xs: 4, md: 6 },
+          borderBottom: `1px solid ${theme.vars.palette.divider}`,
+        })}
+      >
+        <Container maxWidth="lg">
+          <Stack spacing={3}>
+            <Typography variant="h6" sx={{ fontWeight: 800, textAlign: 'center' }}>
+              فهرست محتوا
+            </Typography>
+            <Box
+              sx={{
+                display: 'grid',
+                gap: 2,
+                gridTemplateColumns: {
+                  xs: '1fr',
+                  sm: 'repeat(2, 1fr)',
+                  md: 'repeat(3, 1fr)',
+                  lg: 'repeat(4, 1fr)',
+                },
+              }}
+            >
+              {SECTIONS.map((sec) => (
+                <Card
+                  key={sec.id}
+                  onClick={() => scrollToSection(sec.id)}
+                  sx={(theme) => ({
+                    p: 2.5,
+                    cursor: 'pointer',
+                    borderRadius: 2,
+                    border: `1px solid ${theme.vars.palette.divider}`,
+                    transition: 'all 0.2s',
+                    '&:hover': {
+                      borderColor: theme.vars.palette.primary.main,
+                      boxShadow: `0 4px 12px ${alpha(theme.vars.palette.primary.main, 0.15)}`,
+                      transform: 'translateY(-2px)',
+                    },
+                  })}
+                >
+                  <Stack spacing={1} alignItems="center" textAlign="center">
+                    <Box
+                      sx={(theme) => ({
+                        width: 48,
+                        height: 48,
+                        borderRadius: 1.5,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        background: brandGradient,
+                        color: '#FFFFFF',
+                      })}
+                    >
+                      <Iconify icon={sec.icon} width={24} />
+                    </Box>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                      {t(sec.labelKey, sec.defaultLabel)}
+                    </Typography>
+                  </Stack>
+                </Card>
+              ))}
+            </Box>
+          </Stack>
+        </Container>
+      </Box>
 
       {/* ----------------- MAIN CONTENT CONTAINER ----------------- */}
       <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
