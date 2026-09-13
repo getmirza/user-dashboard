@@ -1167,7 +1167,7 @@ export function DesignView() {
             <SectionHeader
               number="۰۵"
               title={t('design.type.title')}
-              description="تایپوگرافی رسمی سامانه میرزا با محوریت فونت استعداد (Estedad Variable) برای متن و رابط کاربری فارسی و انگلیسی، و قلم بارلو (Barlow) برای اعداد و عناصر نمایشگاهی."
+              description="تایپوگرافی رسمی سامانهٔ میرزا با فونت استعداد (Estedad Variable) برای همهٔ متن‌ها، تیترها، اعداد و رابط کاربری فارسی و انگلیسی."
             />
 
             {/* Font Specimen Cards */}
@@ -1175,7 +1175,7 @@ export function DesignView() {
               sx={{
                 display: 'grid',
                 gap: 3,
-                gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' },
+                gridTemplateColumns: 'minmax(0, 760px)',
                 mb: 4,
               }}
             >
@@ -1281,55 +1281,6 @@ export function DesignView() {
                     }}
                   >
                     ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789
-                  </Typography>
-                </Stack>
-              </Card>
-
-              {/* Barlow Card */}
-              <Card
-                sx={{ p: 4, borderRadius: 2.5, border: (th) => `1px solid ${th.palette.divider}` }}
-              >
-                <Stack spacing={2.5}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Typography variant="h5" sx={{ fontWeight: 800 }}>
-                      بارلو (Barlow)
-                    </Typography>
-                    <Label variant="soft" color="default">
-                      تیترهای نمایشی و ارقام
-                    </Label>
-                  </Stack>
-
-                  <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                    قلم با هندسهٔ کشیده، مخصوص تیترهای بزرگ بازاریابی و ارقام شاخص.
-                  </Typography>
-
-                  <Stack spacing={2} sx={{ py: 2 }}>
-                    <Typography
-                      dir="ltr"
-                      sx={{
-                        fontFamily: 'Barlow',
-                        fontSize: '2.5rem',
-                        fontWeight: 800,
-                        lineHeight: 1.1,
-                      }}
-                    >
-                      STRUCTURED INTELLIGENCE
-                    </Typography>
-                    <Typography
-                      dir="ltr"
-                      sx={{
-                        fontFamily: 'Barlow',
-                        fontSize: '1.5rem',
-                        fontWeight: 600,
-                        color: 'text.secondary',
-                      }}
-                    >
-                      0123456789 — 99.8% ACCURACY
-                    </Typography>
-                  </Stack>
-
-                  <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.7 }}>
-                    {t('design.type.details.display')}
                   </Typography>
                 </Stack>
               </Card>

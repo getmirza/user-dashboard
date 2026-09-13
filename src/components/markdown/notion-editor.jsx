@@ -200,7 +200,7 @@ function Block({ block, onUpdate, onDelete, onSendToAI, baseUrl }) {
                 textAlign: dir === 'rtl' ? 'right' : 'left',
                 fontFamily:
                   dir === 'rtl'
-                    ? '"Vazirmatn Variable", Tahoma, sans-serif'
+                    ? '"Estedad Variable", Tahoma, sans-serif'
                     : '"Fira Code", "Courier New", monospace',
                 fontSize: '0.875rem',
                 lineHeight: 1.7,

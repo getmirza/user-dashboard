@@ -1,4 +1,4 @@
-import { setFont, hexToRgbChannel, createPaletteChannel } from 'minimal-shared/utils';
+import { hexToRgbChannel, createPaletteChannel } from 'minimal-shared/utils';
 
 import { primaryColorPresets } from './color-presets';
 import { createShadowColor } from '../core/custom-shadows';
@@ -8,14 +8,13 @@ import { createShadowColor } from '../core/custom-shadows';
 /**
  * Updates the core theme with the provided settings state.
  * @param theme - The base theme options to update.
- * @param settingsState - The settings state containing direction, fontFamily, contrast, and primaryColor.
+ * @param settingsState - The settings state containing direction, contrast, and primaryColor.
  * @returns Updated theme options with applied settings.
  */
 
 export function applySettingsToTheme(theme, settingsState) {
   const {
     direction,
-    fontFamily,
     contrast = 'default',
     primaryColor = 'default',
   } = settingsState ?? {};
@@ -72,7 +71,6 @@ export function applySettingsToTheme(theme, settingsState) {
     },
     typography: {
       ...theme.typography,
-      fontFamily: setFont(fontFamily),
     },
   };
 }

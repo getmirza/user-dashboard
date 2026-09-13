@@ -17,6 +17,6 @@ export const defaultSettings = {
   compactLayout: true,
   fontSize: 16,
   fontFamily: themeConfig.fontFamily.primary,
-  // bump → reset stale cookies (e.g. fa+LTR mismatch)
-  version: `${CONFIG.appVersion}-locale-paired`,
+  // Reset persisted appearance settings after the app moved to a single typeface.
+  version: `${CONFIG.appVersion}-estedad`,
 };

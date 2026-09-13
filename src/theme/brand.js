@@ -68,21 +68,11 @@ export const contrastSurfaces = {
 // Type
 // ----------------------------------------------------------------------
 
-/**
- * `specimen.fa` is null for the display face: Barlow has no Persian
- * coverage, so a Persian specimen there would silently fall back and
- * misrepresent the font.
- */
 export const brandFonts = [
   {
     id: 'body',
     name: themeConfig.fontFamily.primary,
     specimen: { fa: 'ویس جلسه را بفرست، جزوهٔ تمیز بگیر.', en: 'Send the audio, get clean notes.' },
-  },
-  {
-    id: 'display',
-    name: 'Barlow',
-    specimen: { fa: null, en: 'Raw audio becomes usable text' },
   },
 ];
 
