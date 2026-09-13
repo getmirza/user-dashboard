@@ -288,17 +288,17 @@ export function DesignView() {
       {/* ----------------- HERO SECTION ----------------- */}
       <Box
         component="section"
-        sx={{
+        sx={(theme) => ({
           position: 'relative',
           overflow: 'hidden',
           pt: { xs: 6, md: 10 },
           pb: { xs: 6, md: 8 },
-          background: (th) =>
-            th.palette.mode === 'dark'
-              ? `radial-gradient(ellipse at 50% 0%, ${alpha('#075DF0', 0.25)} 0%, ${th.palette.background.default} 70%)`
-              : `radial-gradient(ellipse at 50% 0%, ${alpha('#075DF0', 0.12)} 0%, ${th.palette.background.default} 75%)`,
-          borderBottom: (th) => `1px solid ${th.palette.divider}`,
-        }}
+          background: `radial-gradient(ellipse at 50% 0%, ${alpha('#075DF0', 0.12)} 0%, ${theme.vars.palette.background.default} 75%)`,
+          borderBottom: `1px solid ${theme.vars.palette.divider}`,
+          ...theme.applyStyles('dark', {
+            background: `radial-gradient(ellipse at 50% 0%, ${alpha('#075DF0', 0.25)} 0%, ${theme.vars.palette.background.default} 70%)`,
+          }),
+        })}
       >
         <Container maxWidth="lg">
           <Stack
@@ -314,15 +314,18 @@ export function DesignView() {
                   icon={<Iconify icon="solar:verified-check-bold" width={16} />}
                   label={t('design.heroBadge')}
                   size="small"
-                  sx={{
+                  sx={(theme) => ({
                     fontWeight: 700,
                     px: 1,
                     py: 2,
-                    bgcolor: (th) => alpha('#075DF0', th.palette.mode === 'dark' ? 0.2 : 0.08),
+                    bgcolor: alpha('#075DF0', 0.08),
                     color: '#075DF0',
                     border: '1px solid',
-                    borderColor: (th) => alpha('#075DF0', 0.24),
-                  }}
+                    borderColor: alpha('#075DF0', 0.24),
+                    ...theme.applyStyles('dark', {
+                      bgcolor: alpha('#075DF0', 0.2),
+                    }),
+                  })}
                 />
               </Box>
 
@@ -391,7 +394,7 @@ export function DesignView() {
 
             {/* Hero Visual Card */}
             <Card
-              sx={{
+              sx={(theme) => ({
                 p: { xs: 3, sm: 4 },
                 width: { xs: 1, md: 400 },
                 display: 'flex',
@@ -400,16 +403,16 @@ export function DesignView() {
                 textAlign: 'center',
                 position: 'relative',
                 borderRadius: 2.5,
-                background: (th) =>
-                  th.palette.mode === 'dark'
-                    ? `linear-gradient(145deg, ${th.palette.grey[900]}, ${th.palette.grey[800]})`
-                    : `linear-gradient(145deg, #FFFFFF, ${th.palette.grey[100]})`,
-                border: (th) => `1px solid ${th.palette.divider}`,
+                background: `linear-gradient(145deg, #FFFFFF, ${theme.vars.palette.grey[100]})`,
+                border: `1px solid ${theme.vars.palette.divider}`,
                 boxShadow: '0 20px 40px -15px rgba(7, 93, 240, 0.18)',
-              }}
+                ...theme.applyStyles('dark', {
+                  background: `linear-gradient(145deg, ${theme.vars.palette.grey[900]}, ${theme.vars.palette.grey[800]})`,
+                }),
+              })}
             >
               <Box
-                sx={{
+                sx={(theme) => ({
                   width: 140,
                   height: 140,
                   p: 2,
@@ -418,10 +421,13 @@ export function DesignView() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: 3,
-                  bgcolor: (th) => (th.palette.mode === 'dark' ? 'grey.900' : '#FFFFFF'),
+                  bgcolor: '#FFFFFF',
                   boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08)',
-                  border: (th) => `1px solid ${th.palette.divider}`,
-                }}
+                  border: `1px solid ${theme.vars.palette.divider}`,
+                  ...theme.applyStyles('dark', {
+                    bgcolor: theme.vars.palette.grey[900],
+                  }),
+                })}
               >
                 <Box
                   component="img"
@@ -474,18 +480,18 @@ export function DesignView() {
 
       {/* ----------------- STICKY TABLE OF CONTENTS (TOC) BAR ----------------- */}
       <Box
-        sx={{
+        sx={(theme) => ({
           position: 'sticky',
           top: {
             xs: 'var(--layout-header-mobile-height, 64px)',
             md: 'var(--layout-header-desktop-height, 72px)',
           },
-          zIndex: (theme) => theme.zIndex.appBar,
-          bgcolor: (th) => alpha(th.palette.background.paper, 0.92),
+          zIndex: theme.zIndex.appBar,
+          bgcolor: alpha(theme.vars.palette.background.paper, 0.92),
           backdropFilter: 'blur(12px)',
-          borderBottom: (th) => `1px solid ${th.palette.divider}`,
+          borderBottom: `1px solid ${theme.vars.palette.divider}`,
           py: 1.25,
-        }}
+        })}
       >
         <Container maxWidth="lg">
           <Stack
@@ -518,21 +524,21 @@ export function DesignView() {
                 <ButtonBase
                   key={sec.id}
                   onClick={() => scrollToSection(sec.id)}
-                  sx={{
+                  sx={(theme) => ({
                     px: 1.75,
                     py: 0.875,
                     borderRadius: 2,
                     fontSize: '0.875rem',
                     fontWeight: isActive ? 700 : 500,
                     whiteSpace: 'nowrap',
-                    color: isActive ? '#FFFFFF' : 'text.primary',
+                    color: isActive ? '#FFFFFF' : theme.vars.palette.text.primary,
                     background: isActive ? brandGradient : 'transparent',
                     boxShadow: isActive ? '0 4px 12px rgba(7, 93, 240, 0.25)' : 'none',
                     transition: 'all 0.2s',
                     '&:hover': {
-                      bgcolor: isActive ? undefined : (th) => alpha(th.palette.grey[500], 0.08),
+                      bgcolor: isActive ? undefined : alpha(theme.vars.palette.grey[500], 0.08),
                     },
-                  }}
+                  })}
                 >
                   <Stack direction="row" spacing={0.75} alignItems="center">
                     <Iconify icon={sec.icon} width={16} />

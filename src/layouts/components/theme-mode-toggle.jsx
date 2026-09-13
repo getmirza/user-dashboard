@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, useEffect } from 'react';
+
 import Tooltip from '@mui/material/Tooltip';
 import SvgIcon from '@mui/material/SvgIcon';
 import IconButton from '@mui/material/IconButton';
@@ -10,10 +12,17 @@ import { useSettingsContext } from 'src/components/settings';
 // ----------------------------------------------------------------------
 
 export function ThemeModeToggle({ sx, ...other }) {
+  const [mounted, setMounted] = useState(false);
   const settings = useSettingsContext();
   const { mode, setMode, colorScheme } = useColorScheme();
 
-  const activeMode = colorScheme || mode || settings.state.mode || 'light';
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const activeMode = mounted
+    ? colorScheme || mode || settings.state?.mode || 'light'
+    : settings.state?.mode || 'light';
   const isDark = activeMode === 'dark';
 
   const handleToggle = () => {
@@ -50,11 +59,11 @@ export function ThemeModeToggle({ sx, ...other }) {
       >
         <SvgIcon sx={{ width: 20, height: 20 }}>
           {isDark ? (
-            /* Sun Icon */
-            <g fill="currentColor">
-              <circle cx="12" cy="12" r="5" />
+            /* Clean Sun Icon */
+            <g>
+              <circle cx="12" cy="12" r="4" fill="currentColor" />
               <path
-                d="M12 1v2.5M12 20.5V23M3.22 3.22l1.77 1.77M19.01 19.01l1.77 1.77M1 12h2.5M20.5 12H23M4.99 19.01l-1.77 1.77M20.78 3.22l-1.77 1.77"
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
@@ -62,10 +71,10 @@ export function ThemeModeToggle({ sx, ...other }) {
               />
             </g>
           ) : (
-            /* Moon Icon */
+            /* Clean Moon Icon */
             <path
               fill="currentColor"
-              d="M12.3 2a10 10 0 0 0-.19 2a10 10 0 0 0 10 10c.7 0 1.37-.07 2.01-.19A10 10 0 0 1 12.3 2"
+              d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
             />
           )}
         </SvgIcon>
