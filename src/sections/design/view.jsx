@@ -191,28 +191,40 @@ export function DesignView() {
   const primaryHref = authenticated ? paths.dashboard.root : paths.auth.signIn;
   const primaryLabel = authenticated ? t('landing.cta.dashboard') : t('landing.cta.start');
 
-  // Scrollspy to track active section
+  // Scrollspy to track active section via IntersectionObserver
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 200;
-      for (let i = SECTIONS.length - 1; i >= 0; i--) {
-        const section = document.getElementById(SECTIONS[i].id);
-        if (section && section.offsetTop <= scrollPosition) {
-          setActiveSection(SECTIONS[i].id);
-          break;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length > 0) {
+          const topEntry = visible.reduce((prev, curr) =>
+            Math.abs(prev.boundingClientRect.top) < Math.abs(curr.boundingClientRect.top)
+              ? prev
+              : curr
+          );
+          if (topEntry?.target?.id) {
+            setActiveSection(topEntry.target.id);
+          }
         }
+      },
+      {
+        threshold: [0.1, 0.3, 0.6],
       }
-    };
+    );
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    SECTIONS.forEach((sec) => {
+      const el = document.getElementById(sec.id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   const scrollToSection = (id) => {
     const element = document.getElementById(id);
     if (element) {
-      const topOffset = element.getBoundingClientRect().top + window.pageYOffset - 120;
-      window.scrollTo({ top: topOffset, behavior: 'smooth' });
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActiveSection(id);
     }
   };
 
@@ -301,7 +313,7 @@ export function DesignView() {
               <Box>
                 <Chip
                   icon={<Iconify icon="solar:verified-check-bold" width={16} />}
-                  label="کتابچهٔ هویت بصری و استانداردهای برند میرزا · نسخهٔ ۱.۰"
+                  label={t('design.heroBadge')}
                   size="small"
                   sx={{
                     fontWeight: 700,
@@ -325,7 +337,7 @@ export function DesignView() {
                   letterSpacing: '-0.02em',
                 }}
               >
-                راهنمای جامع هویت بصری و طراحی{' '}
+                {t('design.heroTitle')}{' '}
                 <Box
                   component="span"
                   sx={{
@@ -335,7 +347,7 @@ export function DesignView() {
                     display: 'inline-block',
                   }}
                 >
-                  میرزا
+                  {CONFIG.appName}
                 </Box>
               </Typography>
 
@@ -347,8 +359,7 @@ export function DesignView() {
                   lineHeight: 1.8,
                 }}
               >
-                {t('design.subtitle')} این سامانه مرجع رسمی رنگ‌ها، نشان‌ها، فونت‌ها، ساختار رابط
-                کاربری و لحن پیام‌هاست تا تجربه‌ای یکپارچه در تمام ابعاد شکل گیرد.
+                {t('design.subtitle')}
               </Typography>
 
               <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ pt: 1 }}>
@@ -534,7 +545,7 @@ export function DesignView() {
       <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
         <Stack spacing={{ xs: 8, md: 12 }}>
           {/* ==================== 1. LOGO SECTION ==================== */}
-          <Box component="section" id="logo">
+          <Box component="section" id="logo" sx={{ scrollMarginTop: { xs: 120, md: 140 } }}>
             <SectionHeader
               number="۰۱"
               title={t('design.logo.title')}
@@ -842,7 +853,7 @@ export function DesignView() {
           </Box>
 
           {/* ==================== 2. CORE COLORS SECTION ==================== */}
-          <Box component="section" id="colors">
+          <Box component="section" id="colors" sx={{ scrollMarginTop: { xs: 120, md: 140 } }}>
             <SectionHeader
               number="۰۲"
               title={t('design.color.title')}
@@ -962,7 +973,7 @@ export function DesignView() {
           </Box>
 
           {/* ==================== 3. NEUTRALS & SEMANTICS ==================== */}
-          <Box component="section" id="neutrals">
+          <Box component="section" id="neutrals" sx={{ scrollMarginTop: { xs: 120, md: 140 } }}>
             <SectionHeader
               number="۰۳"
               title={t('design.color.neutralsTitle')}
@@ -1069,7 +1080,7 @@ export function DesignView() {
           </Box>
 
           {/* ==================== 4. GRADIENT SHOWCASE ==================== */}
-          <Box component="section" id="gradient">
+          <Box component="section" id="gradient" sx={{ scrollMarginTop: { xs: 120, md: 140 } }}>
             <SectionHeader
               number="۰۴"
               title={t('design.color.gradientTitle')}
@@ -1150,7 +1161,7 @@ export function DesignView() {
           </Box>
 
           {/* ==================== 5. TYPOGRAPHY (ESTEDAD) ==================== */}
-          <Box component="section" id="typography">
+          <Box component="section" id="typography" sx={{ scrollMarginTop: { xs: 120, md: 140 } }}>
             <SectionHeader
               number="۰۵"
               title={t('design.type.title')}
@@ -1377,7 +1388,7 @@ export function DesignView() {
           </Box>
 
           {/* ==================== 6. VOICE & TONE SECTION ==================== */}
-          <Box component="section" id="voice">
+          <Box component="section" id="voice" sx={{ scrollMarginTop: { xs: 120, md: 140 } }}>
             <SectionHeader
               number="۰۶"
               title={t('design.voice.title')}
@@ -1480,7 +1491,7 @@ export function DesignView() {
           </Box>
 
           {/* ==================== 7. ASSET DOWNLOADS ==================== */}
-          <Box component="section" id="assets">
+          <Box component="section" id="assets" sx={{ scrollMarginTop: { xs: 120, md: 140 } }}>
             <SectionHeader
               number="۰۷"
               title={t('design.assets.title')}
