@@ -15,47 +15,21 @@ function useContainerScrollOffsetTop(top = 16) {
   const [isOffset, setIsOffset] = useState(false);
 
   useEffect(() => {
-    let attachedElement = null;
-
-    const getTarget = () =>
-      document.querySelector('#scroll-target .simplebar-content-wrapper') ||
-      document.querySelector('.simplebar-content-wrapper') ||
-      window;
-
     const onScroll = () => {
-      const scrollY =
-        attachedElement && attachedElement !== window
-          ? attachedElement.scrollTop
-          : (window.scrollY || 0);
+      const scrollEl =
+        document.querySelector('#scroll-target .simplebar-content-wrapper') ||
+        document.querySelector('.simplebar-content-wrapper');
+      const scrollY = scrollEl ? scrollEl.scrollTop : (window.scrollY || 0);
       setIsOffset(scrollY > top);
     };
 
-    const attach = () => {
-      const target = getTarget();
-      if (target !== attachedElement) {
-        if (attachedElement) {
-          attachedElement.removeEventListener('scroll', onScroll);
-        }
-        attachedElement = target;
-        if (attachedElement) {
-          attachedElement.addEventListener('scroll', onScroll, { passive: true });
-        }
-        onScroll();
-      }
-    };
+    onScroll();
 
-    attach();
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    const timer1 = setTimeout(attach, 150);
-    const timer2 = setTimeout(attach, 500);
-
     return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      if (attachedElement) {
-        attachedElement.removeEventListener('scroll', onScroll);
-      }
+      document.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener('scroll', onScroll);
     };
   }, [top]);
