@@ -7,7 +7,7 @@ import { purgeLegacyAccessToken } from 'src/lib/auth-token';
 // localStorage.
 // ----------------------------------------------------------------------
 
-const DEFAULT_USSO_API_BASE = 'https://usso.uln.me/api/sso/v1';
+const DEFAULT_USSO_API_BASE = 'https://sso.getmirza.ir/api/sso/v1';
 
 export function ussoApiBase() {
   return (CONFIG.ussoApiBase || process.env.NEXT_PUBLIC_USSO_API_BASE || DEFAULT_USSO_API_BASE).replace(
@@ -76,7 +76,7 @@ export function parseUssoPublicConfig(config) {
 
 /**
  * Start USSO OAuth in the browser.
- * Must hit USSO directly so Google/Telegram callback cookies stay on usso.uln.me.
+ * Must hit USSO directly so Google/Telegram callback cookies stay on .getmirza.ir.
  */
 export function ussoOAuthAuthorizeUrl(provider, returnUrl) {
   const params = new URLSearchParams({ return_url: returnUrl, handoff: 'true' });

@@ -22,7 +22,7 @@ export const CONFIG = {
   serverUrl: process.env.NEXT_PUBLIC_SERVER_URL ?? '',
   toolkitUrl: process.env.NEXT_PUBLIC_TOOLKIT_URL ?? 'https://toolkit.uln.me/api/ai/v1',
   mediaUrl: process.env.NEXT_PUBLIC_MEDIA_URL ?? 'https://media.uln.me/api/media/v1',
-  ussoApiBase: process.env.NEXT_PUBLIC_USSO_API_BASE ?? 'https://usso.uln.me/api/sso/v1',
+  ussoApiBase: process.env.NEXT_PUBLIC_USSO_API_BASE ?? 'https://sso.getmirza.ir/api/sso/v1',
   saasApiBase: process.env.NEXT_PUBLIC_SAAS_API_BASE ?? 'https://saas.uln.me/api/saas/v1',
   shopApiBase: process.env.NEXT_PUBLIC_SHOP_API_BASE ?? 'https://shop.uln.me/api/shop/v1',
   walletsApiBase:

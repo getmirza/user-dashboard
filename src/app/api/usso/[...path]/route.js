@@ -3,12 +3,12 @@ import { NextResponse } from 'next/server';
 import { CONFIG } from 'src/global-config';
 
 // ----------------------------------------------------------------------
-// Same-origin BFF proxy → USSO (no CORS on usso.uln.me).
+// Same-origin BFF proxy → USSO (no CORS on sso.getmirza.ir).
 // Cookie auth is the source of truth; we set upstream cookies on this app's host.
 // JWTs stay HttpOnly — they are never copied into the JSON body.
 // ----------------------------------------------------------------------
 
-const DEFAULT_USSO_API_BASE = 'https://usso.uln.me/api/sso/v1';
+const DEFAULT_USSO_API_BASE = 'https://sso.getmirza.ir/api/sso/v1';
 const ALLOWED_PREFIXES = [
   'captcha/',
   'auth/',
@@ -176,7 +176,7 @@ async function proxy(request, context) {
   if (altcha) headers.set('x-altcha-payload', altcha);
   if (userAgent) headers.set('user-agent', userAgent);
   if (fingerprint) headers.set('x-fingerprint', fingerprint);
-  // Forward page origin so USSO WebAuthn binds rp_id to panel.uln.me (not usso.uln.me).
+  // Forward page origin so USSO WebAuthn binds rp_id to getmirza.ir.
   if (browserOrigin) headers.set('origin', browserOrigin);
   if (ip) {
     headers.set('x-forwarded-for', ip);
