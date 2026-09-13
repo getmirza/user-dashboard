@@ -46,8 +46,10 @@ const EN_STRINGS = {
 
 function applyWidgetStyles(host, theme) {
   const root = host?.shadowRoot;
-  const fontFamily = theme?.typography?.fontFamily;
-  if (!root || !fontFamily) return;
+  // Keep ALTCHA independent from browser-native form controls. It renders in a
+  // shadow root, so it otherwise falls back to the browser's default font.
+  const fontFamily = theme?.typography?.fontFamily || '"Estedad Variable", Tahoma, sans-serif';
+  if (!root) return;
 
   const primary = theme.palette.primary.main;
   const primaryContrast = theme.palette.primary.contrastText;
@@ -81,11 +83,31 @@ function applyWidgetStyles(host, theme) {
     }
 
     .altcha-checkbox input {
+      appearance: none !important;
+      -webkit-appearance: none !important;
       accent-color: ${primary} !important;
       cursor: pointer !important;
       width: 18px !important;
       height: 18px !important;
       border-radius: 4px !important;
+      border: 1px solid ${divider} !important;
+      background-color: ${paper} !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      background-size: 12px 12px !important;
+      box-sizing: border-box !important;
+      transition: background-color 0.15s, border-color 0.15s !important;
+    }
+
+    .altcha-checkbox input:checked {
+      border-color: ${primary} !important;
+      background-color: ${primary} !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m3.2 8.1 3 3.1 6.7-6.7'/%3E%3C/svg%3E") !important;
+    }
+
+    .altcha-checkbox input:focus-visible {
+      outline: 2px solid ${primary}55 !important;
+      outline-offset: 2px !important;
     }
 
     .altcha-code-challenge {
