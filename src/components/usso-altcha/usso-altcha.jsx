@@ -44,17 +44,26 @@ const EN_STRINGS = {
   reload: 'Reload',
 };
 
-function applyWidgetFont(host, fontFamily) {
+function applyWidgetStyles(host, theme) {
   const root = host?.shadowRoot;
+  const fontFamily = theme?.typography?.fontFamily;
   if (!root || !fontFamily) return;
+
+  const primary = theme.palette.primary.main;
+  const primaryContrast = theme.palette.primary.contrastText;
+  const divider = theme.palette.divider;
+  const paper = theme.palette.background.paper;
+  const textPrimary = theme.palette.text.primary;
+  const textSecondary = theme.palette.text.secondary;
 
   host.style.fontFamily = fontFamily;
   host.style.setProperty('--uln-altcha-font-family', fontFamily);
+  host.style.setProperty('--altcha-color-active', primary);
 
-  let style = root.getElementById('uln-altcha-font');
+  let style = root.getElementById('uln-altcha-custom-styles');
   if (!style) {
     style = document.createElement('style');
-    style.id = 'uln-altcha-font';
+    style.id = 'uln-altcha-custom-styles';
     root.appendChild(style);
   }
   style.textContent = `
@@ -71,11 +80,75 @@ function applyWidgetFont(host, fontFamily) {
       font-variant-numeric: normal;
     }
 
-    .altcha-code-challenge-input,
-    .altcha-code-challenge-verify,
-    .altcha-code-challenge-reload,
-    .altcha-code-challenge-audio {
+    .altcha-checkbox input {
+      accent-color: ${primary} !important;
+      cursor: pointer !important;
+      width: 18px !important;
+      height: 18px !important;
+      border-radius: 4px !important;
+    }
+
+    .altcha-code-challenge {
+      background: ${paper} !important;
+      border: 1px solid ${divider} !important;
+      border-radius: 12px !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
+      padding: 1rem !important;
+    }
+
+    .altcha-code-challenge-input {
       font-family: var(--uln-altcha-font-family) !important;
+      border: 1px solid ${divider} !important;
+      border-radius: 8px !important;
+      padding: 0.5rem 0.75rem !important;
+      background: ${paper} !important;
+      color: ${textPrimary} !important;
+      font-size: 14px !important;
+      outline: none !important;
+      transition: border-color 0.2s, box-shadow 0.2s !important;
+    }
+
+    .altcha-code-challenge-input:focus {
+      border-color: ${primary} !important;
+      box-shadow: 0 0 0 2px ${primary}33 !important;
+    }
+
+    .altcha-code-challenge-image {
+      border: 1px solid ${divider} !important;
+      border-radius: 8px !important;
+    }
+
+    .altcha-code-challenge-verify {
+      font-family: var(--uln-altcha-font-family) !important;
+      background: ${primary} !important;
+      color: ${primaryContrast} !important;
+      border: none !important;
+      border-radius: 8px !important;
+      font-weight: 600 !important;
+      font-size: 14px !important;
+      padding: 0.5rem 1.25rem !important;
+      cursor: pointer !important;
+      transition: opacity 0.2s !important;
+    }
+
+    .altcha-code-challenge-verify:hover {
+      opacity: 0.9 !important;
+    }
+
+    .altcha-code-challenge-audio,
+    .altcha-code-challenge-reload {
+      font-family: var(--uln-altcha-font-family) !important;
+      border-radius: 8px !important;
+      border: 1px solid ${divider} !important;
+      background: transparent !important;
+      color: ${textSecondary} !important;
+      cursor: pointer !important;
+      transition: background-color 0.2s !important;
+    }
+
+    .altcha-code-challenge-audio:hover,
+    .altcha-code-challenge-reload:hover {
+      background-color: ${divider}44 !important;
     }
   `;
 }
@@ -121,10 +194,10 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
     const current = widgetRef.current;
     if (!current || !isLoaded) return undefined;
 
-    applyWidgetFont(current, fontFamily);
-    const frame = requestAnimationFrame(() => applyWidgetFont(current, fontFamily));
-    const timeout = window.setTimeout(() => applyWidgetFont(current, fontFamily), 100);
-    const observer = new MutationObserver(() => applyWidgetFont(current, fontFamily));
+    applyWidgetStyles(current, theme);
+    const frame = requestAnimationFrame(() => applyWidgetStyles(current, theme));
+    const timeout = window.setTimeout(() => applyWidgetStyles(current, theme), 100);
+    const observer = new MutationObserver(() => applyWidgetStyles(current, theme));
     if (current.shadowRoot) {
       observer.observe(current.shadowRoot, { childList: true, subtree: true });
     }
@@ -132,10 +205,7 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
     const emit = (ev) => {
       const detail = ev?.detail || {};
       const payload =
-        detail.payload ||
-        current.querySelector?.('input[name="altcha"]')?.value ||
-        value ||
-        null;
+        detail.payload || current.querySelector?.('input[name="altcha"]')?.value || value || null;
 
       setValue(payload);
       onStateChange?.({
@@ -167,7 +237,7 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
       current.removeEventListener('statechange', onState);
       current.removeEventListener('verified', onVerified);
     };
-  }, [onStateChange, isLoaded, value, fontFamily]);
+  }, [onStateChange, isLoaded, value, fontFamily, theme]);
 
   const altchaTheme = {
     fontFamily,
@@ -181,6 +251,7 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
     '--altcha-color-error-text': theme.palette.error.main,
     '--altcha-color-footer-bg':
       theme.palette.mode === 'dark' ? theme.palette.grey[800] : theme.palette.grey[100],
+    '--altcha-color-active': theme.palette.primary.main,
     // Checkbox
     '--altcha-color-checkbox-bg': theme.palette.primary.main,
     '--altcha-color-checkbox-border': theme.palette.primary.main,
