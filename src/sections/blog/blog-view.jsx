@@ -351,15 +351,13 @@ export function BlogView() {
         sx={(theme) => ({
           py: 4,
           borderTop: `1px solid ${theme.vars.palette.divider}`,
-          bgcolor: theme.vars.palette.background.paper,
         })}
       >
-        <Container maxWidth="lg">
+        <Container>
           <Stack
-            direction={{ xs: 'column', sm: 'row' }}
+            direction="column"
             spacing={2}
-            alignItems={{ sm: 'center' }}
-            justifyContent="space-between"
+            alignItems="flex-start"
           >
             <Stack direction="row" spacing={1.5} alignItems="center">
               <Logo />
@@ -368,16 +366,7 @@ export function BlogView() {
               </Typography>
             </Stack>
 
-            <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
-              <Link component={RouterLink} href="/" variant="body2" color="inherit">
-                {t('landing.nav.home', 'خانه')}
-              </Link>
-              <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">
-                بلاگ
-              </Link>
-              <Link component={RouterLink} href="/brand/" variant="body2" color="inherit">
-                برندکیت
-              </Link>
+            <Stack direction="column" spacing={1} alignItems="flex-start">
               <Link component={RouterLink} href={paths.auth.signIn} variant="body2" color="inherit">
                 {t('landing.footer.signIn')}
               </Link>
@@ -389,6 +378,15 @@ export function BlogView() {
               >
                 {t('landing.footer.panel')}
               </Link>
+              <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">
+                بلاگ
+              </Link>
+              <Link component={RouterLink} href={paths.legal.privacy} variant="body2" color="inherit">
+                حریم خصوصی
+              </Link>
+              <Link component={RouterLink} href={paths.legal.terms} variant="body2" color="inherit">
+                شرایط استفاده
+              </Link>
               <Link
                 href={CONFIG.telegramBotUrl}
                 variant="body2"
@@ -398,8 +396,11 @@ export function BlogView() {
               >
                 {t('landing.footer.telegram')}
               </Link>
-              <Link href="mailto:support@uln.me" variant="body2" color="inherit">
-                support@uln.me
+              <Link href={CONFIG.viewerUrl} variant="body2" color="inherit" target="_blank" rel="noopener">
+                {t('landing.footer.viewer')}
+              </Link>
+              <Link href="mailto:support@getmirza.ir" variant="body2" color="inherit">
+                support@getmirza.ir
               </Link>
             </Stack>
           </Stack>
