@@ -35,6 +35,7 @@
   "landing": {
     "nav": {
       "features": "What it does",
+      "pricing": "Pricing",
       "useCases": "Who it’s for",
       "how": "How it works",
       "channels": "Start here",
@@ -140,7 +141,7 @@
     "channels": {
       "overline": "Fast start",
       "title": "Send a voice note now",
-      "subtitle": "For most people, Telegram is the fastest path. The panel is for fuller workflows.",
+      "subtitle": "Start with 10 free minutes of transcription; after that, usage goes on your postpaid bill.",
       "web": {
         "title": "Web panel",
         "description": "Upload files, review output, and keep working with AI in one place."
@@ -234,14 +235,42 @@
     },
     "ctaBanner": {
       "title": "Send your first voice note now",
-      "subtitle": "Give us the meeting or class audio; get clean notes you can use with AI."
+      "subtitle": "Your first 10 minutes of transcription are free; after that, usage goes on your postpaid bill."
+    },
+    "pricing": {
+      "overline": "Simple pricing",
+      "title": "Buy credit for what you use",
+      "subtitle": "Choose a package and buy credit for the Mirza services you use.",
+      "loading": "Loading packages…",
+      "error": "Pricing is temporarily unavailable.",
+      "empty": "No credit packages are available.",
+      "popular": "Most popular",
+      "packages": {
+        "start": "Starter package",
+        "daily": "Everyday package",
+        "value": "Best-value package"
+      },
+      "coinCount": "{{count}} credits",
+      "bonus": "{{count}} bonus credits",
+      "validForDays": "Active for {{count}} days",
+      "validUntilUsed": "Available until consumed",
+      "assets": {
+        "coin": "credits",
+        "image": "images",
+        "video": "videos",
+        "text": "words",
+        "token": "tokens",
+        "audio": "audio",
+        "unit": "units"
+      },
+      "cta": "View and buy"
     },
     "footer": {
       "copy": "Raw audio → clean, AI-ready text",
       "signIn": "Sign in",
       "panel": "Panel",
       "viewer": "Viewer",
-      "telegram": "Telegram"
+      "telegram": "Telegram support account"
     }
   },
   "profile": {

@@ -1,8 +1,7 @@
 'use client';
 
+import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
 
 import { APP_LOCALES } from 'src/locales/locale-detect';
 
@@ -28,22 +27,23 @@ export function DirectionToggle() {
 
   return (
     <Tooltip title={isRtl ? 'English / LTR' : 'فارسی / RTL'}>
-      <IconButton
+      <Button
         size="small"
         onClick={toggle}
         aria-label="Toggle language and layout direction"
+        variant="outlined"
+        color="inherit"
         sx={{
-          minWidth: 40,
-          border: '1px solid',
-          borderColor: 'divider',
+          minWidth: 36,
+          width: 36,
+          height: 36,
           borderRadius: 1,
-          px: 1,
+          px: 0,
+          fontWeight: 700,
         }}
       >
-        <Typography variant="caption" fontWeight={700} sx={{ lineHeight: 1 }}>
-          {isRtl ? 'EN' : 'FA'}
-        </Typography>
-      </IconButton>
+        {isRtl ? 'EN' : 'FA'}
+      </Button>
     </Tooltip>
   );
 }

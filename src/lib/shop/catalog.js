@@ -3,11 +3,10 @@ import { fetchWithAuth } from 'src/lib/http/fetch-with-auth';
 import { parseJsonSafe, apiErrorMessage } from 'src/lib/http/api-error';
 
 // ----------------------------------------------------------------------
-// Direct Shop API (shop.uln.me) — products + exclusive purchase → IPG.
 // ----------------------------------------------------------------------
 
 function shopBase() {
-  return (CONFIG.shopApiBase || 'https://shop.uln.me/api/shop/v1').replace(/\/$/, '');
+  return (CONFIG.shopApiBase || 'https://getmirza.ir/api/shop/v1').replace(/\/$/, '');
 }
 
 function headers(json = false) {
@@ -17,14 +16,16 @@ function headers(json = false) {
 }
 
 /**
- * GET /products — paginated { items, total, offset, limit }
+ * GET /products/public — public paginated catalog.
  */
-export async function listProducts({ offset = 0, limit = 20, signal } = {}) {
+export async function listProducts({ offset = 0, limit = 20, tenantId, itemType, signal } = {}) {
   const qs = new URLSearchParams({
     offset: String(offset),
     limit: String(limit),
   });
-  const res = await fetchWithAuth(`${shopBase()}/products?${qs}`, {
+  if (tenantId) qs.set('tenant_id', tenantId);
+  if (itemType) qs.set('item_type', itemType);
+  const res = await fetchWithAuth(`${shopBase()}/products/public?${qs}`, {
     method: 'GET',
     headers: headers(),
     credentials: 'include',
@@ -117,6 +118,10 @@ export function productImageUrl(product) {
 export function productBonusCoins(product) {
   const bonus = Number(product?.meta_data?.bonus_coins);
   return Number.isFinite(bonus) && bonus > 0 ? bonus : 0;
+}
+
+export function productBundles(product) {
+  return Array.isArray(product?.bundles) ? product.bundles : [];
 }
 
 export function productCoinQuota(product) {

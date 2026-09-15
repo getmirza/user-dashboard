@@ -22,7 +22,10 @@ import { isWebAuthnAvailable, getPasskeyAssertion } from 'src/lib/usso/webauthn'
 import { hasPasskeyOnDevice, markPasskeyOnDevice, clearPasskeyOnDevice } from 'src/lib/usso/passkey-hint';
 import {
   ussoLogin,
+  ussoLoginAttempt,
+  ussoRequestLoginOtp,
   ussoPublicConfig,
+  detectIdentifierType,
   ussoPasskeyComplete,
   ussoPasskeyChallenge,
   parseUssoPublicConfig,
@@ -75,6 +78,11 @@ const COPY = {
     failed: 'ورود ناموفق',
     verificationHint: 'حساب نیاز به تکمیل دارد. با پشتیبانی تماس بگیرید.',
     orPassword: 'یا ورود با رمز',
+    otp: 'کد یک‌بار مصرف',
+    otpHint: 'کد ارسال‌شده را وارد کنید.',
+    sendOtp: 'ارسال کد تأیید',
+    resendOtp: 'ارسال مجدد کد',
+    usePassword: 'ورود با رمز عبور',
     orContinueWith: 'یا ادامه با',
     telegramFailed: 'ورود با تلگرام انجام نشد',
     passkey: 'ورود با اثر انگشت',
@@ -102,6 +110,11 @@ const COPY = {
     failed: 'Sign in failed',
     verificationHint: 'Account needs completion. Contact support.',
     orPassword: 'or sign in with password',
+    otp: 'One-time code',
+    otpHint: 'Enter the code we sent you.',
+    sendOtp: 'Send verification code',
+    resendOtp: 'Resend code',
+    usePassword: 'Sign in with password',
     orContinueWith: 'Or continue with',
     telegramFailed: 'Telegram sign-in failed',
     passkey: 'Sign in with fingerprint',
@@ -145,6 +158,10 @@ export function SignInView() {
   const [step, setStep] = useState(1);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [authMethod, setAuthMethod] = useState('password');
+  const [identifierType, setIdentifierType] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [captchaOk, setCaptchaOk] = useState(false);
   const [captchaPayload, setCaptchaPayload] = useState('');
@@ -164,6 +181,7 @@ export function SignInView() {
 
   const socialProviders = authConfig.socialProviders;
   const canPassword = authConfig.canPassword;
+  const canPhoneOtp = authConfig.canPhoneOtp;
   const identifierLabel = identifierFieldLabel(authConfig.identifiers, lang);
 
   const onCaptchaStateChange = useCallback((ev) => {
@@ -369,7 +387,16 @@ export function SignInView() {
     startOAuth(provider);
   };
 
-  const goStep2 = (event) => {
+  const requestOtp = async (type = identifierType) => {
+    await ussoRequestLoginOtp({
+      identifier: identifier.trim(),
+      type,
+      captchaPayload,
+    });
+    setOtpSent(true);
+  };
+
+  const goStep2 = async (event) => {
     event.preventDefault();
     setError('');
     if (!identifier.trim()) {
@@ -380,13 +407,35 @@ export function SignInView() {
       setError(t.captchaRequired);
       return;
     }
-    setStep(2);
+    setSubmitting(true);
+    try {
+      const detectedType = detectIdentifierType(identifier, authConfig.identifierPatterns);
+      const attempt = await ussoLoginAttempt({
+        identifier: identifier.trim(),
+        type: detectedType,
+        captchaPayload,
+      });
+      const type = attempt.identifierType || detectedType;
+      setIdentifierType(type);
+      setAuthMethod(type === 'phone' ? 'otp' : 'password');
+      setOtpSent(false);
+      if (type === 'phone') {
+        if (!canPhoneOtp) throw new Error('ورود با کد یک‌بار مصرف برای این سامانه فعال نیست');
+        await requestOtp(type);
+      }
+      setStep(2);
+    } catch (err) {
+      setError(err?.message || t.failed);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const onLogin = async (event) => {
     event.preventDefault();
     setError('');
-    if (!password) {
+    const secret = authMethod === 'otp' ? otpCode : password;
+    if (!secret) {
       setError(t.fieldsRequired);
       return;
     }
@@ -400,7 +449,14 @@ export function SignInView() {
     try {
       await ussoLogin({
         identifier: identifier.trim(),
-        password,
+        type: identifierType,
+        password: secret,
+        method:
+          authMethod === 'otp'
+            ? identifierType === 'email'
+              ? 'email/otp'
+              : 'phone/otp'
+            : 'password',
         captchaPayload,
       });
       await checkUserSession?.();
@@ -410,7 +466,8 @@ export function SignInView() {
       setError(err?.message || (err?.code === 'verification_required' ? t.verificationHint : t.failed));
       setCaptchaOk(false);
       setCaptchaPayload('');
-      setStep(1);
+        setStep(1);
+        setOtpSent(false);
     } finally {
       setSubmitting(false);
     }
@@ -503,32 +560,91 @@ export function SignInView() {
                 <Typography variant="body2" color="text.secondary">
                   {identifier}
                 </Typography>
-                <TextField
-                  label={t.password}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  type={showPassword ? 'text' : 'password'}
-                  fullWidth
-                  autoFocus
-                  autoComplete="current-password"
-                  slotProps={{
-                    input: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            edge="end"
-                            onClick={() => setShowPassword((v) => v !== true)}
-                            aria-label="toggle password"
-                          >
-                            <Iconify
-                              icon={showPassword ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
-                            />
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    },
-                  }}
-                />
+                {authMethod === 'otp' ? (
+                  <>
+                    <Typography variant="body2" color="text.secondary">
+                      {t.otpHint}
+                    </Typography>
+                    <TextField
+                      label={t.otp}
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      fullWidth
+                      autoFocus
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                    />
+                    <Button
+                      type="button"
+                      variant="text"
+                      onClick={async () => {
+                        try {
+                          setSubmitting(true);
+                          await requestOtp(identifierType);
+                        } catch (err) {
+                          setError(err?.message || t.failed);
+                        } finally {
+                          setSubmitting(false);
+                        }
+                      }}
+                      disabled={submitting || !captchaOk}
+                    >
+                      {otpSent ? t.resendOtp : t.sendOtp}
+                    </Button>
+                  </>
+                ) : (
+                  <TextField
+                    label={t.password}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    type={showPassword ? 'text' : 'password'}
+                    fullWidth
+                    autoFocus
+                    autoComplete="current-password"
+                    slotProps={{
+                      input: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              edge="end"
+                              onClick={() => setShowPassword((v) => v !== true)}
+                              aria-label="toggle password"
+                            >
+                              <Iconify
+                                icon={showPassword ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
+                              />
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      },
+                    }}
+                  />
+                )}
+                {identifierType === 'email' && authConfig.methods.includes('email/otp') ? (
+                  <Button
+                    type="button"
+                    variant="text"
+                    onClick={async () => {
+                      try {
+                        setSubmitting(true);
+                        await requestOtp('email');
+                        setAuthMethod('otp');
+                      } catch (err) {
+                        setError(err?.message || t.failed);
+                      } finally {
+                        setSubmitting(false);
+                      }
+                    }}
+                    disabled={submitting || !captchaOk}
+                  >
+                    {t.otp}
+                  </Button>
+                ) : null}
+                {identifierType === 'phone' && authMethod === 'otp' && canPassword ? (
+                  <Button type="button" variant="text" onClick={() => setAuthMethod('password')}>
+                    {t.usePassword}
+                  </Button>
+                ) : null}
                 {loginActions(t.submit)}
               </>
             ) : null}

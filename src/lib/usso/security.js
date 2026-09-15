@@ -1,4 +1,4 @@
-import { ussoProxyBase, ussoRefresh } from './auth';
+import { ussoRefresh, ussoEndpoint } from './auth';
 import { createPasskeyCredential } from './webauthn';
 
 // ----------------------------------------------------------------------
@@ -42,11 +42,11 @@ async function ussoFetch(path, { method = 'GET', body, captchaPayload, allowRefr
     body: body !== undefined ? JSON.stringify(body) : undefined,
   };
 
-  let res = await fetch(`${ussoProxyBase()}${path}`, init);
+  let res = await fetch(ussoEndpoint(path), init);
   if (res.status === 401 && allowRefresh) {
     const refreshed = await ussoRefresh();
     if (refreshed) {
-      res = await fetch(`${ussoProxyBase()}${path}`, init);
+      res = await fetch(ussoEndpoint(path), init);
     }
   }
 

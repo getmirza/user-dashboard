@@ -1,4 +1,4 @@
-import { ussoProxyBase } from 'src/lib/usso/auth';
+import { ussoEndpoint } from 'src/lib/usso/auth';
 import { fetchWithAuth } from 'src/lib/http/fetch-with-auth';
 
 // ----------------------------------------------------------------------
@@ -10,7 +10,7 @@ function authHeaders() {
 }
 
 export async function fetchMyProfile() {
-  const res = await fetchWithAuth(`${ussoProxyBase()}/profiles/mine/`, {
+  const res = await fetchWithAuth(ussoEndpoint('profiles/mine'), {
     method: 'GET',
     headers: authHeaders(),
     credentials: 'include',
@@ -38,7 +38,7 @@ export async function fetchMyProfile() {
 }
 
 export async function updateMyProfile(patch) {
-  const res = await fetchWithAuth(`${ussoProxyBase()}/profiles/mine/`, {
+  const res = await fetchWithAuth(ussoEndpoint('profiles/mine'), {
     method: 'PATCH',
     headers: {
       ...authHeaders(),

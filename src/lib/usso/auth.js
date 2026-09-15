@@ -17,7 +17,12 @@ export function ussoApiBase() {
 }
 
 export function ussoProxyBase() {
-  return '/api/usso';
+  return ussoApiBase();
+}
+
+export function ussoEndpoint(path = '') {
+  const cleanPath = String(path).replace(/^\/+|\/+$/g, '');
+  return cleanPath ? `${ussoApiBase()}/${cleanPath}` : ussoApiBase();
 }
 
 /**
@@ -26,7 +31,7 @@ export function ussoProxyBase() {
  */
 export async function ussoPublicConfig() {
   try {
-    const res = await fetch(`${ussoProxyBase()}/tenants/config/`, {
+    const res = await fetch(ussoEndpoint('tenants/config'), {
       method: 'GET',
       credentials: 'include',
       headers: { Accept: 'application/json' },
@@ -54,6 +59,10 @@ export function parseUssoPublicConfig(config) {
   const methods = Array.isArray(flow.steps?.[0]?.methods)
     ? flow.steps[0].methods.map((item) => String(item))
     : [];
+  const identifierPatterns =
+    config?.auth?.identifier_patterns && typeof config.auth.identifier_patterns === 'object'
+      ? config.auth.identifier_patterns
+      : {};
 
   const socialProviders = [...new Set(integration)];
   if (config?.telegram_client_id && !socialProviders.includes('telegram')) {
@@ -65,6 +74,7 @@ export function parseUssoPublicConfig(config) {
 
   return {
     identifiers,
+    identifierPatterns,
     methods,
     socialProviders,
     telegramClientId: config?.telegram_client_id ? String(config.telegram_client_id) : '',
@@ -98,15 +108,69 @@ function extractErrorMessage(json, fallback = 'Request failed') {
   return fallback;
 }
 
-function detectIdentifierType(value) {
-  const v = String(value || '').trim();
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'email';
-  if (/^(\+98|0)?9\d{9}$/.test(v.replace(/\s/g, ''))) return 'phone';
+export function detectIdentifierType(value, patterns = {}) {
+  const normalizeDigits = (input) =>
+    Array.from(input, (char) => {
+      const code = char.codePointAt(0);
+      if (code >= 0x660 && code <= 0x669) return String(code - 0x660);
+      if (code >= 0x6f0 && code <= 0x6f9) return String(code - 0x6f0);
+      return char;
+    }).join('');
+  const v = normalizeDigits(String(value || '').trim());
+  const matches = (type, fallback) => {
+    const pattern = patterns?.[type];
+    if (typeof pattern === 'string') {
+      try {
+        return new RegExp(pattern).test(v.replace(/[\s\-()]/g, ''));
+      } catch {
+        return fallback;
+      }
+    }
+    return fallback;
+  };
+  if (matches('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))) return 'email';
+  if (matches('phone', /^(\+98|0098|98|09)\d+$/.test(v.replace(/[\s\-()]/g, '')))) {
+    return 'phone';
+  }
   return 'username';
 }
 
+export async function ussoLoginAttempt({ identifier, type, captchaPayload } = {}) {
+  const id = String(identifier || '').trim();
+  const identifierType = type || detectIdentifierType(id);
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (captchaPayload) headers['x-altcha-payload'] = captchaPayload;
+  const res = await fetch(ussoEndpoint('auth/login-attempts'), {
+    method: 'POST',
+    headers,
+    credentials: 'include',
+    body: JSON.stringify({ identifier: id, type: identifierType }),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(extractErrorMessage(json, 'Login failed'));
+  return { ...json, identifierType };
+}
+
+export async function ussoRequestLoginOtp({ identifier, type, captchaPayload } = {}) {
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (captchaPayload) headers['x-altcha-payload'] = captchaPayload;
+  const res = await fetch(ussoEndpoint('auth/request-otp'), {
+    method: 'POST',
+    headers,
+    credentials: 'include',
+    body: JSON.stringify({
+      identifier: String(identifier || '').trim(),
+      type,
+      channel_type: type === 'email' ? 'email' : 'sms',
+    }),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(extractErrorMessage(json, 'ارسال کد ناموفق بود'));
+  return json;
+}
+
 export async function ussoRefresh() {
-  const res = await fetch(`${ussoProxyBase()}/auth/refresh/`, {
+  const res = await fetch(ussoEndpoint('auth/refresh'), {
     method: 'GET',
     credentials: 'include',
     headers: { Accept: 'application/json' },
@@ -125,12 +189,12 @@ export async function ussoRefresh() {
  * Login via panel → USSO proxy.
  * Success = HTTP 200 + completed/refreshed (cookie session).
  */
-export async function ussoLogin({ identifier, password, captchaPayload } = {}) {
+export async function ussoLogin({ identifier, type, password, method = 'password', captchaPayload } = {}) {
   const id = String(identifier || '').trim();
-  const type = detectIdentifierType(id);
+  const identifierType = type || detectIdentifierType(id);
   const body = {
-    method: 'password',
-    type,
+    method,
+    type: identifierType,
     identifier: id,
     secret: password,
   };
@@ -143,7 +207,7 @@ export async function ussoLogin({ identifier, password, captchaPayload } = {}) {
     headers['x-altcha-payload'] = captchaPayload;
   }
 
-  const res = await fetch(`${ussoProxyBase()}/auth/login/`, {
+  const res = await fetch(ussoEndpoint('auth/login'), {
     method: 'POST',
     headers,
     credentials: 'include',
@@ -173,7 +237,7 @@ export async function ussoTelegramLogin(idToken) {
     throw new Error('Telegram login did not return a token');
   }
 
-  const res = await fetch(`${ussoProxyBase()}/auth/telegram/`, {
+  const res = await fetch(ussoEndpoint('auth/telegram'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -266,7 +330,7 @@ async function finishCookieSession(json) {
  */
 export async function ussoMe({ allowRefresh = true } = {}) {
   const load = () =>
-    fetch(`${ussoProxyBase()}/auth/me/`, {
+    fetch(ussoEndpoint('auth/me'), {
       method: 'GET',
       headers: { Accept: 'application/json' },
       credentials: 'include',
@@ -293,7 +357,7 @@ export async function ussoMe({ allowRefresh = true } = {}) {
  */
 export async function ussoWorkspacesMine() {
   const load = () =>
-    fetch(`${ussoProxyBase()}/workspaces/mine/`, {
+    fetch(ussoEndpoint('workspaces/mine'), {
       method: 'GET',
       headers: { Accept: 'application/json' },
       credentials: 'include',
@@ -327,11 +391,11 @@ export async function ussoWorkspaceLogin(workspaceId) {
     body: JSON.stringify({ workspace_id: workspaceId }),
   };
 
-  let res = await fetch(`${ussoProxyBase()}/auth/workspace-login/`, payload);
+  let res = await fetch(ussoEndpoint('auth/workspace-login'), payload);
   if (res.status === 401) {
     const refreshed = await ussoRefresh();
     if (refreshed) {
-      res = await fetch(`${ussoProxyBase()}/auth/workspace-login/`, payload);
+      res = await fetch(ussoEndpoint('auth/workspace-login'), payload);
     }
   }
 
@@ -369,11 +433,11 @@ export async function ussoCreateWorkspace({ name }) {
     body: JSON.stringify({ name: trimmed }),
   };
 
-  let res = await fetch(`${ussoProxyBase()}/workspaces/`, payload);
+  let res = await fetch(ussoEndpoint('workspaces'), payload);
   if (res.status === 401) {
     const refreshed = await ussoRefresh();
     if (refreshed) {
-      res = await fetch(`${ussoProxyBase()}/workspaces/`, payload);
+      res = await fetch(ussoEndpoint('workspaces'), payload);
     }
   }
 
@@ -393,7 +457,7 @@ export async function ussoCreateWorkspace({ name }) {
 
 export async function ussoLogout() {
   try {
-    await fetch(`${ussoProxyBase()}/auth/logout/`, {
+    await fetch(ussoEndpoint('auth/logout'), {
       method: 'POST',
       credentials: 'include',
       headers: { Accept: 'application/json' },
@@ -415,7 +479,7 @@ function passkeyRequestHeaders(extra = {}) {
 
 /** GET /auth/passkey — WebAuthn authentication challenge. */
 export async function ussoPasskeyChallenge() {
-  const res = await fetch(`${ussoProxyBase()}/auth/passkey/`, {
+  const res = await fetch(ussoEndpoint('auth/passkey'), {
     method: 'GET',
     credentials: 'include',
     headers: passkeyRequestHeaders(),
@@ -434,7 +498,7 @@ export async function ussoPasskeyChallenge() {
 
 /** POST /auth/passkey assertion and establish session cookies. */
 export async function ussoPasskeyComplete(assertion) {
-  const res = await fetch(`${ussoProxyBase()}/auth/passkey/`, {
+  const res = await fetch(ussoEndpoint('auth/passkey'), {
     method: 'POST',
     credentials: 'include',
     headers: passkeyRequestHeaders({ 'Content-Type': 'application/json' }),

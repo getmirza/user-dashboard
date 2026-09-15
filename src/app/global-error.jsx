@@ -30,18 +30,18 @@ export default function GlobalError({ error, reset }) {
           defaultMode={themeConfig.defaultMode}
         />
 
-        <AppRouterCacheProvider options={{ key: 'css' }}>
-          <ThemeProvider
-            modeStorageKey={themeConfig.modeStorageKey}
-            defaultMode={themeConfig.defaultMode}
-          >
-            <SettingsProvider defaultSettings={defaultSettings}>
+        <SettingsProvider defaultSettings={defaultSettings}>
+          <AppRouterCacheProvider options={{ key: 'css' }}>
+            <ThemeProvider
+              modeStorageKey={themeConfig.modeStorageKey}
+              defaultMode={themeConfig.defaultMode}
+            >
               <MotionLazy>
                 <View500 onReset={reset} />
               </MotionLazy>
-            </SettingsProvider>
-          </ThemeProvider>
-        </AppRouterCacheProvider>
+            </ThemeProvider>
+          </AppRouterCacheProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

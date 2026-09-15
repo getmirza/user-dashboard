@@ -14,9 +14,7 @@ export function SupportButton({ sx }) {
       window.$chatwoot.toggle('open');
       return;
     }
-    // Fallback — open support page or show toast
-    // TODO: configure Chatwoot widget script in layout or _document
-    console.info('[Support] Chatwoot widget not loaded yet');
+    window.location.href = 'mailto:support@getmirza.ir';
   };
 
   return (

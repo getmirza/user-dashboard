@@ -2,13 +2,11 @@ import { CONFIG } from 'src/global-config';
 import { fetchWithAuth } from 'src/lib/http/fetch-with-auth';
 
 // ----------------------------------------------------------------------
-// Direct call to SaaS (saas.uln.me) — same source as mirza-bot.
-// Requires CORS_ORIGINS to include https://panel.uln.me (configured on SaaS).
 // Workspace comes from the session JWT on SaaS; do not send workspace_id.
 // ----------------------------------------------------------------------
 
 function saasBase() {
-  return (CONFIG.saasApiBase || 'https://saas.uln.me/api/saas/v1').replace(/\/$/, '');
+  return (CONFIG.saasApiBase || 'https://getmirza.ir/api/saas/v1').replace(/\/$/, '');
 }
 
 function toNumber(value) {

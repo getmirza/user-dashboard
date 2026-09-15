@@ -12,7 +12,7 @@ export const CRYPTO_NETWORKS = [
 ];
 
 function shopBase() {
-  return (CONFIG.shopApiBase || 'https://shop.uln.me/api/shop/v1').replace(/\/$/, '');
+  return (CONFIG.shopApiBase || 'https://getmirza.ir/api/shop/v1').replace(/\/$/, '');
 }
 
 function headers(json = false) {

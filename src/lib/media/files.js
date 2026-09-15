@@ -16,7 +16,7 @@ function unwrapList(data) {
 }
 
 function mediaRoot() {
-  return (CONFIG.mediaUrl || 'https://media.uln.me/api/media/v1').replace(/\/$/, '');
+  return (CONFIG.mediaUrl || 'https://getmirza.ir/api/media/v1').replace(/\/$/, '');
 }
 
 function tusEndpoint() {

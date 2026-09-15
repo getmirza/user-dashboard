@@ -6,7 +6,7 @@ import Box from '@mui/material/Box';
 import Skeleton from '@mui/material/Skeleton';
 import { useTheme } from '@mui/material/styles';
 
-import { ussoProxyBase } from 'src/lib/usso/auth';
+import { ussoEndpoint } from 'src/lib/usso/auth';
 
 // ----------------------------------------------------------------------
 // Mirrors ice-monorepo packages/ui Altcha: powcha → <altcha-widget>
@@ -26,20 +26,26 @@ const FA_STRINGS = {
   loading: 'در حال بارگذاری...',
   reload: 'بارگذاری مجدد',
   verify: 'تایید',
-  verificationRequired: 'عبارت موجود در تصویر را وارد کنید',
-  verified: 'تایید شد',
+  verificationRequired: 'من ربات نیستم',
+  verified: 'من ربات نیستم',
   verifying: 'در حال تایید...',
   waitAlert: 'در حال تایید... لطفا منتظر بمانید.',
 };
 
 const EN_STRINGS = {
+  ariaLinkLabel: 'Visit Altcha.org',
+  enterCodeAria: 'Enter the code you hear. Press Space to play the audio.',
+  footer:
+    'Protected by <a href="https://altcha.org/" target="_blank" aria-label="Visit Altcha.org">ALTCHA</a>',
+  getAudioChallenge: 'Get audio challenge',
   label: "I'm not a robot",
   loading: 'Loading...',
-  verified: 'Verified',
+  verified: "I'm not a robot",
   verifying: 'Verifying...',
   error: 'Verification failed. Try again later.',
   expired: 'Verification expired. Try again.',
   enterCode: 'Enter the code from the image',
+  verificationRequired: "I'm not a robot",
   verify: 'Verify',
   reload: 'Reload',
 };
@@ -49,8 +55,8 @@ const EN_STRINGS = {
 // product UI and must always use the product typeface.
 const ALTCHA_FONT_FAMILY = '"Estedad Variable", Tahoma, sans-serif';
 
-function applyWidgetStyles(host, theme) {
-  const root = host?.shadowRoot;
+function applyWidgetStyles(host, theme, language) {
+  const root = host?.shadowRoot || host;
   if (!root) return;
 
   const primary = theme.palette.primary.main;
@@ -59,20 +65,25 @@ function applyWidgetStyles(host, theme) {
   const paper = theme.palette.background.paper;
   const textPrimary = theme.palette.text.primary;
   const textSecondary = theme.palette.text.secondary;
+  const direction = language === 'en' ? 'ltr' : 'rtl';
 
   host.style.fontFamily = ALTCHA_FONT_FAMILY;
   host.style.setProperty('--uln-altcha-font-family', ALTCHA_FONT_FAMILY);
   host.style.setProperty('--altcha-color-active', primary);
 
-  let style = root.getElementById('uln-altcha-custom-styles');
+  let style = root.querySelector('#uln-altcha-custom-styles');
   if (!style) {
     style = document.createElement('style');
     style.id = 'uln-altcha-custom-styles';
     root.appendChild(style);
   }
-  style.textContent = `
+  const styles = `
     :host {
       font-family: "Estedad Variable", Tahoma, sans-serif !important;
+      direction: ${direction} !important;
+      display: block !important;
+      position: relative !important;
+      width: 100% !important;
     }
 
     .altcha,
@@ -82,6 +93,46 @@ function applyWidgetStyles(host, theme) {
     label {
       font-family: "Estedad Variable", Tahoma, sans-serif !important;
       font-variant-numeric: normal;
+    }
+
+    .altcha {
+      direction: ${direction} !important;
+      display: flex !important;
+      position: relative !important;
+      width: 100% !important;
+      max-width: none !important;
+      box-sizing: border-box !important;
+      border-color: ${divider} !important;
+      border-radius: 8px !important;
+      transition: border-color 0.15s ease-out, background-color 0.15s ease-out !important;
+    }
+
+    .altcha:focus-within {
+      border-color: ${primary} !important;
+      box-shadow: 0 0 0 2px ${primary}33 !important;
+    }
+
+    .altcha[data-state="error"] {
+      border-color: ${theme.palette.error.main} !important;
+    }
+
+    .altcha-main {
+      min-height: 56px !important;
+      box-sizing: border-box !important;
+      gap: 8px !important;
+      padding: 12px 16px !important;
+    }
+
+    .altcha-label {
+      color: ${textPrimary} !important;
+      font-size: 14px !important;
+      line-height: 22px !important;
+    }
+
+    .altcha-checkbox {
+      width: 24px !important;
+      height: 24px !important;
+      flex: 0 0 24px !important;
     }
 
     .altcha-checkbox input {
@@ -115,9 +166,28 @@ function applyWidgetStyles(host, theme) {
     .altcha-code-challenge {
       background: ${paper} !important;
       border: 1px solid ${divider} !important;
-      border-radius: 12px !important;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
-      padding: 1rem !important;
+      border-radius: 8px !important;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16) !important;
+      padding: 12px !important;
+      box-sizing: border-box !important;
+      position: absolute !important;
+      top: calc(100% + 8px) !important;
+      bottom: auto !important;
+      inset-inline-start: auto !important;
+      inset-inline-end: 0 !important;
+      width: min(244px, calc(100vw - 32px)) !important;
+      max-width: calc(100vw - 32px) !important;
+      z-index: 10000000 !important;
+    }
+
+    .altcha[data-state="verified"] .altcha-code-challenge {
+      display: none !important;
+    }
+
+    .altcha-code-challenge > form {
+      direction: ${direction} !important;
+      gap: 8px !important;
+      width: 100% !important;
     }
 
     .altcha-code-challenge-input {
@@ -127,9 +197,11 @@ function applyWidgetStyles(host, theme) {
       padding: 0.5rem 0.75rem !important;
       background: ${paper} !important;
       color: ${textPrimary} !important;
-      font-size: 14px !important;
+      font-size: 15px !important;
+      line-height: 24px !important;
       outline: none !important;
-      transition: border-color 0.2s, box-shadow 0.2s !important;
+      width: 100% !important;
+      transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out !important;
     }
 
     .altcha-code-challenge-input:focus {
@@ -140,6 +212,9 @@ function applyWidgetStyles(host, theme) {
     .altcha-code-challenge-image {
       border: 1px solid ${divider} !important;
       border-radius: 8px !important;
+      height: auto !important;
+      width: 220px !important;
+      max-width: 100% !important;
     }
 
     .altcha-code-challenge-verify {
@@ -150,9 +225,10 @@ function applyWidgetStyles(host, theme) {
       border-radius: 8px !important;
       font-weight: 600 !important;
       font-size: 14px !important;
-      padding: 0.5rem 1.25rem !important;
+      line-height: 24px !important;
+      padding: 6px 16px !important;
       cursor: pointer !important;
-      transition: opacity 0.2s !important;
+      transition: opacity 0.15s ease-out, transform 0.15s ease-out !important;
     }
 
     .altcha-code-challenge-verify:hover {
@@ -174,14 +250,41 @@ function applyWidgetStyles(host, theme) {
     .altcha-code-challenge-reload:hover {
       background-color: ${divider}44 !important;
     }
+
+    .altcha-code-challenge-verify:active {
+      transform: translateY(1px) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .altcha,
+      .altcha *,
+      .altcha-code-challenge-input,
+      .altcha-code-challenge-verify {
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .altcha-main {
+        padding-inline: 12px !important;
+      }
+
+      .altcha-code-challenge {
+        padding: 8px !important;
+      }
+    }
   `;
+
+  if (style.textContent !== styles) {
+    style.textContent = styles;
+  }
 }
 
 export const UssoAltcha = forwardRef(function UssoAltcha(
   {
     onStateChange,
-    challengeUrl = `${ussoProxyBase()}/captcha/challenge/`,
-    verifyUrl = `${ussoProxyBase()}/captcha/verify/`,
+    challengeUrl = ussoEndpoint('captcha/challenge'),
+    verifyUrl = ussoEndpoint('captcha/verify'),
     language = 'fa',
     /** Start solving as soon as the widget mounts (powcha: off|onfocus|onload|onsubmit). */
     auto = 'onload',
@@ -218,13 +321,31 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
     const current = widgetRef.current;
     if (!current || !isLoaded) return undefined;
 
-    applyWidgetStyles(current, theme);
-    const frame = requestAnimationFrame(() => applyWidgetStyles(current, theme));
-    const timeout = window.setTimeout(() => applyWidgetStyles(current, theme), 100);
-    const observer = new MutationObserver(() => applyWidgetStyles(current, theme));
-    if (current.shadowRoot) {
-      observer.observe(current.shadowRoot, { childList: true, subtree: true });
-    }
+    applyWidgetStyles(current, theme, language);
+    const revealChallenge = () => {
+      const challenge = current.querySelector('.altcha-code-challenge');
+      if (challenge && getComputedStyle(challenge).display !== 'none') {
+        challenge.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    const frame = requestAnimationFrame(() => {
+      applyWidgetStyles(current, theme, language);
+      revealChallenge();
+    });
+    const timeout = window.setTimeout(() => {
+      applyWidgetStyles(current, theme, language);
+      revealChallenge();
+    }, 100);
+    const observer = new MutationObserver((records) => {
+      const style = current.querySelector('#uln-altcha-custom-styles');
+      const hasWidgetMutation = records.some((record) => record.target !== style);
+
+      if (hasWidgetMutation) {
+        applyWidgetStyles(current, theme, language);
+        requestAnimationFrame(revealChallenge);
+      }
+    });
+    observer.observe(current.shadowRoot || current, { childList: true, subtree: true });
 
     const emit = (ev) => {
       const detail = ev?.detail || {};
@@ -261,7 +382,7 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
       current.removeEventListener('statechange', onState);
       current.removeEventListener('verified', onVerified);
     };
-  }, [onStateChange, isLoaded, value, fontFamily, theme]);
+  }, [onStateChange, isLoaded, value, fontFamily, language, theme]);
 
   const altchaTheme = {
     fontFamily,
@@ -304,7 +425,10 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
   }
 
   return (
-    <Box sx={{ width: 1, fontFamily }}>
+    <Box
+      id="usso-altcha-anchor"
+      sx={{ position: 'relative', width: 1, minHeight: 58, fontFamily }}
+    >
       <altcha-widget
         ref={widgetRef}
         style={altchaTheme}
@@ -312,6 +436,7 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
         verifyurl={verifyUrl}
         credentials="include"
         auto={auto}
+        language={language}
         strings={JSON.stringify(language === 'en' ? EN_STRINGS : FA_STRINGS)}
         hidelogo
         hidefooter

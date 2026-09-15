@@ -10,38 +10,40 @@ import Stack from '@mui/material/Stack';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import Typography from '@mui/material/Typography';
 import CardMedia from '@mui/material/CardMedia';
+import Typography from '@mui/material/Typography';
 import CardContent from '@mui/material/CardContent';
-import CircularProgress from '@mui/material/CircularProgress';
 import LinearProgress from '@mui/material/LinearProgress';
+import CircularProgress from '@mui/material/CircularProgress';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import { CONFIG } from 'src/global-config';
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { useAuthContext } from 'src/auth/hooks';
 import { fetchCoinQuota, formatCoinBalance } from 'src/lib/saas/balance';
 import {
+  formatMoney,
+  fetchMyWallets,
+  pickRegularWallet,
+  flattenWalletBalances,
+  filterWalletsByWorkspace,
+} from 'src/lib/wallets/mine';
+import {
   listProducts,
-  purchaseProduct,
-  isCatalogProduct,
   catalogSortKey,
-  productCoinQuota,
+  purchaseProduct,
   productImageUrl,
+  isCatalogProduct,
+  productCoinQuota,
   productBonusCoins,
   formatProductPrice,
 } from 'src/lib/shop/catalog';
-import {
-  fetchMyWallets,
-  pickRegularWallet,
-  filterWalletsByWorkspace,
-  flattenWalletBalances,
-  formatMoney,
-} from 'src/lib/wallets/mine';
 
 import { Iconify } from 'src/components/iconify';
+
+import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
@@ -122,10 +124,19 @@ export function BillingView() {
     setLoadingProducts(true);
     setProductsError('');
     try {
-      const data = await listProducts({ limit: 24 });
+      const data = await listProducts({
+        limit: 24,
+        tenantId: CONFIG.shopCatalogTenant,
+        itemType: 'saas_package',
+      });
       setProducts(
         data.items
-          .filter((p) => (!p?.status || p.status === 'active') && isCatalogProduct(p))
+          .filter(
+            (p) =>
+              (!p?.status || p.status === 'active') &&
+              p?.item_type === 'saas_package' &&
+              isCatalogProduct(p)
+          )
           .sort((a, b) => catalogSortKey(a) - catalogSortKey(b))
       );
     } catch (err) {

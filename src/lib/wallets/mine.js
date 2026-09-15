@@ -3,12 +3,11 @@ import { fetchWithAuth } from 'src/lib/http/fetch-with-auth';
 import { parseJsonSafe, apiErrorMessage } from 'src/lib/http/api-error';
 
 // ----------------------------------------------------------------------
-// Direct Accounting / wallets (wallets.uln.me)
 // ----------------------------------------------------------------------
 
 function walletsBase() {
   return (
-    CONFIG.walletsApiBase || 'https://wallets.uln.me/api/accounting/v1'
+    CONFIG.walletsApiBase || 'https://getmirza.ir/api/accounting/v1'
   ).replace(/\/$/, '');
 }
 

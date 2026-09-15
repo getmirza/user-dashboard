@@ -150,6 +150,39 @@ export function LandingView() {
               >
                 شروع کار با میرزا
               </Button>
+              <Link
+                href="https://trustseal.enamad.ir/?id=7761671&Code=0qUrkkkypRbtZnVfDpwE1cvDoJfEHSGi"
+                target="_blank"
+                rel="noopener noreferrer"
+                referrerPolicy="origin"
+                aria-label="مشاهده نماد اعتماد الکترونیکی میرزا"
+                sx={{
+                  display: 'inline-flex',
+                  width: 120,
+                  minHeight: 120,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                  borderRadius: 1,
+                  '&:focus-visible': {
+                    outline: '2px solid',
+                    outlineColor: 'primary.main',
+                    outlineOffset: 2,
+                  },
+                }}
+              >
+                <Box
+                  component="img"
+                  src="https://trustseal.enamad.ir/logo.aspx?id=7761671&Code=0qUrkkkypRbtZnVfDpwE1cvDoJfEHSGi"
+                  alt="نماد اعتماد الکترونیکی"
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
+                  width={120}
+                  height={120}
+                  sx={{ display: 'block', objectFit: 'contain' }}
+                />
+              </Link>
             </Stack>
 
             <Stack spacing={1.5} alignItems="flex-start">

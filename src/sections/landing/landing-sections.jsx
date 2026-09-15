@@ -1,6 +1,7 @@
 'use client';
 
 import { m } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { varAlpha } from 'minimal-shared/utils';
 
 import Box from '@mui/material/Box';
@@ -10,13 +11,24 @@ import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
+import CircularProgress from '@mui/material/CircularProgress';
 
+import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { CONFIG } from 'src/global-config';
 import { useTranslate } from 'src/locales';
 import { BaleIcon } from 'src/assets/icons/bale-icon';
 import { TelegramIcon } from 'src/assets/icons/telegram-icon';
+import {
+  listProducts,
+  catalogSortKey,
+  productBundles,
+  isCatalogProduct,
+  productCoinQuota,
+  productBonusCoins,
+  formatProductPrice,
+} from 'src/lib/shop/catalog';
 
 import { Iconify } from 'src/components/iconify';
 import { varFade, MotionViewport } from 'src/components/animate';
@@ -43,6 +55,20 @@ function SectionHeader({ overline, title, subtitle }) {
       ) : null}
     </Box>
   );
+}
+
+function productAssetLabel(asset, t) {
+  const key = String(asset || '').toLowerCase();
+  const translated = t(`landing.pricing.assets.${key}`);
+  return translated === `landing.pricing.assets.${key}` ? t('landing.pricing.assets.unit') : translated;
+}
+
+function productDisplayName(product, locale, t) {
+  const coins = productCoinQuota(product);
+  if (locale === 'en' && coins != null) {
+    return `${coins.toLocaleString('en-US')} ${t('landing.pricing.assets.coin')}`;
+  }
+  return product.name;
 }
 
 export function LandingFeatures() {
@@ -113,6 +139,171 @@ export function LandingFeatures() {
               </m.div>
             ))}
           </Box>
+        </MotionViewport>
+      </Container>
+    </Box>
+  );
+}
+
+export function LandingPricing() {
+  const theme = useTheme();
+  const { t, currentLang } = useTranslate();
+  const locale = currentLang?.value || 'fa';
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    listProducts({
+      limit: 12,
+      tenantId: CONFIG.shopCatalogTenant,
+      itemType: 'saas_package',
+    })
+      .then((data) => {
+        if (!active) return;
+        const catalogProducts = data.items
+          .filter(
+            (product) =>
+              (!product?.status || product.status === 'active') &&
+              product?.item_type === 'saas_package' &&
+              isCatalogProduct(product) &&
+              productBundles(product).length > 0
+          )
+          .sort((a, b) => catalogSortKey(a) - catalogSortKey(b));
+        setProducts(catalogProducts);
+      })
+      .catch(() => {
+        if (active) {
+          setProducts([]);
+          setLoadError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [t]);
+
+  return (
+    <Box
+      component="section"
+      id="pricing"
+      sx={{
+        scrollMarginTop: { xs: 88, md: 96 },
+        py: { xs: 8, md: 12 },
+        bgcolor: 'background.neutral',
+      }}
+    >
+      <Container>
+        <MotionViewport>
+          <m.div variants={varFade('inUp')}>
+            <SectionHeader
+              overline={t('landing.pricing.overline')}
+              title={t('landing.pricing.title')}
+              subtitle={t('landing.pricing.subtitle')}
+            />
+          </m.div>
+
+          {loading ? (
+            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
+              <CircularProgress size={22} />
+              <Typography color="text.secondary">{t('landing.pricing.loading')}</Typography>
+            </Stack>
+          ) : products.length === 0 ? (
+            <Stack spacing={1} sx={{ py: 2 }}>
+              <Typography color="text.secondary">
+                {loadError ? t('landing.pricing.error') : t('landing.pricing.empty')}
+              </Typography>
+              <Button component={RouterLink} href={paths.dashboard.billing} variant="outlined" sx={{ alignSelf: 'flex-start' }}>
+                {t('landing.pricing.cta')}
+              </Button>
+            </Stack>
+          ) : (
+            <Box
+              sx={{
+                display: 'grid',
+                gap: 3,
+                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+              }}
+            >
+              {products.map((product, index) => {
+                const coins = productCoinQuota(product);
+                const bonus = productBonusCoins(product);
+                const bundles = productBundles(product);
+                const additionalBundles = bundles.filter(
+                  (bundle) => String(bundle?.asset || '').toLowerCase() !== 'coin'
+                );
+                const duration = Number(product?.plan_duration);
+                const isBestValue = product?.meta_data?.best_value === true;
+
+                return (
+                  <m.div key={product.uid} variants={varFade('inUp')}>
+                    <Card
+                      sx={{
+                        p: 3,
+                        height: 1,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        border: isBestValue ? `2px solid ${theme.vars.palette.primary.main}` : undefined,
+                      }}
+                    >
+                      {isBestValue ? (
+                        <Typography variant="overline" color="primary" sx={{ mb: 1 }}>
+                          {t('landing.pricing.popular')}
+                        </Typography>
+                      ) : null}
+                      <Typography variant="h6" sx={{ ...headingSx, mb: 1 }}>
+                        {productDisplayName(product, locale, t)}
+                      </Typography>
+                      {product.description ? (
+                        <Typography variant="body2" color="text.secondary" sx={{ minHeight: 44 }}>
+                          {product.description}
+                        </Typography>
+                      ) : null}
+                      {coins != null ? (
+                        <Typography variant="body2" color="text.secondary">
+                          {t('landing.pricing.coinCount', {
+                            count: coins.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US'),
+                          })}
+                        </Typography>
+                      ) : null}
+                      {additionalBundles.length > 0 ? (
+                        <Stack spacing={0.5} sx={{ mt: 1 }}>
+                          {additionalBundles.map((bundle, bundleIndex) => (
+                            <Typography key={`${bundle.asset}-${bundle.quota}-${bundleIndex}`} variant="body2" color="text.secondary">
+                              <Box component="span" dir="ltr">
+                                {Number(bundle.quota).toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US')}{' '}
+                                {productAssetLabel(bundle.asset, t)}
+                              </Box>
+                            </Typography>
+                          ))}
+                        </Stack>
+                      ) : null}
+                      <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
+                        {duration > 0 ? t('landing.pricing.validForDays', { count: duration }) : t('landing.pricing.validUntilUsed')}
+                      </Typography>
+                      {bonus > 0 ? (
+                        <Typography variant="body2" color="success.main" sx={{ mt: 0.5 }}>
+                          {t('landing.pricing.bonus', { count: bonus })}
+                        </Typography>
+                      ) : null}
+                      <Typography variant="h5" sx={{ mt: 3, mb: 2 }}>
+                        {formatProductPrice(product, { locale })}
+                      </Typography>
+                      <Button component={RouterLink} href={paths.dashboard.billing} variant="contained" fullWidth sx={{ mt: 'auto' }}>
+                        {t('landing.pricing.cta')}
+                      </Button>
+                    </Card>
+                  </m.div>
+                );
+              })}
+            </Box>
+          )}
         </MotionViewport>
       </Container>
     </Box>

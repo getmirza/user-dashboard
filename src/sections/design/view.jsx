@@ -16,6 +16,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
+import { varAlpha } from 'minimal-shared/utils';
 
 import { CONFIG } from 'src/global-config';
 import { useTranslate } from 'src/locales';
@@ -520,7 +521,7 @@ export function DesignView() {
                     transition: 'all 0.2s',
                     '&:hover': {
                       borderColor: theme.vars.palette.primary.main,
-                      boxShadow: `0 4px 12px ${alpha(theme.vars.palette.primary.main, 0.15)}`,
+                      boxShadow: `0 4px 12px ${varAlpha(theme.vars.palette.primary.mainChannel, 0.15)}`,
                       transform: 'translateY(-2px)',
                     },
                   })}
@@ -1574,10 +1575,9 @@ export function DesignView() {
       >
         <Container maxWidth="lg">
           <Stack
-            direction={{ xs: 'column', sm: 'row' }}
+            direction="column"
             spacing={2}
-            alignItems={{ sm: 'center' }}
-            justifyContent="space-between"
+            alignItems="flex-start"
           >
             <Stack direction="row" spacing={1.5} alignItems="center">
               <Logo />
@@ -1586,7 +1586,7 @@ export function DesignView() {
               </Typography>
             </Stack>
 
-            <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+            <Stack direction="column" spacing={1} alignItems="flex-start">
               <Link component={RouterLink} href="/" variant="body2" color="inherit">
                 {t('landing.nav.home', 'خانه')}
               </Link>
@@ -1610,8 +1610,8 @@ export function DesignView() {
               >
                 {t('landing.footer.telegram')}
               </Link>
-              <Link href="mailto:support@uln.me" variant="body2" color="inherit">
-                support@uln.me
+              <Link href="mailto:support@getmirza.ir" variant="body2" color="inherit">
+                support@getmirza.ir
               </Link>
             </Stack>
           </Stack>

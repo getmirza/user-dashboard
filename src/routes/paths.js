@@ -49,12 +49,16 @@ export const paths = {
   },
   // Brand kit — public reference for Mirza's colour, type, and voice
   brand: '/brand',
+  legal: {
+    privacy: '/privacy',
+    terms: '/terms',
+  },
   share: {
     document: (token) => `${ROOTS.SHARE}/${token}`,
   },
   viewer: {
     public: (url) => {
-      const base = process.env.NEXT_PUBLIC_VIEWER_URL || 'https://view.uln.me';
+      const base = process.env.NEXT_PUBLIC_VIEWER_URL || 'https://getmirza.ir/view';
       return `${base.replace(/\/$/, '')}/?url=${encodeURIComponent(url)}`;
     },
   },

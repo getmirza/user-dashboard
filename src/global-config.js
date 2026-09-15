@@ -20,21 +20,23 @@ export const CONFIG = {
   appName: 'Mirza',
   appVersion: packageJson.version,
   serverUrl: process.env.NEXT_PUBLIC_SERVER_URL ?? '',
-  toolkitUrl: process.env.NEXT_PUBLIC_TOOLKIT_URL ?? 'https://toolkit.uln.me/api/ai/v1',
-  mediaUrl: process.env.NEXT_PUBLIC_MEDIA_URL ?? 'https://media.uln.me/api/media/v1',
+  toolkitUrl: process.env.NEXT_PUBLIC_TOOLKIT_URL ?? 'https://getmirza.ir/api/ai/v1',
+  mediaUrl: process.env.NEXT_PUBLIC_MEDIA_URL ?? 'https://getmirza.ir/api/media/v1',
   ussoApiBase: process.env.NEXT_PUBLIC_USSO_API_BASE ?? 'https://sso.getmirza.ir/api/sso/v1',
-  saasApiBase: process.env.NEXT_PUBLIC_SAAS_API_BASE ?? 'https://saas.uln.me/api/saas/v1',
-  shopApiBase: process.env.NEXT_PUBLIC_SHOP_API_BASE ?? 'https://shop.uln.me/api/shop/v1',
+  saasApiBase: process.env.NEXT_PUBLIC_SAAS_API_BASE ?? 'https://getmirza.ir/api/saas/v1',
+  shopApiBase: process.env.NEXT_PUBLIC_SHOP_API_BASE ?? 'https://getmirza.ir/api/shop/v1',
+  shopCatalogTenant:
+    process.env.NEXT_PUBLIC_SHOP_CATALOG_TENANT ?? '0197f464-46c8-72a1-8b23-0819b8622a0c',
   walletsApiBase:
-    process.env.NEXT_PUBLIC_WALLETS_API_BASE ?? 'https://wallets.uln.me/api/accounting/v1',
+    process.env.NEXT_PUBLIC_WALLETS_API_BASE ?? 'https://getmirza.ir/api/accounting/v1',
   notificationApiBase:
     process.env.NEXT_PUBLIC_NOTIFICATION_API_BASE ??
-    'https://notification.uln.me/api/notification/v1',
-  ipgBase: process.env.NEXT_PUBLIC_IPG_API_BASE ?? 'https://ipg.uln.me/api/ipg/v1',
-  cryptoApiBase: process.env.NEXT_PUBLIC_CRYPTO_API_BASE ?? 'https://crypto.uln.me/api/crypto/v1',
-  viewerUrl: process.env.NEXT_PUBLIC_VIEWER_URL ?? 'https://view.uln.me',
+    'https://getmirza.ir/api/notification/v1',
+  ipgBase: process.env.NEXT_PUBLIC_IPG_API_BASE ?? 'https://getmirza.ir/api/crypto/v1',
+  cryptoApiBase: process.env.NEXT_PUBLIC_CRYPTO_API_BASE ?? 'https://getmirza.ir/api/crypto/v1',
+  viewerUrl: process.env.NEXT_PUBLIC_VIEWER_URL ?? 'https://getmirza.ir/view',
   telegramBotUrl:
-    process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL ?? 'https://t.me/mirzabenevisbot',
+    process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL ?? 'https://t.me/mahdikiani',
   baleBotUrl: process.env.NEXT_PUBLIC_BALE_BOT_URL ?? 'https://ble.ir/mirzabenevis_bot',
   shortenerUrl: process.env.NEXT_PUBLIC_SHORTENER_URL ?? 'https://uln.me',
   assetsDir: process.env.NEXT_PUBLIC_ASSETS_DIR ?? '',

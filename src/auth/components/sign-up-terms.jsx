@@ -1,6 +1,9 @@
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 
+import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
+
 // ----------------------------------------------------------------------
 
 export function SignUpTerms({ sx, ...other }) {
@@ -20,11 +23,11 @@ export function SignUpTerms({ sx, ...other }) {
       {...other}
     >
       {'By signing up, I agree to '}
-      <Link underline="always" color="text.primary">
+      <Link component={RouterLink} href={paths.legal.terms} underline="always" color="text.primary">
         Terms of service
       </Link>
       {' and '}
-      <Link underline="always" color="text.primary">
+      <Link component={RouterLink} href={paths.legal.privacy} underline="always" color="text.primary">
         Privacy policy
       </Link>
       .
