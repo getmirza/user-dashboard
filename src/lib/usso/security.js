@@ -77,6 +77,19 @@ export async function ussoProbeSecureToken() {
   return ussoFetch('/auth/secure-token/status/');
 }
 
+export async function ussoListApiKeys() {
+  const json = await ussoFetch('/apikeys?offset=0&limit=100');
+  return json?.items || json?.data?.items || [];
+}
+
+export async function ussoCreateApiKey(data) {
+  return ussoFetch('/apikeys', { method: 'POST', body: data });
+}
+
+export async function ussoDeleteApiKey(uid) {
+  return ussoFetch(`/apikeys/${encodeURIComponent(uid)}`, { method: 'DELETE' });
+}
+
 export function pickStepUpIdentifier(user, profile, identifiers = []) {
   const merged = [
     ...(Array.isArray(identifiers) ? identifiers : []),

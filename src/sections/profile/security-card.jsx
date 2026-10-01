@@ -1,52 +1,65 @@
 'use client';
 
-import PropTypes from 'prop-types';
 import { toast } from 'sonner';
-import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
+import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import Alert from '@mui/material/Alert';
+import Select from '@mui/material/Select';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import InputLabel from '@mui/material/InputLabel';
 import IconButton from '@mui/material/IconButton';
+import FormControl from '@mui/material/FormControl';
 import InputAdornment from '@mui/material/InputAdornment';
 import CircularProgress from '@mui/material/CircularProgress';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
+import { CONFIG } from 'src/global-config';
 import { useTranslate } from 'src/locales';
 import { ussoLogout } from 'src/lib/usso/auth';
 import { isWebAuthnAvailable } from 'src/lib/usso/webauthn';
+import { markPasskeyOnDevice } from 'src/lib/usso/passkey-hint';
 import {
-  ussoSetPassword,
   ussoRequestOtp,
-  ussoAddIdentifier,
+  ussoListApiKeys,
+  ussoSetPassword,
+  ussoCreateApiKey,
+  ussoDeleteApiKey,
   ussoListPasskeys,
+  ussoAddIdentifier,
+  isSecureTokenError,
   ussoRegisterPasskey,
   ussoDeleteCredential,
-  ussoListMyIdentifiers,
-  pickStepUpIdentifier,
   ussoIssueSecureToken,
   ussoProbeSecureToken,
-  isSecureTokenError,
+  pickStepUpIdentifier,
+  ussoListMyIdentifiers,
 } from 'src/lib/usso/security';
 
 import { Iconify } from 'src/components/iconify';
 import { UssoAltcha } from 'src/components/usso-altcha/usso-altcha';
 
 import { useAuthContext } from 'src/auth/hooks';
-import { markPasskeyOnDevice } from 'src/lib/usso/passkey-hint';
 
 // ----------------------------------------------------------------------
 
 function resolveUserId(user) {
   return user?.uid || user?.user_id || user?.sub || null;
+}
+
+function normalizeScopes(value) {
+  if (Array.isArray(value)) return value.map(String).filter(Boolean);
+  if (typeof value === 'string') return value.split(/\s+/).filter(Boolean);
+  return [];
 }
 
 export function ProfileSecurityCard({ profile, user }) {
@@ -87,6 +100,18 @@ export function ProfileSecurityCard({ profile, user }) {
 
   const [passkeys, setPasskeys] = useState([]);
   const [loadingPasskeys, setLoadingPasskeys] = useState(true);
+  const [apiKeys, setApiKeys] = useState([]);
+  const [loadingApiKeys, setLoadingApiKeys] = useState(true);
+  const [apiKeyName, setApiKeyName] = useState('');
+  const [apiKeyScopes, setApiKeyScopes] = useState([]);
+  const [newApiKey, setNewApiKey] = useState(null);
+  const availableScopes = useMemo(
+    () => [...new Set([
+      ...normalizeScopes(user?.scopes),
+      ...normalizeScopes(user?.claims?.scopes),
+    ])],
+    [user?.scopes, user?.claims?.scopes]
+  );
 
   const loadIdentifiers = useCallback(async () => {
     if (!userId) {
@@ -117,10 +142,22 @@ export function ProfileSecurityCard({ profile, user }) {
     }
   }, []);
 
+  const loadApiKeys = useCallback(async () => {
+    setLoadingApiKeys(true);
+    try {
+      setApiKeys(await ussoListApiKeys());
+    } catch (err) {
+      setError(err?.message || t('profile.security.apiKeysLoadFailed'));
+    } finally {
+      setLoadingApiKeys(false);
+    }
+  }, [t]);
+
   useEffect(() => {
     loadIdentifiers();
     loadPasskeys();
-  }, [loadIdentifiers, loadPasskeys]);
+    loadApiKeys();
+  }, [loadIdentifiers, loadPasskeys, loadApiKeys]);
 
   // Probe once per step-up target, debounced. Parent re-renders often recreate
   // the `user` object, so depend on primitives — not the stepUp object identity.
@@ -337,6 +374,60 @@ export function ProfileSecurityCard({ profile, user }) {
       setError(err?.message || t('profile.security.passkeyRemoveFailed'));
     } finally {
       setBusy('');
+    }
+  };
+
+  const createApiKey = async () => {
+    setError('');
+    setNewApiKey(null);
+    if (!apiKeyName.trim()) {
+      setError(t('profile.security.apiKeyNameRequired'));
+      return;
+    }
+    if (apiKeyScopes.length === 0) {
+      setError(t('profile.security.apiKeyScopeRequired'));
+      return;
+    }
+    const retryCreate = () => createApiKey();
+    setBusy('api-key-create');
+    try {
+      const result = await ussoCreateApiKey({ name: apiKeyName.trim(), scopes: apiKeyScopes });
+      setNewApiKey(result?.data || result);
+      setApiKeyName('');
+      toast.success(t('profile.security.apiKeyCreated'));
+      await loadApiKeys();
+    } catch (err) {
+      if (handleSecureTokenError(err, retryCreate)) return;
+      setError(err?.message || t('profile.security.apiKeyCreateFailed'));
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const removeApiKey = async (uid) => {
+    setError('');
+    const retryDelete = () => removeApiKey(uid);
+    setBusy(`api-key-delete:${uid}`);
+    try {
+      await ussoDeleteApiKey(uid);
+      setNewApiKey(null);
+      toast.success(t('profile.security.apiKeyDeleted'));
+      await loadApiKeys();
+    } catch (err) {
+      if (handleSecureTokenError(err, retryDelete)) return;
+      setError(err?.message || t('profile.security.apiKeyDeleteFailed'));
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const copyApiKey = async () => {
+    if (!newApiKey?.api_key) return;
+    try {
+      await navigator.clipboard.writeText(newApiKey.api_key);
+      toast.success(t('profile.security.apiKeyCopied'));
+    } catch {
+      setError(t('profile.security.apiKeyCopyFailed'));
     }
   };
 
@@ -605,6 +696,124 @@ export function ProfileSecurityCard({ profile, user }) {
             ))
           : null}
       </Stack>
+
+      <Divider sx={{ my: 3 }} />
+
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        alignItems={{ xs: 'flex-start', sm: 'center' }}
+        justifyContent="space-between"
+        spacing={1}
+        sx={{ mb: 1 }}
+      >
+        <Typography variant="subtitle2">{t('profile.security.apiKeysTitle')}</Typography>
+      </Stack>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+        {t('profile.security.apiKeysHint')}
+      </Typography>
+      <Typography variant="caption" component="div" color="text.secondary" sx={{ mb: 2 }}>
+        <Box component="code">x-api-key: &lt;your-api-key&gt;</Box>
+      </Typography>
+      <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 2 }}>
+        {[
+          { label: t('profile.security.apiAiDocs'), base: CONFIG.toolkitUrl },
+          { label: t('profile.security.apiShopDocs'), base: CONFIG.shopApiBase },
+        ].map((item) => (
+          <Button
+            key={item.label}
+            size="small"
+            component="a"
+            href={`${item.base.replace(/\/$/, '')}/docs`}
+            target="_blank"
+            rel="noopener noreferrer"
+            endIcon={<Iconify icon="solar:arrow-up-right-bold" width={16} />}
+          >
+            {item.label}
+          </Button>
+        ))}
+      </Stack>
+
+      <Stack spacing={2} sx={{ mb: 2 }}>
+        <TextField
+          size="small"
+          label={t('profile.security.apiKeyName')}
+          value={apiKeyName}
+          onChange={(event) => setApiKeyName(event.target.value)}
+          disabled={Boolean(busy)}
+        />
+        <FormControl size="small" fullWidth>
+          <InputLabel id="api-key-scopes-label">{t('profile.security.apiKeyScopes')}</InputLabel>
+          <Select
+            labelId="api-key-scopes-label"
+            multiple
+            value={apiKeyScopes}
+            label={t('profile.security.apiKeyScopes')}
+            onChange={(event) => setApiKeyScopes(event.target.value)}
+            disabled={Boolean(busy) || availableScopes.length === 0}
+            renderValue={(selected) => selected.join(', ')}
+          >
+            {availableScopes.map((scope) => (
+              <MenuItem key={scope} value={scope}>{scope}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        {availableScopes.length === 0 ? (
+          <Alert severity="info">{t('profile.security.apiKeyNoScopes')}</Alert>
+        ) : null}
+        <Button
+          variant="contained"
+          size="small"
+          disabled={!canUseSensitiveActions || Boolean(busy) || availableScopes.length === 0}
+          onClick={createApiKey}
+          startIcon={busy === 'api-key-create' ? <CircularProgress size={14} color="inherit" /> : null}
+          sx={{ alignSelf: 'flex-start' }}
+        >
+          {t('profile.security.createApiKey')}
+        </Button>
+      </Stack>
+
+      {newApiKey?.api_key ? (
+        <Alert
+          severity="success"
+          action={<Button color="inherit" size="small" onClick={copyApiKey}>{t('profile.security.copyApiKey')}</Button>}
+          sx={{ mb: 2, overflowWrap: 'anywhere' }}
+        >
+          <Typography variant="body2">{t('profile.security.apiKeyShownOnce')}</Typography>
+          <Box component="code" sx={{ display: 'block', mt: 1 }}>{newApiKey.api_key}</Box>
+        </Alert>
+      ) : null}
+
+      {loadingApiKeys ? (
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ py: 1 }}>
+          <CircularProgress size={16} />
+          <Typography variant="body2" color="text.secondary">{t('profile.loading')}</Typography>
+        </Stack>
+      ) : apiKeys.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">{t('profile.security.noApiKeys')}</Typography>
+      ) : (
+        <Stack spacing={1.5} divider={<Divider flexItem />}>
+          {apiKeys.map((item) => (
+            <Stack key={item.uid} direction="row" alignItems="center" spacing={1.5}>
+              <Iconify icon="solar:key-bold-duotone" width={22} />
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="body2" fontWeight={500} noWrap>{item.name || item.uid}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {item.api_key_pattern} · {item.usage_count || 0} {t('profile.security.apiKeyUses')}
+                </Typography>
+              </Box>
+              <IconButton
+                size="small"
+                color="error"
+                disabled={!canUseSensitiveActions || Boolean(busy)}
+                onClick={() => removeApiKey(item.uid)}
+                aria-label={t('profile.security.deleteApiKey')}
+              >
+                {busy === `api-key-delete:${item.uid}` ? <CircularProgress size={14} /> : <Iconify icon="solar:trash-bin-trash-bold" width={18} />}
+              </IconButton>
+            </Stack>
+          ))}
+        </Stack>
+      )}
     </Card>
   );
 }
