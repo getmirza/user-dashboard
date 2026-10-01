@@ -405,7 +405,7 @@
     "paymentIncomplete": "پرداخت کامل نشد (وضعیت: {{status}}).",
     "coinBalance": "موجودی سکه",
     "postpaidMode": "صورتحساب پس‌پرداخت",
-    "remainingHeadroom": "تا سقف مجاز",
+    "remainingHeadroom": "اعتبار نسیهٔ باقی‌مانده",
     "outstandingDebt": "بدهی مصرف",
     "creditUsage": "مصرف نسبت به سقف",
     "creditUsageLine": "{{used}} از {{limit}}",

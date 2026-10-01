@@ -105,7 +105,7 @@ export function formatBillingSummary(snapshot, { locale = 'fa' } = {}) {
   const headroom = formatCoinBalance(snapshot.remainingHeadroom, { locale });
   const debt = formatCoinBalance(snapshot.outstandingDebt, { locale });
   if (locale === 'fa') {
-    return `مانده: ${leftover} · تا سقف: ${headroom} · بدهی: ${debt}`;
+    return `موجودی فعلی: ${leftover} · اعتبار نسیهٔ باقی‌مانده: ${headroom} · بدهی فعلی: ${debt}`;
   }
   return `Leftover: ${leftover} · Headroom: ${headroom} · Debt: ${debt}`;
 }

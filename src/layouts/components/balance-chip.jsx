@@ -10,8 +10,8 @@ import { RouterLink } from 'src/routes/components';
 
 import {
   fetchCoinQuota,
-  formatBillingSummary,
   formatCoinBalance,
+  formatBillingSummary,
 } from 'src/lib/saas/balance';
 
 import { Iconify } from 'src/components/iconify';
@@ -69,7 +69,7 @@ export function BalanceChip({ sx }) {
       } else if (snapshot.leftover <= 0) {
         parts.push(
           isFa
-            ? `تا سقف ${formatCoinBalance(snapshot.remainingHeadroom, { locale: 'fa' })}`
+            ? `اعتبار نسیه ${formatCoinBalance(snapshot.remainingHeadroom, { locale: 'fa' })}`
             : `Headroom ${formatCoinBalance(snapshot.remainingHeadroom, { locale: 'en' })}`
         );
       }
