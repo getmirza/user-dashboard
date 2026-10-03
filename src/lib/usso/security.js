@@ -82,6 +82,16 @@ export async function ussoListApiKeys() {
   return json?.items || json?.data?.items || [];
 }
 
+/** GET /apikeys/scopes — scopes the caller may grant to a key bound to themselves. */
+export async function ussoListGrantableApiKeyScopes() {
+  const json = await ussoFetch('/apikeys/scopes');
+  const data = json?.data || json || {};
+  return {
+    scopes: Array.isArray(data.scopes) ? data.scopes : [],
+    selfServiceScopes: Array.isArray(data.self_service_scopes) ? data.self_service_scopes : [],
+  };
+}
+
 export async function ussoCreateApiKey(data) {
   return ussoFetch('/apikeys', { method: 'POST', body: data });
 }
