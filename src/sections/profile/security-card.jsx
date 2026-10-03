@@ -43,6 +43,7 @@ import {
   ussoProbeSecureToken,
   pickStepUpIdentifier,
   ussoListMyIdentifiers,
+  ussoListGrantableApiKeyScopes,
 } from 'src/lib/usso/security';
 
 import { Iconify } from 'src/components/iconify';
@@ -50,20 +51,24 @@ import { UssoAltcha } from 'src/components/usso-altcha/usso-altcha';
 
 import { useAuthContext } from 'src/auth/hooks';
 
+import { ApiKeyTester } from './api-key-tester';
+
 // ----------------------------------------------------------------------
+
+// Scope strings contain ':' (i18next's namespace separator), so map them to
+// plain translation keys instead of using the scope as a key.
+const SCOPE_LABEL_KEYS = {
+  'create:ai/ai-toolkit/*': 'profile.security.scopeAiUse',
+};
 
 function resolveUserId(user) {
   return user?.uid || user?.user_id || user?.sub || null;
 }
 
-function normalizeScopes(value) {
-  if (Array.isArray(value)) return value.map(String).filter(Boolean);
-  if (typeof value === 'string') return value.split(/\s+/).filter(Boolean);
-  return [];
-}
-
 export function ProfileSecurityCard({ profile, user }) {
   const { t, currentLang } = useTranslate();
+  const scopeLabel = (scope) =>
+    SCOPE_LABEL_KEYS[scope] ? `${t(SCOPE_LABEL_KEYS[scope])} (${scope})` : scope;
   const lang = currentLang?.value === 'en' ? 'en' : 'fa';
   const router = useRouter();
   const { checkUserSession } = useAuthContext();
@@ -105,13 +110,10 @@ export function ProfileSecurityCard({ profile, user }) {
   const [apiKeyName, setApiKeyName] = useState('');
   const [apiKeyScopes, setApiKeyScopes] = useState([]);
   const [newApiKey, setNewApiKey] = useState(null);
-  const availableScopes = useMemo(
-    () => [...new Set([
-      ...normalizeScopes(user?.scopes),
-      ...normalizeScopes(user?.claims?.scopes),
-    ])],
-    [user?.scopes, user?.claims?.scopes]
-  );
+  // Grantable scopes come from USSO (role scopes + tenant self-service scopes),
+  // not from the session token, which carries no scopes for regular users.
+  const [availableScopes, setAvailableScopes] = useState([]);
+  const [loadingScopes, setLoadingScopes] = useState(true);
 
   const loadIdentifiers = useCallback(async () => {
     if (!userId) {
@@ -153,11 +155,27 @@ export function ProfileSecurityCard({ profile, user }) {
     }
   }, [t]);
 
+  const loadGrantableScopes = useCallback(async () => {
+    setLoadingScopes(true);
+    try {
+      const { scopes, selfServiceScopes } = await ussoListGrantableApiKeyScopes();
+      setAvailableScopes(scopes);
+      setApiKeyScopes((current) =>
+        current.length ? current : selfServiceScopes.filter((scope) => scopes.includes(scope))
+      );
+    } catch {
+      setAvailableScopes([]);
+    } finally {
+      setLoadingScopes(false);
+    }
+  }, []);
+
   useEffect(() => {
     loadIdentifiers();
     loadPasskeys();
     loadApiKeys();
-  }, [loadIdentifiers, loadPasskeys, loadApiKeys]);
+    loadGrantableScopes();
+  }, [loadIdentifiers, loadPasskeys, loadApiKeys, loadGrantableScopes]);
 
   // Probe once per step-up target, debounced. Parent re-renders often recreate
   // the `user` object, so depend on primitives — not the stepUp object identity.
@@ -214,8 +232,7 @@ export function ProfileSecurityCard({ profile, user }) {
   const onCaptchaStateChange = useCallback((ev) => {
     const state = ev?.detail?.state;
     const raw = ev?.detail?.payload || '';
-    const payload =
-      typeof raw === 'string' && raw.length > 20 && raw !== 'true' ? raw : '';
+    const payload = typeof raw === 'string' && raw.length > 20 && raw !== 'true' ? raw : '';
     const ok = state === 'verified' && Boolean(payload);
     setCaptchaOk(ok);
     setCaptchaPayload(ok ? payload : '');
@@ -223,7 +240,9 @@ export function ProfileSecurityCard({ profile, user }) {
   }, []);
 
   const channelLabel =
-    stepUp?.label === 'email' ? t('profile.security.channelEmail') : t('profile.security.channelPhone');
+    stepUp?.label === 'email'
+      ? t('profile.security.channelEmail')
+      : t('profile.security.channelPhone');
 
   const addContact = async () => {
     setError('');
@@ -324,7 +343,9 @@ export function ProfileSecurityCard({ profile, user }) {
       toast.success(t('profile.security.passwordChanged'));
       await ussoLogout();
       await checkUserSession?.();
-      router.replace(`${paths.auth.signIn}?returnTo=${encodeURIComponent(paths.dashboard.profile)}`);
+      router.replace(
+        `${paths.auth.signIn}?returnTo=${encodeURIComponent(paths.dashboard.profile)}`
+      );
     } catch (err) {
       if (handleSecureTokenError(err, changePassword)) return;
       setError(err?.message || t('profile.security.passwordFailed'));
@@ -518,15 +539,17 @@ export function ProfileSecurityCard({ profile, user }) {
                   size="small"
                   disabled={Boolean(busy) || !captchaOk}
                   onClick={sendOtp}
-                  startIcon={
-                    busy === 'otp' ? <CircularProgress size={14} color="inherit" /> : null
-                  }
+                  startIcon={busy === 'otp' ? <CircularProgress size={14} color="inherit" /> : null}
                 >
                   {otpSent ? t('profile.security.resendOtp') : t('profile.security.sendOtp')}
                 </Button>
               </Stack>
               {otpSent ? (
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="flex-start">
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
+                  spacing={1.5}
+                  alignItems="flex-start"
+                >
                   <TextField
                     label={t('profile.security.otpCode')}
                     value={otpCode}
@@ -750,22 +773,29 @@ export function ProfileSecurityCard({ profile, user }) {
             label={t('profile.security.apiKeyScopes')}
             onChange={(event) => setApiKeyScopes(event.target.value)}
             disabled={Boolean(busy) || availableScopes.length === 0}
-            renderValue={(selected) => selected.join(', ')}
+            renderValue={(selected) => selected.map(scopeLabel).join(', ')}
           >
             {availableScopes.map((scope) => (
-              <MenuItem key={scope} value={scope}>{scope}</MenuItem>
+              <MenuItem key={scope} value={scope} dir="ltr">
+                {scopeLabel(scope)}
+              </MenuItem>
             ))}
           </Select>
         </FormControl>
-        {availableScopes.length === 0 ? (
+        {!loadingScopes && availableScopes.length === 0 ? (
           <Alert severity="info">{t('profile.security.apiKeyNoScopes')}</Alert>
+        ) : null}
+        {!loadingIdentifiers && !stepUp ? (
+          <Alert severity="info">{t('profile.security.apiKeyNeedsContact')}</Alert>
         ) : null}
         <Button
           variant="contained"
           size="small"
           disabled={!canUseSensitiveActions || Boolean(busy) || availableScopes.length === 0}
           onClick={createApiKey}
-          startIcon={busy === 'api-key-create' ? <CircularProgress size={14} color="inherit" /> : null}
+          startIcon={
+            busy === 'api-key-create' ? <CircularProgress size={14} color="inherit" /> : null
+          }
           sx={{ alignSelf: 'flex-start' }}
         >
           {t('profile.security.createApiKey')}
@@ -775,30 +805,45 @@ export function ProfileSecurityCard({ profile, user }) {
       {newApiKey?.api_key ? (
         <Alert
           severity="success"
-          action={<Button color="inherit" size="small" onClick={copyApiKey}>{t('profile.security.copyApiKey')}</Button>}
+          action={
+            <Button color="inherit" size="small" onClick={copyApiKey}>
+              {t('profile.security.copyApiKey')}
+            </Button>
+          }
           sx={{ mb: 2, overflowWrap: 'anywhere' }}
         >
           <Typography variant="body2">{t('profile.security.apiKeyShownOnce')}</Typography>
-          <Box component="code" sx={{ display: 'block', mt: 1 }}>{newApiKey.api_key}</Box>
+          <Box component="code" dir="ltr" sx={{ display: 'block', mt: 1 }}>
+            {newApiKey.api_key}
+          </Box>
         </Alert>
       ) : null}
+
+      <ApiKeyTester key={newApiKey?.api_key || 'manual'} apiKey={newApiKey?.api_key || ''} />
 
       {loadingApiKeys ? (
         <Stack direction="row" spacing={1} alignItems="center" sx={{ py: 1 }}>
           <CircularProgress size={16} />
-          <Typography variant="body2" color="text.secondary">{t('profile.loading')}</Typography>
+          <Typography variant="body2" color="text.secondary">
+            {t('profile.loading')}
+          </Typography>
         </Stack>
       ) : apiKeys.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">{t('profile.security.noApiKeys')}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {t('profile.security.noApiKeys')}
+        </Typography>
       ) : (
         <Stack spacing={1.5} divider={<Divider flexItem />}>
           {apiKeys.map((item) => (
             <Stack key={item.uid} direction="row" alignItems="center" spacing={1.5}>
               <Iconify icon="solar:key-bold-duotone" width={22} />
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="body2" fontWeight={500} noWrap>{item.name || item.uid}</Typography>
+                <Typography variant="body2" fontWeight={500} noWrap>
+                  {item.name || item.uid}
+                </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  {item.api_key_pattern} · {item.usage_count || 0} {t('profile.security.apiKeyUses')}
+                  {item.api_key_pattern} · {item.usage_count || 0}{' '}
+                  {t('profile.security.apiKeyUses')}
                 </Typography>
               </Box>
               <IconButton
@@ -808,7 +853,11 @@ export function ProfileSecurityCard({ profile, user }) {
                 onClick={() => removeApiKey(item.uid)}
                 aria-label={t('profile.security.deleteApiKey')}
               >
-                {busy === `api-key-delete:${item.uid}` ? <CircularProgress size={14} /> : <Iconify icon="solar:trash-bin-trash-bold" width={18} />}
+                {busy === `api-key-delete:${item.uid}` ? (
+                  <CircularProgress size={14} />
+                ) : (
+                  <Iconify icon="solar:trash-bin-trash-bold" width={18} />
+                )}
               </IconButton>
             </Stack>
           ))}

@@ -368,7 +368,20 @@
       "apiKeysLoadFailed": "Failed to load API keys.",
       "noApiKeys": "You have not created an API key yet.",
       "apiKeyUses": "uses",
-      "deleteApiKey": "Revoke API key"
+      "deleteApiKey": "Revoke API key",
+      "apiKeyNeedsContact": "Add and verify a phone number or email above to create API keys.",
+      "apiTestTitle": "Test your API key",
+      "apiTestHint": "Calls the Mirza AI API (OpenAI-compatible) from your browser with this key. The speech test uses a few credits.",
+      "apiTestKeyLabel": "API key",
+      "apiTestModels": "List models",
+      "apiTestSpeech": "Generate a short voice sample",
+      "apiTestSpeechText": "Hello from Mirza.",
+      "apiTestModelsOk": "The key works. {{total}} models available: {{transcription}} transcription, {{speech}} speech, {{image}} image.",
+      "apiTestSpeechOk": "Voice generated with your key:",
+      "apiTestFailed": "Test failed: {{message}}",
+      "apiTestNetwork": "Network error",
+      "apiTestExamples": "Use it from code (OpenAI-compatible):",
+      "scopeAiUse": "Use AI services"
     }
   },
   "prompts": {

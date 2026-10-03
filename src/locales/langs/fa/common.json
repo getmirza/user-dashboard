@@ -368,7 +368,20 @@
       "apiKeysLoadFailed": "دریافت کلیدهای API ناموفق بود.",
       "noApiKeys": "هنوز کلید API نساخته‌اید.",
       "apiKeyUses": "بار استفاده",
-      "deleteApiKey": "لغو کلید API"
+      "deleteApiKey": "لغو کلید API",
+      "apiKeyNeedsContact": "برای ساخت کلید API، ابتدا در بالا یک شماره موبایل یا ایمیل اضافه و تأیید کنید.",
+      "apiTestTitle": "آزمایش کلید API",
+      "apiTestHint": "با این کلید از مرورگر شما API هوش مصنوعی میرزا (سازگار با OpenAI) فراخوانی می‌شود. آزمایش صدا چند اعتبار مصرف می‌کند.",
+      "apiTestKeyLabel": "کلید API",
+      "apiTestModels": "فهرست مدل‌ها",
+      "apiTestSpeech": "ساخت نمونهٔ صوتی کوتاه",
+      "apiTestSpeechText": "Hello from Mirza.",
+      "apiTestModelsOk": "کلید کار می‌کند. {{total}} مدل در دسترس است: {{transcription}} رونویسی، {{speech}} تبدیل متن به گفتار، {{image}} تصویر.",
+      "apiTestSpeechOk": "صدا با کلید شما ساخته شد:",
+      "apiTestFailed": "آزمایش ناموفق بود: {{message}}",
+      "apiTestNetwork": "خطای شبکه",
+      "apiTestExamples": "استفاده در کد (سازگار با OpenAI):",
+      "scopeAiUse": "استفاده از سرویس‌های هوش مصنوعی"
     }
   },
   "prompts": {
