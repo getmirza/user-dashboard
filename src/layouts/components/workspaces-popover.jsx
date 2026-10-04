@@ -39,7 +39,7 @@ import { useAuthContext } from 'src/auth/hooks';
 export function WorkspacesPopover({ sx, ...other }) {
   const mediaQuery = 'sm';
   const { t } = useTranslate();
-  const { user, checkUserSession } = useAuthContext();
+  const { user } = useAuthContext();
 
   const { open, anchorEl, onClose, onOpen } = usePopover();
 
@@ -84,15 +84,16 @@ export function WorkspacesPopover({ sx, ...other }) {
       setSwitching(workspace.uid);
       try {
         await ussoWorkspaceLogin(workspace.uid);
-        await checkUserSession();
-        handleClose();
+        // Full reload so every page, cache and client re-reads the new
+        // workspace's session instead of mixing data from the old one.
+        window.location.reload();
       } catch {
         toast.error(t('workspacesPopover.switchFailed'));
       } finally {
         setSwitching(null);
       }
     },
-    [currentWorkspaceId, checkUserSession, handleClose, t]
+    [currentWorkspaceId, handleClose, t]
   );
 
   const handleCreateWorkspace = useCallback(async () => {
@@ -107,7 +108,8 @@ export function WorkspacesPopover({ sx, ...other }) {
       if (uid) {
         setSwitching(uid);
         await ussoWorkspaceLogin(uid);
-        await checkUserSession();
+        window.location.reload();
+        return;
       }
       toast.success(t('workspacesPopover.createSuccess'));
       handleClose();
@@ -117,7 +119,7 @@ export function WorkspacesPopover({ sx, ...other }) {
       setCreateBusy(false);
       setSwitching(null);
     }
-  }, [createName, createBusy, loadWorkspaces, checkUserSession, handleClose, t]);
+  }, [createName, createBusy, loadWorkspaces, handleClose, t]);
 
   const buttonBg = {
     height: 1,
