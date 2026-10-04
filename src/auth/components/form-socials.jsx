@@ -1,8 +1,9 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 
-import { Iconify } from 'src/components/iconify';
 import { TelegramIcon } from 'src/assets/icons/telegram-icon';
+
+import { Iconify } from 'src/components/iconify';
 
 // ----------------------------------------------------------------------
 // One button per USSO tenant `integration` provider. Click starts

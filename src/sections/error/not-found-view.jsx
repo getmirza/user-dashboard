@@ -37,7 +37,7 @@ export function NotFoundView() {
           <Typography sx={{ color: 'text.secondary' }}>
             {isFa
               ? 'صفحه‌ای که دنبالش هستید پیدا نشد. آدرس را بررسی کنید یا به خانه برگردید.'
-              : "We couldn’t find the page you’re looking for. Check the URL or go back home."}
+              : 'We couldn’t find the page you’re looking for. Check the URL or go back home.'}
           </Typography>
         </m.div>
 

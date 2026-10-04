@@ -11,8 +11,8 @@ import { UI_CONFIG } from 'src/global-config';
 import { allLangs, languages as supportedLangs } from 'src/locales';
 
 import { Logo } from 'src/components/logo';
-import { useSettingsContext } from 'src/components/settings';
 import { AiChatProvider } from 'src/components/ai-chat';
+import { useSettingsContext } from 'src/components/settings';
 
 import { useMockedUser } from 'src/auth/hooks';
 

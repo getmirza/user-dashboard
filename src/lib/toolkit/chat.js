@@ -51,7 +51,11 @@ export async function quickStartMessage({ content, generate_reply = true, ...res
 }
 
 /** Continue conversation on an existing thread */
-export async function postMessage(sessionUid, threadUid, { content, generate_reply = true, ...rest }) {
+export async function postMessage(
+  sessionUid,
+  threadUid,
+  { content, generate_reply = true, ...rest }
+) {
   const { data } = await toolkitClient.post(
     `/chat/sessions/${sessionUid}/threads/${threadUid}/messages`,
     {

@@ -13,20 +13,12 @@ export const APP_LOCALES = {
 export const FALLBACK_LOCALE = APP_LOCALES.en;
 
 const RTL_LANG_PREFIXES = ['fa', 'ar', 'he', 'ur', 'ps', 'ku', 'yi'];
-const IRAN_TIMEZONES = new Set([
-  'asia/tehran',
-  'iran',
-  'asia/tehranstandardtime',
-]);
+const IRAN_TIMEZONES = new Set(['asia/tehran', 'iran', 'asia/tehranstandardtime']);
 
 /**
  * True when the environment looks like Iran (language, region, or timezone).
  */
-export function looksLikeIran({
-  acceptLanguage,
-  languages,
-  timeZone,
-} = {}) {
+export function looksLikeIran({ acceptLanguage, languages, timeZone } = {}) {
   const tags = [
     ...(Array.isArray(languages) ? languages : []),
     typeof acceptLanguage === 'string'
@@ -43,7 +35,9 @@ export function looksLikeIran({
     }
   }
 
-  const tz = String(timeZone || '').trim().toLowerCase();
+  const tz = String(timeZone || '')
+    .trim()
+    .toLowerCase();
   if (tz && IRAN_TIMEZONES.has(tz)) {
     return true;
   }

@@ -13,11 +13,7 @@ import { createShadowColor } from '../core/custom-shadows';
  */
 
 export function applySettingsToTheme(theme, settingsState) {
-  const {
-    direction,
-    contrast = 'default',
-    primaryColor = 'default',
-  } = settingsState ?? {};
+  const { direction, contrast = 'default', primaryColor = 'default' } = settingsState ?? {};
 
   const isDefaultContrast = contrast === 'default';
   const isDefaultPrimaryColor = primaryColor === 'default';

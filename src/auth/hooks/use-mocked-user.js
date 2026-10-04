@@ -21,13 +21,7 @@ function normalizeUser(raw) {
     id: raw.uid || raw.sub || raw.id || raw.user_id || '',
     uid: raw.uid || raw.sub || raw.user_id || '',
     displayName:
-      raw.displayName ||
-      raw.name ||
-      nameFromParts ||
-      email ||
-      phone ||
-      raw.username ||
-      'User',
+      raw.displayName || raw.name || nameFromParts || email || phone || raw.username || 'User',
     email,
     phoneNumber: phone,
     photoURL: raw.photoURL || raw.avatar_url || claims.avatar_url || '',

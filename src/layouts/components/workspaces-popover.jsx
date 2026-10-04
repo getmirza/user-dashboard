@@ -17,11 +17,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import CircularProgress from '@mui/material/CircularProgress';
 
 import { useTranslate } from 'src/locales';
-import {
-  ussoWorkspacesMine,
-  ussoWorkspaceLogin,
-  ussoCreateWorkspace,
-} from 'src/lib/usso/auth';
+import { ussoWorkspacesMine, ussoWorkspaceLogin, ussoCreateWorkspace } from 'src/lib/usso/auth';
 
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
@@ -267,9 +263,7 @@ export function WorkspacesPopover({ sx, ...other }) {
               variant="contained"
               disabled={!createName.trim() || createBusy}
               onClick={handleCreateWorkspace}
-              startIcon={
-                createBusy ? <CircularProgress size={14} color="inherit" /> : undefined
-              }
+              startIcon={createBusy ? <CircularProgress size={14} color="inherit" /> : undefined}
             >
               {t('workspacesPopover.createSubmit')}
             </Button>

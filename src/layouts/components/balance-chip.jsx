@@ -8,11 +8,7 @@ import Tooltip from '@mui/material/Tooltip';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
-import {
-  fetchCoinQuota,
-  formatBillingSummary,
-  formatCoinBalance,
-} from 'src/lib/saas/balance';
+import { fetchCoinQuota, formatCoinBalance, formatBillingSummary } from 'src/lib/saas/balance';
 
 import { Iconify } from 'src/components/iconify';
 import { useSettingsContext } from 'src/components/settings';

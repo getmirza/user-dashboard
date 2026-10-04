@@ -13,7 +13,9 @@ import { useSettingsContext } from 'src/components/settings';
 
 export function DirectionToggle() {
   const settings = useSettingsContext();
-  const isRtl = (settings.state.lang || settings.state.direction) === 'fa' || settings.state.direction === 'rtl';
+  const isRtl =
+    (settings.state.lang || settings.state.direction) === 'fa' ||
+    settings.state.direction === 'rtl';
 
   const toggle = () => {
     const next = isRtl ? APP_LOCALES.en : APP_LOCALES.fa;

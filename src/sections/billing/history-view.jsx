@@ -20,17 +20,18 @@ import { RouterLink } from 'src/routes/components';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { useAuthContext } from 'src/auth/hooks';
 import {
   fetchMyWallets,
   pickRegularWallet,
-  filterWalletsByWorkspace,
+  formatTransactionWhen,
   fetchWalletTransactions,
   formatTransactionAmount,
-  formatTransactionWhen,
+  filterWalletsByWorkspace,
 } from 'src/lib/wallets/mine';
 
 import { Iconify } from 'src/components/iconify';
+
+import { useAuthContext } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 
@@ -66,8 +67,7 @@ export function BillingHistoryView() {
       const scoped = filterWalletsByWorkspace(items, walletWorkspaceId);
       const candidates = scoped.length ? scoped : items;
       const picked =
-        (requestedWalletUid &&
-          candidates.find((w) => w?.uid === requestedWalletUid)) ||
+        (requestedWalletUid && candidates.find((w) => w?.uid === requestedWalletUid)) ||
         pickRegularWallet(candidates);
       setWallet(picked || null);
 
@@ -126,12 +126,7 @@ export function BillingHistoryView() {
       {error ? (
         <Stack spacing={1.5} sx={{ mb: 2 }}>
           <Alert severity="error">{error}</Alert>
-          <Button
-            variant="outlined"
-            size="small"
-            onClick={load}
-            sx={{ alignSelf: 'flex-start' }}
-          >
+          <Button variant="outlined" size="small" onClick={load} sx={{ alignSelf: 'flex-start' }}>
             {t('actions.retry')}
           </Button>
         </Stack>

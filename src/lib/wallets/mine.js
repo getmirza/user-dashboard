@@ -6,9 +6,7 @@ import { parseJsonSafe, apiErrorMessage } from 'src/lib/http/api-error';
 // ----------------------------------------------------------------------
 
 function walletsBase() {
-  return (
-    CONFIG.walletsApiBase || 'https://getmirza.ir/api/accounting/v1'
-  ).replace(/\/$/, '');
+  return (CONFIG.walletsApiBase || 'https://getmirza.ir/api/accounting/v1').replace(/\/$/, '');
 }
 
 function headers() {
@@ -85,10 +83,7 @@ export function flattenWalletBalances(wallet) {
 /**
  * GET /wallets/{uid}/transactions
  */
-export async function fetchWalletTransactions(
-  walletUid,
-  { offset = 0, limit = 20, signal } = {}
-) {
+export async function fetchWalletTransactions(walletUid, { offset = 0, limit = 20, signal } = {}) {
   if (!walletUid) throw new Error('wallet uid is required');
   const qs = new URLSearchParams({
     offset: String(offset),

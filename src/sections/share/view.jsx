@@ -3,7 +3,6 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
-
 // Public share page — no auth required
 export function ShareView({ token }) {
   // TODO: fetch document URL from API using token

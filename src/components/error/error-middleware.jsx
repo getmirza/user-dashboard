@@ -49,10 +49,7 @@ function friendlyApiError(error) {
       return 'سرویس موقتاً در دسترس نیست.';
     default:
       return (
-        extractMessage(data?.message) ||
-        data?.detail ||
-        error.friendlyMessage ||
-        `خطای ${status}`
+        extractMessage(data?.message) || data?.detail || error.friendlyMessage || `خطای ${status}`
       );
   }
 }

@@ -7,8 +7,9 @@ import Link from '@mui/material/Link';
 import Alert from '@mui/material/Alert';
 
 import { paths } from 'src/routes/paths';
-import { UI_CONFIG } from 'src/global-config';
 import { RouterLink } from 'src/routes/components';
+
+import { UI_CONFIG } from 'src/global-config';
 
 import { Logo } from 'src/components/logo';
 

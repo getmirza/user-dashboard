@@ -25,7 +25,10 @@ function extractTranscript(task) {
   if (task.result?.text) return task.result.text;
   if (task.transcript) return task.transcript;
   if (Array.isArray(task.result?.chunks)) {
-    return task.result.chunks.map((c) => c.text).filter(Boolean).join('\n');
+    return task.result.chunks
+      .map((c) => c.text)
+      .filter(Boolean)
+      .join('\n');
   }
   return '';
 }
@@ -112,7 +115,9 @@ export function VoiceView() {
         {(status === 'uploading' || status === 'processing') && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="caption" color="text.secondary">
-              {status === 'uploading' ? 'در حال آپلود…' : `در حال پردازش${taskUid ? ` (${taskUid})` : ''}…`}
+              {status === 'uploading'
+                ? 'در حال آپلود…'
+                : `در حال پردازش${taskUid ? ` (${taskUid})` : ''}…`}
             </Typography>
             <LinearProgress sx={{ mt: 1, borderRadius: 1 }} />
           </Box>
@@ -129,7 +134,11 @@ export function VoiceView() {
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, mt: 3 }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
             <Typography variant="subtitle1">رونوشت</Typography>
-            <Button size="small" variant="soft" onClick={() => navigator.clipboard.writeText(result)}>
+            <Button
+              size="small"
+              variant="soft"
+              onClick={() => navigator.clipboard.writeText(result)}
+            >
               کپی
             </Button>
           </Stack>

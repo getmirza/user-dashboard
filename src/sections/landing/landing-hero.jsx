@@ -197,9 +197,16 @@ export function LandingHero({ primaryHref, primaryLabel }) {
                     </Typography>
                   </Box>
 
-                  <Stack direction="row" spacing={1} alignItems="center" sx={{ color: 'primary.main' }}>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    alignItems="center"
+                    sx={{ color: 'primary.main' }}
+                  >
                     <Iconify icon="solar:arrow-down-bold" width={20} />
-                    <Typography variant="caption">{t('landing.hero.preview.processing')}</Typography>
+                    <Typography variant="caption">
+                      {t('landing.hero.preview.processing')}
+                    </Typography>
                   </Stack>
 
                   <Box
@@ -238,8 +245,16 @@ export function LandingHero({ primaryHref, primaryLabel }) {
                         border: `1px solid ${theme.vars.palette.divider}`,
                       }}
                     >
-                      <Box component="img" src={item.src} alt="" sx={{ width: 36, height: 36, mb: 0.5 }} />
-                      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+                      <Box
+                        component="img"
+                        src={item.src}
+                        alt=""
+                        sx={{ width: 36, height: 36, mb: 0.5 }}
+                      />
+                      <Typography
+                        variant="caption"
+                        sx={{ color: 'text.secondary', display: 'block' }}
+                      >
                         {t(item.labelKey)}
                       </Typography>
                     </Box>

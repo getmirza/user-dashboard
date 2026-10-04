@@ -7,9 +7,10 @@ import { parseJsonSafe, apiErrorMessage } from 'src/lib/http/api-error';
 // ----------------------------------------------------------------------
 
 function notifBase() {
-  return (
-    CONFIG.notificationApiBase || 'https://getmirza.ir/api/notification/v1'
-  ).replace(/\/$/, '');
+  return (CONFIG.notificationApiBase || 'https://getmirza.ir/api/notification/v1').replace(
+    /\/$/,
+    ''
+  );
 }
 
 function headers(json = false) {

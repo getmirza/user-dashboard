@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  useMemo,
-  useState,
-  useEffect,
-  useContext,
-  useCallback,
-  createContext,
-} from 'react';
+import { useMemo, useState, useEffect, useContext, useCallback, createContext } from 'react';
 
 import { usePathname } from 'src/routes/hooks';
 
