@@ -16,11 +16,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
-import {
-  fetchMyProfile,
-  getPersonalPrompts,
-  savePersonalPrompts,
-} from 'src/lib/usso/profile';
+import { fetchMyProfile, getPersonalPrompts, savePersonalPrompts } from 'src/lib/usso/profile';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -28,7 +24,8 @@ import { Iconify } from 'src/components/iconify';
 
 function newPrompt() {
   return {
-    id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `p-${Date.now()}`,
+    id:
+      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `p-${Date.now()}`,
     title: '',
     body: '',
   };

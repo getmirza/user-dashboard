@@ -117,7 +117,9 @@ export function OcrView() {
         {(status === 'uploading' || status === 'processing') && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="caption" color="text.secondary">
-              {status === 'uploading' ? 'در حال آپلود…' : `در حال پردازش${taskUid ? ` (${taskUid})` : ''}…`}
+              {status === 'uploading'
+                ? 'در حال آپلود…'
+                : `در حال پردازش${taskUid ? ` (${taskUid})` : ''}…`}
             </Typography>
             <LinearProgress sx={{ mt: 1, borderRadius: 1 }} />
           </Box>
@@ -135,7 +137,11 @@ export function OcrView() {
           <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
             <Typography variant="subtitle1">نتیجه</Typography>
             <Stack direction="row" spacing={1}>
-              <Button size="small" variant="soft" onClick={() => navigator.clipboard.writeText(result)}>
+              <Button
+                size="small"
+                variant="soft"
+                onClick={() => navigator.clipboard.writeText(result)}
+              >
                 کپی
               </Button>
               <Button size="small" variant="contained" onClick={openViewer}>

@@ -8,9 +8,10 @@ import { usePathname } from 'src/routes/hooks';
 import { RouterLink } from 'src/routes/components';
 
 import { useTranslate } from 'src/locales';
-import { useIdentityVerified } from 'src/auth/hooks';
 
 import { Iconify } from 'src/components/iconify';
+
+import { useIdentityVerified } from 'src/auth/hooks';
 
 // ----------------------------------------------------------------------
 

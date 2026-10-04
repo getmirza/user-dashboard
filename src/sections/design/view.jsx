@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { varAlpha } from 'minimal-shared/utils';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -16,7 +17,6 @@ import ButtonBase from '@mui/material/ButtonBase';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
-import { varAlpha } from 'minimal-shared/utils';
 
 import { CONFIG } from 'src/global-config';
 import { useTranslate } from 'src/locales';
@@ -188,7 +188,7 @@ function SectionHeader({ number, title, description, id }) {
 export function DesignView() {
   const { t } = useTranslate();
   const { authenticated } = useAuthContext();
-  const [activeSection, setActiveSection] = useState('logo');
+  const [, setActiveSection] = useState('logo');
 
   const primaryHref = authenticated ? paths.dashboard.root : paths.auth.signIn;
   const primaryLabel = authenticated ? t('landing.cta.dashboard') : t('landing.cta.start');
@@ -1574,11 +1574,7 @@ export function DesignView() {
         }}
       >
         <Container maxWidth="lg">
-          <Stack
-            direction="column"
-            spacing={2}
-            alignItems="flex-start"
-          >
+          <Stack direction="column" spacing={2} alignItems="flex-start">
             <Stack direction="row" spacing={1.5} alignItems="center">
               <Logo />
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>

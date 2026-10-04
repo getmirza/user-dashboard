@@ -425,10 +425,7 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
   }
 
   return (
-    <Box
-      id="usso-altcha-anchor"
-      sx={{ position: 'relative', width: 1, minHeight: 58, fontFamily }}
-    >
+    <Box id="usso-altcha-anchor" sx={{ position: 'relative', width: 1, minHeight: 58, fontFamily }}>
       <altcha-widget
         ref={widgetRef}
         style={altchaTheme}

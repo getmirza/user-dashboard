@@ -52,7 +52,8 @@ async function resolveTusUploadToFile({ uploadUrl, filename }) {
     if (!items?.length) return null;
     // Choose the newest match.
     const sorted = [...items].sort(
-      (a, b) => new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0)
+      (a, b) =>
+        new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0)
     );
     return sorted[0] || null;
   } catch {
@@ -148,7 +149,9 @@ export async function uploadFileTus(
         filetype: file?.type || 'application/octet-stream',
         ...(parent_id ? { parent_id: String(parent_id) } : {}),
         ...Object.fromEntries(
-          Object.entries(metadata || {}).filter(([, value]) => value !== null && value !== undefined)
+          Object.entries(metadata || {}).filter(
+            ([, value]) => value !== null && value !== undefined
+          )
         ),
       },
       onProgress: (uploadedBytes, totalBytes) => {
@@ -165,7 +168,10 @@ export async function uploadFileTus(
             uploadUrl: upload.url,
             filename: fileName,
           });
-          const uploaded = resolved || { uid: extractUidFromTusUrl(upload.url), filename: fileName };
+          const uploaded = resolved || {
+            uid: extractUidFromTusUrl(upload.url),
+            filename: fileName,
+          };
 
           if (!makePublic || !uploaded?.uid) {
             resolve(uploaded);

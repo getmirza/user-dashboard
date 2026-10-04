@@ -265,7 +265,11 @@ export function FilesView() {
                           }}
                           sx={isFolder ? { cursor: 'pointer' } : undefined}
                         >
-                          <Iconify icon={kindIcon(kind)} width={22} sx={{ color: 'primary.main' }} />
+                          <Iconify
+                            icon={kindIcon(kind)}
+                            width={22}
+                            sx={{ color: 'primary.main' }}
+                          />
                           <Box sx={{ minWidth: 0 }}>
                             <Typography variant="subtitle2" noWrap>
                               {file.filename || file.uid}
@@ -279,9 +283,7 @@ export function FilesView() {
                       <TableCell>
                         <Chip size="small" variant="soft" label={file.content_type || kind} />
                       </TableCell>
-                      <TableCell align="right">
-                        {isFolder ? '—' : formatBytes(file.size)}
-                      </TableCell>
+                      <TableCell align="right">{isFolder ? '—' : formatBytes(file.size)}</TableCell>
                       <TableCell>
                         <Typography variant="caption" color="text.secondary">
                           {file.updated_at

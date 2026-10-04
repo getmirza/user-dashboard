@@ -24,7 +24,13 @@ import { Iconify } from 'src/components/iconify';
 /**
  * Upload dialog — uploads into the currently opened folder (`parentId`).
  */
-export function FilesUploadDialog({ open, onClose, parentId = null, folderLabel = 'My Files', onUploaded }) {
+export function FilesUploadDialog({
+  open,
+  onClose,
+  parentId = null,
+  folderLabel = 'My Files',
+  onUploaded,
+}) {
   const inputRef = useRef(null);
   const tusUploadRef = useRef(null);
 

@@ -268,10 +268,7 @@ export function BillingView() {
                           variant="determinate"
                           value={
                             quota?.creditLimit > 0
-                              ? Math.min(
-                                  100,
-                                  (quota.outstandingDebt / quota.creditLimit) * 100
-                                )
+                              ? Math.min(100, (quota.outstandingDebt / quota.creditLimit) * 100)
                               : 0
                           }
                           sx={{ height: 10, borderRadius: 1 }}
@@ -318,9 +315,7 @@ export function BillingView() {
                   <Typography variant="caption" color="text.secondary">
                     {t('billing.coinWorkspaceHint')}
                   </Typography>
-                  {quota?.overdue ? (
-                    <Alert severity="warning">{t('billing.overdue')}</Alert>
-                  ) : null}
+                  {quota?.overdue ? <Alert severity="warning">{t('billing.overdue')}</Alert> : null}
                 </Stack>
               )}
             </Stack>

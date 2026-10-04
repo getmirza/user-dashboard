@@ -50,9 +50,7 @@ function SectionHeader({ overline, title, subtitle }) {
       <Typography variant="h3" sx={{ ...headingSx, mt: 1, mb: 1.5 }}>
         {title}
       </Typography>
-      {subtitle ? (
-        <Typography sx={{ color: 'text.secondary' }}>{subtitle}</Typography>
-      ) : null}
+      {subtitle ? <Typography sx={{ color: 'text.secondary' }}>{subtitle}</Typography> : null}
     </Box>
   );
 }
@@ -60,7 +58,9 @@ function SectionHeader({ overline, title, subtitle }) {
 function productAssetLabel(asset, t) {
   const key = String(asset || '').toLowerCase();
   const translated = t(`landing.pricing.assets.${key}`);
-  return translated === `landing.pricing.assets.${key}` ? t('landing.pricing.assets.unit') : translated;
+  return translated === `landing.pricing.assets.${key}`
+    ? t('landing.pricing.assets.unit')
+    : translated;
 }
 
 function productDisplayName(product, locale, t) {
@@ -219,7 +219,12 @@ export function LandingPricing() {
               <Typography color="text.secondary">
                 {loadError ? t('landing.pricing.error') : t('landing.pricing.empty')}
               </Typography>
-              <Button component={RouterLink} href={paths.dashboard.billing} variant="outlined" sx={{ alignSelf: 'flex-start' }}>
+              <Button
+                component={RouterLink}
+                href={paths.dashboard.billing}
+                variant="outlined"
+                sx={{ alignSelf: 'flex-start' }}
+              >
                 {t('landing.pricing.cta')}
               </Button>
             </Stack>
@@ -249,7 +254,9 @@ export function LandingPricing() {
                         height: 1,
                         display: 'flex',
                         flexDirection: 'column',
-                        border: isBestValue ? `2px solid ${theme.vars.palette.primary.main}` : undefined,
+                        border: isBestValue
+                          ? `2px solid ${theme.vars.palette.primary.main}`
+                          : undefined,
                       }}
                     >
                       {isBestValue ? (
@@ -275,9 +282,15 @@ export function LandingPricing() {
                       {additionalBundles.length > 0 ? (
                         <Stack spacing={0.5} sx={{ mt: 1 }}>
                           {additionalBundles.map((bundle, bundleIndex) => (
-                            <Typography key={`${bundle.asset}-${bundle.quota}-${bundleIndex}`} variant="body2" color="text.secondary">
+                            <Typography
+                              key={`${bundle.asset}-${bundle.quota}-${bundleIndex}`}
+                              variant="body2"
+                              color="text.secondary"
+                            >
                               <Box component="span" dir="ltr">
-                                {Number(bundle.quota).toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-US')}{' '}
+                                {Number(bundle.quota).toLocaleString(
+                                  locale === 'fa' ? 'fa-IR' : 'en-US'
+                                )}{' '}
                                 {productAssetLabel(bundle.asset, t)}
                               </Box>
                             </Typography>
@@ -285,7 +298,9 @@ export function LandingPricing() {
                         </Stack>
                       ) : null}
                       <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-                        {duration > 0 ? t('landing.pricing.validForDays', { count: duration }) : t('landing.pricing.validUntilUsed')}
+                        {duration > 0
+                          ? t('landing.pricing.validForDays', { count: duration })
+                          : t('landing.pricing.validUntilUsed')}
                       </Typography>
                       {bonus > 0 ? (
                         <Typography variant="body2" color="success.main" sx={{ mt: 0.5 }}>
@@ -295,7 +310,13 @@ export function LandingPricing() {
                       <Typography variant="h5" sx={{ mt: 3, mb: 2 }}>
                         {formatProductPrice(product, { locale })}
                       </Typography>
-                      <Button component={RouterLink} href={paths.dashboard.billing} variant="contained" fullWidth sx={{ mt: 'auto' }}>
+                      <Button
+                        component={RouterLink}
+                        href={paths.dashboard.billing}
+                        variant="contained"
+                        fullWidth
+                        sx={{ mt: 'auto' }}
+                      >
                         {t('landing.pricing.cta')}
                       </Button>
                     </Card>
@@ -390,7 +411,10 @@ export function LandingSteps() {
       <Container>
         <MotionViewport>
           <m.div variants={varFade('inUp')}>
-            <SectionHeader overline={t('landing.steps.overline')} title={t('landing.steps.title')} />
+            <SectionHeader
+              overline={t('landing.steps.overline')}
+              title={t('landing.steps.title')}
+            />
           </m.div>
 
           <Box
@@ -427,7 +451,10 @@ export function LandingSteps() {
                       }}
                     />
                   )}
-                  <Typography variant="h2" sx={{ ...headingSx, color: 'primary.main', opacity: 0.35 }}>
+                  <Typography
+                    variant="h2"
+                    sx={{ ...headingSx, color: 'primary.main', opacity: 0.35 }}
+                  >
                     {step.n}
                   </Typography>
                   <Typography variant="h6" sx={headingSx}>
@@ -539,7 +566,10 @@ export function LandingChannels({ primaryHref, primaryLabel }) {
                     <Typography variant="h6" sx={{ ...headingSx, mb: 1 }}>
                       {t(channel.titleKey)}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mb: 3, flexGrow: 1 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: 'text.secondary', mb: 3, flexGrow: 1 }}
+                    >
                       {t(channel.descKey)}
                     </Typography>
 
@@ -588,14 +618,24 @@ export function LandingCta({ primaryHref, primaryLabel }) {
               <Typography sx={{ opacity: 0.88, mb: 4, maxWidth: 520, mx: 'auto' }}>
                 {t('landing.ctaBanner.subtitle')}
               </Typography>
-              <Stack direction="row" spacing={1.5} justifyContent="center" flexWrap="wrap" useFlexGap>
+              <Stack
+                direction="row"
+                spacing={1.5}
+                justifyContent="center"
+                flexWrap="wrap"
+                useFlexGap
+              >
                 <Button
                   component={RouterLink}
                   href={primaryHref}
                   size="large"
                   variant="contained"
                   color="inherit"
-                  sx={{ bgcolor: 'common.white', color: 'primary.dark', '&:hover': { bgcolor: 'grey.100' } }}
+                  sx={{
+                    bgcolor: 'common.white',
+                    color: 'primary.dark',
+                    '&:hover': { bgcolor: 'grey.100' },
+                  }}
                 >
                   {primaryLabel}
                 </Button>
@@ -606,7 +646,10 @@ export function LandingCta({ primaryHref, primaryLabel }) {
                   rel="noopener noreferrer"
                   size="large"
                   variant="outlined"
-                  sx={{ color: 'common.white', borderColor: varAlpha(theme.vars.palette.common.whiteChannel, 0.48) }}
+                  sx={{
+                    color: 'common.white',
+                    borderColor: varAlpha(theme.vars.palette.common.whiteChannel, 0.48),
+                  }}
                 >
                   {t('landing.channels.telegram.action')}
                 </Button>

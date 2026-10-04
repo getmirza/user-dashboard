@@ -19,14 +19,18 @@ import { useRouter, useSearchParams } from 'src/routes/hooks';
 import { CONFIG } from 'src/global-config';
 import { DirectionToggle } from 'src/layouts/components/direction-toggle';
 import { isWebAuthnAvailable, getPasskeyAssertion } from 'src/lib/usso/webauthn';
-import { hasPasskeyOnDevice, markPasskeyOnDevice, clearPasskeyOnDevice } from 'src/lib/usso/passkey-hint';
+import {
+  hasPasskeyOnDevice,
+  markPasskeyOnDevice,
+  clearPasskeyOnDevice,
+} from 'src/lib/usso/passkey-hint';
 import {
   ussoLogin,
   ussoLoginAttempt,
-  ussoRequestLoginOtp,
   ussoPublicConfig,
-  detectIdentifierType,
+  ussoRequestLoginOtp,
   ussoPasskeyComplete,
+  detectIdentifierType,
   ussoPasskeyChallenge,
   parseUssoPublicConfig,
   ussoOAuthAuthorizeUrl,
@@ -130,9 +134,7 @@ const COPY = {
 
 function identifierFieldLabel(identifiers, lang) {
   const names = IDENTIFIER_LABEL[lang] || IDENTIFIER_LABEL.fa;
-  const parts = (identifiers || [])
-    .map((item) => names[item])
-    .filter(Boolean);
+  const parts = (identifiers || []).map((item) => names[item]).filter(Boolean);
   if (!parts.length) {
     return lang === 'fa' ? 'ایمیل / موبایل / نام کاربری' : 'Email / Phone / Username';
   }
@@ -187,8 +189,7 @@ export function SignInView() {
   const onCaptchaStateChange = useCallback((ev) => {
     const state = ev?.detail?.state;
     const raw = ev?.detail?.payload || '';
-    const payload =
-      typeof raw === 'string' && raw.length > 20 && raw !== 'true' ? raw : '';
+    const payload = typeof raw === 'string' && raw.length > 20 && raw !== 'true' ? raw : '';
     const ok = state === 'verified' && Boolean(payload);
     setCaptchaOk(ok);
     setCaptchaPayload(ok ? payload : '');
@@ -463,11 +464,13 @@ export function SignInView() {
       toast.success(t.success);
       router.replace(returnTo);
     } catch (err) {
-      setError(err?.message || (err?.code === 'verification_required' ? t.verificationHint : t.failed));
+      setError(
+        err?.message || (err?.code === 'verification_required' ? t.verificationHint : t.failed)
+      );
       setCaptchaOk(false);
       setCaptchaPayload('');
-        setStep(1);
-        setOtpSent(false);
+      setStep(1);
+      setOtpSent(false);
     } finally {
       setSubmitting(false);
     }

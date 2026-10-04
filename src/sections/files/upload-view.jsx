@@ -192,7 +192,12 @@ export function FilesUploadView() {
                   Copy link
                 </Button>
               )}
-              <Button size="small" variant="soft" component={RouterLink} href={paths.dashboard.files.root}>
+              <Button
+                size="small"
+                variant="soft"
+                component={RouterLink}
+                href={paths.dashboard.files.root}
+              >
                 All files
               </Button>
             </Stack>

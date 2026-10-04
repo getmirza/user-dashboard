@@ -11,9 +11,9 @@ import { RouterLink } from 'src/routes/components';
 
 import { useTranslate } from 'src/locales';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { useAiChat } from 'src/components/ai-chat';
 
 import { Iconify } from 'src/components/iconify';
+import { useAiChat } from 'src/components/ai-chat';
 
 // ----------------------------------------------------------------------
 

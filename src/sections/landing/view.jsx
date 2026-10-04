@@ -72,7 +72,13 @@ export function LandingView() {
                 <Link href="#channels" color="inherit" underline="none" variant="subtitle2">
                   {t('landing.nav.channels')}
                 </Link>
-                <Link component={RouterLink} href="/blog/" color="inherit" underline="none" variant="subtitle2">
+                <Link
+                  component={RouterLink}
+                  href="/blog/"
+                  color="inherit"
+                  underline="none"
+                  variant="subtitle2"
+                >
                   بلاگ
                 </Link>
               </Stack>
@@ -138,7 +144,10 @@ export function LandingView() {
                   {CONFIG.appName}
                 </Typography>
               </Stack>
-              <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 320, lineHeight: 1.9 }}>
+              <Typography
+                variant="body2"
+                sx={{ color: 'text.secondary', maxWidth: 320, lineHeight: 1.9 }}
+              >
                 {t('landing.footer.copy')}
               </Typography>
               <Button
@@ -189,24 +198,68 @@ export function LandingView() {
               <Typography variant="overline" sx={{ color: 'text.disabled', fontWeight: 700 }}>
                 دسترسی سریع
               </Typography>
-              <Link component={RouterLink} href={paths.auth.signIn} variant="body2" color="inherit">{t('landing.footer.signIn')}</Link>
-              <Link component={RouterLink} href={paths.dashboard.root} variant="body2" color="inherit">{t('landing.footer.panel')}</Link>
-              <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">بلاگ</Link>
-              <Link component={RouterLink} href={paths.legal.privacy} variant="body2" color="inherit">حریم خصوصی</Link>
-              <Link component={RouterLink} href={paths.legal.terms} variant="body2" color="inherit">شرایط استفاده</Link>
+              <Link component={RouterLink} href={paths.auth.signIn} variant="body2" color="inherit">
+                {t('landing.footer.signIn')}
+              </Link>
+              <Link
+                component={RouterLink}
+                href={paths.dashboard.root}
+                variant="body2"
+                color="inherit"
+              >
+                {t('landing.footer.panel')}
+              </Link>
+              <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">
+                بلاگ
+              </Link>
+              <Link
+                component={RouterLink}
+                href={paths.legal.privacy}
+                variant="body2"
+                color="inherit"
+              >
+                حریم خصوصی
+              </Link>
+              <Link component={RouterLink} href={paths.legal.terms} variant="body2" color="inherit">
+                شرایط استفاده
+              </Link>
             </Stack>
 
             <Stack spacing={1.5} alignItems="flex-start">
               <Typography variant="overline" sx={{ color: 'text.disabled', fontWeight: 700 }}>
                 ارتباط و ابزارها
               </Typography>
-              <Link href={CONFIG.telegramBotUrl} variant="body2" color="inherit" target="_blank" rel="noopener noreferrer">{t('landing.footer.telegram')}</Link>
-              <Link href={CONFIG.viewerUrl} variant="body2" color="inherit" target="_blank" rel="noopener">{t('landing.footer.viewer')}</Link>
-              <Link href="mailto:support@getmirza.ir" variant="body2" color="inherit">support@getmirza.ir</Link>
+              <Link
+                href={CONFIG.telegramBotUrl}
+                variant="body2"
+                color="inherit"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('landing.footer.telegram')}
+              </Link>
+              <Link
+                href={CONFIG.viewerUrl}
+                variant="body2"
+                color="inherit"
+                target="_blank"
+                rel="noopener"
+              >
+                {t('landing.footer.viewer')}
+              </Link>
+              <Link href="mailto:support@getmirza.ir" variant="body2" color="inherit">
+                support@getmirza.ir
+              </Link>
             </Stack>
           </Box>
 
-          <Box sx={{ mt: { xs: 5, md: 7 }, pt: 2, borderTop: `1px solid ${theme.vars.palette.divider}` }}>
+          <Box
+            sx={{
+              mt: { xs: 5, md: 7 },
+              pt: 2,
+              borderTop: `1px solid ${theme.vars.palette.divider}`,
+            }}
+          >
             <Typography variant="caption" sx={{ color: 'text.disabled' }}>
               © {new Date().getFullYear()} {CONFIG.appName}
             </Typography>

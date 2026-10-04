@@ -15,10 +15,10 @@ import { RouterLink } from 'src/routes/components';
 
 import { CONFIG } from 'src/global-config';
 import { useTranslate } from 'src/locales';
+import { brandGradient } from 'src/theme/brand';
 import { SimpleLayout } from 'src/layouts/simple';
 import { DirectionToggle } from 'src/layouts/components/direction-toggle';
 import { ThemeModeToggle } from 'src/layouts/components/theme-mode-toggle';
-import { brandGradient } from 'src/theme/brand';
 
 import { Logo } from 'src/components/logo';
 import { Iconify } from 'src/components/iconify';
@@ -75,13 +75,32 @@ export function BlogView() {
             leftArea: <Logo isSingle={false} />,
             centerArea: (
               <Stack direction="row" spacing={3} sx={{ display: { xs: 'none', md: 'flex' } }}>
-                <Link component={RouterLink} href="/" color="inherit" underline="none" variant="subtitle2">
+                <Link
+                  component={RouterLink}
+                  href="/"
+                  color="inherit"
+                  underline="none"
+                  variant="subtitle2"
+                >
                   {t('landing.nav.home', 'خانه')}
                 </Link>
-                <Link component={RouterLink} href="/brand/" color="inherit" underline="none" variant="subtitle2">
+                <Link
+                  component={RouterLink}
+                  href="/brand/"
+                  color="inherit"
+                  underline="none"
+                  variant="subtitle2"
+                >
                   برندکیت
                 </Link>
-                <Link component={RouterLink} href="/blog/" color="inherit" underline="none" variant="subtitle2" sx={{ color: 'primary.main', fontWeight: 700 }}>
+                <Link
+                  component={RouterLink}
+                  href="/blog/"
+                  color="inherit"
+                  underline="none"
+                  variant="subtitle2"
+                  sx={{ color: 'primary.main', fontWeight: 700 }}
+                >
                   بلاگ
                 </Link>
               </Stack>
@@ -181,7 +200,8 @@ export function BlogView() {
                 lineHeight: 1.8,
               }}
             >
-              از این‌جا دربارهٔ تبدیل ویس کلاس، جلسه و ویدئو به جزوه و صورت‌جلسهٔ قابل‌استفاده می‌نویسیم.
+              از این‌جا دربارهٔ تبدیل ویس کلاس، جلسه و ویدئو به جزوه و صورت‌جلسهٔ قابل‌استفاده
+              می‌نویسیم.
             </Typography>
 
             <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap justifyContent="center">
@@ -218,7 +238,10 @@ export function BlogView() {
       <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 } }}>
         <Stack spacing={6}>
           <Stack spacing={2} alignItems="center" textAlign="center">
-            <Typography variant="overline" sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: 1.5 }}>
+            <Typography
+              variant="overline"
+              sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: 1.5 }}
+            >
               به‌زودی
             </Typography>
             <Typography variant="h3" sx={{ fontWeight: 800, maxWidth: 600 }}>
@@ -324,7 +347,8 @@ export function BlogView() {
               آماده‌اید میرزا را امتحان کنید؟
             </Typography>
             <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 520 }}>
-              هم‌اکنون می‌توانید به‌صورت رایگان شروع کنید و تجربهٔ تبدیل صوت به متن را با میرزا داشته باشید.
+              هم‌اکنون می‌توانید به‌صورت رایگان شروع کنید و تجربهٔ تبدیل صوت به متن را با میرزا
+              داشته باشید.
             </Typography>
             <Button
               component={RouterLink}
@@ -369,35 +393,96 @@ export function BlogView() {
             <Stack spacing={2} alignItems="flex-start">
               <Stack direction="row" spacing={1.5} alignItems="center">
                 <Logo />
-                <Typography variant="subtitle1" fontWeight={700}>{CONFIG.appName}</Typography>
+                <Typography variant="subtitle1" fontWeight={700}>
+                  {CONFIG.appName}
+                </Typography>
               </Stack>
-              <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 320, lineHeight: 1.9 }}>
+              <Typography
+                variant="body2"
+                sx={{ color: 'text.secondary', maxWidth: 320, lineHeight: 1.9 }}
+              >
                 {t('landing.footer.copy')}
               </Typography>
-              <Button component={RouterLink} href={paths.auth.signIn} variant="outlined" size="small" sx={{ borderRadius: 1.5, px: 2.25 }}>
+              <Button
+                component={RouterLink}
+                href={paths.auth.signIn}
+                variant="outlined"
+                size="small"
+                sx={{ borderRadius: 1.5, px: 2.25 }}
+              >
                 شروع کار با میرزا
               </Button>
             </Stack>
 
             <Stack spacing={1.5} alignItems="flex-start">
-              <Typography variant="overline" sx={{ color: 'text.disabled', fontWeight: 700 }}>دسترسی سریع</Typography>
-              <Link component={RouterLink} href={paths.auth.signIn} variant="body2" color="inherit">{t('landing.footer.signIn')}</Link>
-              <Link component={RouterLink} href={paths.dashboard.root} variant="body2" color="inherit">{t('landing.footer.panel')}</Link>
-              <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">بلاگ</Link>
-              <Link component={RouterLink} href={paths.legal.privacy} variant="body2" color="inherit">حریم خصوصی</Link>
-              <Link component={RouterLink} href={paths.legal.terms} variant="body2" color="inherit">شرایط استفاده</Link>
+              <Typography variant="overline" sx={{ color: 'text.disabled', fontWeight: 700 }}>
+                دسترسی سریع
+              </Typography>
+              <Link component={RouterLink} href={paths.auth.signIn} variant="body2" color="inherit">
+                {t('landing.footer.signIn')}
+              </Link>
+              <Link
+                component={RouterLink}
+                href={paths.dashboard.root}
+                variant="body2"
+                color="inherit"
+              >
+                {t('landing.footer.panel')}
+              </Link>
+              <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">
+                بلاگ
+              </Link>
+              <Link
+                component={RouterLink}
+                href={paths.legal.privacy}
+                variant="body2"
+                color="inherit"
+              >
+                حریم خصوصی
+              </Link>
+              <Link component={RouterLink} href={paths.legal.terms} variant="body2" color="inherit">
+                شرایط استفاده
+              </Link>
             </Stack>
 
             <Stack spacing={1.5} alignItems="flex-start">
-              <Typography variant="overline" sx={{ color: 'text.disabled', fontWeight: 700 }}>ارتباط و ابزارها</Typography>
-              <Link href={CONFIG.telegramBotUrl} variant="body2" color="inherit" target="_blank" rel="noopener noreferrer">{t('landing.footer.telegram')}</Link>
-              <Link href={CONFIG.viewerUrl} variant="body2" color="inherit" target="_blank" rel="noopener">{t('landing.footer.viewer')}</Link>
-              <Link href="mailto:support@getmirza.ir" variant="body2" color="inherit">support@getmirza.ir</Link>
+              <Typography variant="overline" sx={{ color: 'text.disabled', fontWeight: 700 }}>
+                ارتباط و ابزارها
+              </Typography>
+              <Link
+                href={CONFIG.telegramBotUrl}
+                variant="body2"
+                color="inherit"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('landing.footer.telegram')}
+              </Link>
+              <Link
+                href={CONFIG.viewerUrl}
+                variant="body2"
+                color="inherit"
+                target="_blank"
+                rel="noopener"
+              >
+                {t('landing.footer.viewer')}
+              </Link>
+              <Link href="mailto:support@getmirza.ir" variant="body2" color="inherit">
+                support@getmirza.ir
+              </Link>
             </Stack>
           </Box>
 
-          <Box sx={{ mt: { xs: 5, md: 7 }, pt: 2, borderTop: (theme) => `1px solid ${theme.vars.palette.divider}` }}>
-            <Typography variant="caption" sx={{ color: 'text.disabled' }}>© {new Date().getFullYear()} {CONFIG.appName}</Typography>
+          <Box
+            sx={{
+              mt: { xs: 5, md: 7 },
+              pt: 2,
+              borderTop: (theme) => `1px solid ${theme.vars.palette.divider}`,
+            }}
+          >
+            <Typography variant="caption" sx={{ color: 'text.disabled' }}>
+              © {new Date().getFullYear()} {CONFIG.appName}
+            </Typography>
           </Box>
         </Container>
       </Box>

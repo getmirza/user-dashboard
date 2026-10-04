@@ -14,7 +14,8 @@ export function NavList({ data, depth, render, slotProps, checkPermissions, enab
   const pathname = usePathname();
   const navItemRef = useRef(null);
 
-  const isActive = isActiveLink(pathname, data.path, data.deepMatch ?? !!data.children) ||
+  const isActive =
+    isActiveLink(pathname, data.path, data.deepMatch ?? !!data.children) ||
     // A parent whose own path is one of its children (e.g. Profile → Personal
     // info) must also stay active/open on its sibling child pages.
     !!data.children?.some((child) => isActiveLink(pathname, child.path, true));

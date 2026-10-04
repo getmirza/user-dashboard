@@ -9,5 +9,7 @@ import { NotificationsDrawer } from './notifications-drawer';
  * Kept as NotificationBell for layout import stability.
  */
 export function NotificationBell({ sx }) {
-  return <NotificationsDrawer sx={[{ width: 36, height: 36 }, ...(Array.isArray(sx) ? sx : [sx])]} />;
+  return (
+    <NotificationsDrawer sx={[{ width: 36, height: 36 }, ...(Array.isArray(sx) ? sx : [sx])]} />
+  );
 }

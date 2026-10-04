@@ -21,10 +21,11 @@ const ALLOWED_PREFIXES = [
 const ALLOWED_EXACT_PATHS = ['tenants/config'];
 
 function ussoBase() {
-  return (CONFIG.ussoApiBase || process.env.NEXT_PUBLIC_USSO_API_BASE || DEFAULT_USSO_API_BASE).replace(
-    /\/$/,
-    ''
-  );
+  return (
+    CONFIG.ussoApiBase ||
+    process.env.NEXT_PUBLIC_USSO_API_BASE ||
+    DEFAULT_USSO_API_BASE
+  ).replace(/\/$/, '');
 }
 
 function isAllowedPath(path) {
@@ -142,9 +143,7 @@ function mergeCodeIntoPayload(clientPayload, code) {
     const decoded = JSON.parse(Buffer.from(padded, 'base64').toString('utf8'));
     if (!decoded || typeof decoded !== 'object') return clientPayload;
     decoded.code = String(code).toLowerCase();
-    return Buffer.from(JSON.stringify(decoded), 'utf8')
-      .toString('base64')
-      .replace(/=+$/, '');
+    return Buffer.from(JSON.stringify(decoded), 'utf8').toString('base64').replace(/=+$/, '');
   } catch {
     return clientPayload;
   }

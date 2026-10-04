@@ -19,7 +19,7 @@ function useContainerScrollOffsetTop(top = 16) {
       const scrollEl =
         document.querySelector('#scroll-target .simplebar-content-wrapper') ||
         document.querySelector('.simplebar-content-wrapper');
-      const scrollY = scrollEl ? scrollEl.scrollTop : (window.scrollY || 0);
+      const scrollY = scrollEl ? scrollEl.scrollTop : window.scrollY || 0;
       setIsOffset(scrollY > top);
     };
 

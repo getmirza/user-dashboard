@@ -10,10 +10,11 @@ import { purgeLegacyAccessToken } from 'src/lib/auth-token';
 const DEFAULT_USSO_API_BASE = 'https://sso.getmirza.ir/api/sso/v1';
 
 export function ussoApiBase() {
-  return (CONFIG.ussoApiBase || process.env.NEXT_PUBLIC_USSO_API_BASE || DEFAULT_USSO_API_BASE).replace(
-    /\/$/,
-    ''
-  );
+  return (
+    CONFIG.ussoApiBase ||
+    process.env.NEXT_PUBLIC_USSO_API_BASE ||
+    DEFAULT_USSO_API_BASE
+  ).replace(/\/$/, '');
 }
 
 export function ussoProxyBase() {
@@ -68,7 +69,11 @@ export function parseUssoPublicConfig(config) {
   if (config?.telegram_client_id && !socialProviders.includes('telegram')) {
     socialProviders.push('telegram');
   }
-  if (methods.includes('telegram_token') && config?.telegram_client_id && !socialProviders.includes('telegram')) {
+  if (
+    methods.includes('telegram_token') &&
+    config?.telegram_client_id &&
+    !socialProviders.includes('telegram')
+  ) {
     socialProviders.push('telegram');
   }
 
@@ -189,7 +194,13 @@ export async function ussoRefresh() {
  * Login via panel → USSO proxy.
  * Success = HTTP 200 + completed/refreshed (cookie session).
  */
-export async function ussoLogin({ identifier, type, password, method = 'password', captchaPayload } = {}) {
+export async function ussoLogin({
+  identifier,
+  type,
+  password,
+  method = 'password',
+  captchaPayload,
+} = {}) {
   const id = String(identifier || '').trim();
   const identifierType = type || detectIdentifierType(id);
   const body = {
@@ -527,8 +538,7 @@ export async function ussoPasskeyComplete(assertion) {
 export async function ussoPasskeyLogin(existingAssertion = null) {
   const { getPasskeyAssertion } = await import('./webauthn');
 
-  const assertion =
-    existingAssertion || (await getPasskeyAssertion(await ussoPasskeyChallenge()));
+  const assertion = existingAssertion || (await getPasskeyAssertion(await ussoPasskeyChallenge()));
 
   return ussoPasskeyComplete(assertion);
 }

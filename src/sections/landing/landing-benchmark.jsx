@@ -14,10 +14,7 @@ import { useTranslate } from 'src/locales';
 import { Iconify } from 'src/components/iconify';
 import { varFade, MotionViewport } from 'src/components/animate';
 
-import {
-  LANDING_BENCHMARK_OTHERS,
-  LANDING_BENCHMARK_OURS_SECTIONS,
-} from './landing-config';
+import { LANDING_BENCHMARK_OTHERS, LANDING_BENCHMARK_OURS_SECTIONS } from './landing-config';
 
 // ----------------------------------------------------------------------
 
@@ -30,7 +27,10 @@ function asList(value) {
     return value;
   }
   if (typeof value === 'string' && value.trim()) {
-    return value.split('|').map((item) => item.trim()).filter(Boolean);
+    return value
+      .split('|')
+      .map((item) => item.trim())
+      .filter(Boolean);
   }
   return [];
 }
@@ -87,9 +87,18 @@ export function LandingBenchmark() {
                   boxShadow: theme.vars.customShadows?.z8 ?? theme.shadows[8],
                 }}
               >
-                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  justifyContent="space-between"
+                >
                   <Stack direction="row" spacing={1} alignItems="center">
-                    <Iconify icon="solar:verified-check-bold" width={22} sx={{ color: 'primary.main' }} />
+                    <Iconify
+                      icon="solar:verified-check-bold"
+                      width={22}
+                      sx={{ color: 'primary.main' }}
+                    />
                     <Typography variant="h6" sx={headingSx}>
                       {t('landing.benchmark.ours.label')}
                     </Typography>
@@ -120,12 +129,7 @@ export function LandingBenchmark() {
                       </Typography>
                       <Box component="ul" sx={{ m: 0, pl: 2.5, color: 'text.secondary' }}>
                         {asList(t(section.bulletsKey)).map((bullet) => (
-                          <Typography
-                            key={bullet}
-                            component="li"
-                            variant="body2"
-                            sx={{ mb: 0.75 }}
-                          >
+                          <Typography key={bullet} component="li" variant="body2" sx={{ mb: 0.75 }}>
                             {bullet}
                           </Typography>
                         ))}
@@ -176,7 +180,10 @@ export function LandingBenchmark() {
                     border: `1px dashed ${theme.vars.palette.divider}`,
                   }}
                 >
-                  <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', mb: 1 }}>
+                  <Typography
+                    variant="caption"
+                    sx={{ color: 'text.disabled', display: 'block', mb: 1 }}
+                  >
                     {t('landing.benchmark.others.flatLabel')}
                   </Typography>
                   <Typography

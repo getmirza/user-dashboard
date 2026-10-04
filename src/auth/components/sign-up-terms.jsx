@@ -27,7 +27,12 @@ export function SignUpTerms({ sx, ...other }) {
         Terms of service
       </Link>
       {' and '}
-      <Link component={RouterLink} href={paths.legal.privacy} underline="always" color="text.primary">
+      <Link
+        component={RouterLink}
+        href={paths.legal.privacy}
+        underline="always"
+        color="text.primary"
+      >
         Privacy policy
       </Link>
       .

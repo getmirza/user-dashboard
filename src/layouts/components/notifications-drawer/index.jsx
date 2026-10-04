@@ -58,8 +58,7 @@ export function NotificationsDrawer({ sx, ...other }) {
       ]);
       const mapped = list.items.map(toDrawerNotification).filter((n) => n.id);
       setNotifications(mapped);
-      const unread =
-        stats?.unreadCount ?? mapped.filter((n) => n.isUnRead).length;
+      const unread = stats?.unreadCount ?? mapped.filter((n) => n.isUnRead).length;
       setUnreadCount(unread);
     } catch (err) {
       setError(err?.message || 'Failed to load notifications');
