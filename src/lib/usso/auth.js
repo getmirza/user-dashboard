@@ -414,8 +414,10 @@ export async function ussoWorkspaceLogin(workspaceId) {
 }
 
 /**
- * Create a workspace for the current user (POST /workspaces).
- * Creator is added as a member by USSO when member create is allowed.
+ * Create a workspace for the current user (POST /workspaces/mine).
+ * The self-create path always adds the caller as a member; plain
+ * POST /workspaces is the tenant-catalog path and does not, so an admin's
+ * new workspace would be missing from /workspaces/mine.
  */
 export async function ussoCreateWorkspace({ name }) {
   const trimmed = String(name || '').trim();
@@ -433,11 +435,11 @@ export async function ussoCreateWorkspace({ name }) {
     body: JSON.stringify({ name: trimmed }),
   };
 
-  let res = await fetch(ussoEndpoint('workspaces'), payload);
+  let res = await fetch(ussoEndpoint('workspaces/mine'), payload);
   if (res.status === 401) {
     const refreshed = await ussoRefresh();
     if (refreshed) {
-      res = await fetch(ussoEndpoint('workspaces'), payload);
+      res = await fetch(ussoEndpoint('workspaces/mine'), payload);
     }
   }
 
