@@ -14,8 +14,8 @@
     "myPrompts": "My prompts",
     "billing": "Billing",
     "settings": "Settings",
-    "design": "Brand kit",
     "security": "Sign-in & security",
-    "apiKeys": "API keys"
+    "apiKeys": "API keys",
+    "profileInfo": "Personal info"
   }
 }

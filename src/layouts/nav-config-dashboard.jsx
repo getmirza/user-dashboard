@@ -20,9 +20,6 @@ const ICONS = {
   user: icon('ic-user'),
   image: componentIcon('ic-extra-image'),
   booking: icon('ic-booking'),
-  colors: componentIcon('ic-colors'),
-  lock: icon('ic-lock'),
-  key: icon('ic-parameter'),
 };
 
 // ----------------------------------------------------------------------
@@ -68,16 +65,13 @@ export function useNavData() {
           title: t('items.profile'),
           path: paths.dashboard.profile,
           icon: ICONS.user,
-        },
-        {
-          title: t('items.security'),
-          path: paths.dashboard.security,
-          icon: ICONS.lock,
-        },
-        {
-          title: t('items.apiKeys'),
-          path: paths.dashboard.apiKeys,
-          icon: ICONS.key,
+          // Parent stays open on any /dashboard/account/{profile,security,api-keys} page.
+          deepMatch: true,
+          children: [
+            { title: t('items.profileInfo'), path: paths.dashboard.profile },
+            { title: t('items.security'), path: paths.dashboard.security },
+            { title: t('items.apiKeys'), path: paths.dashboard.apiKeys },
+          ],
         },
         {
           title: t('items.myPrompts'),
@@ -93,11 +87,6 @@ export function useNavData() {
           title: t('items.settings'),
           path: paths.dashboard.settings,
           icon: ICONS.dashboard,
-        },
-        {
-          title: t('items.design'),
-          path: paths.brand,
-          icon: ICONS.colors,
         },
       ],
     },
