@@ -23,7 +23,7 @@ import { useTranslate } from 'src/locales';
 const TEST_SPEECH_MODEL = 'openai/tts-1';
 
 export function openaiBaseUrl() {
-  return `${String(CONFIG.toolkitUrl || '').replace(/\/$/, '')}/openai/v1`;
+  return String(CONFIG.openaiApiBase || '').replace(/\/$/, '');
 }
 
 async function readError(res) {
