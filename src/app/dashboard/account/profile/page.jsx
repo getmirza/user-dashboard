@@ -1,6 +1,6 @@
 import { CONFIG } from 'src/global-config';
 
-import { ProfileView } from 'src/sections/profile/view';
+import { ProfileView } from 'src/sections/account/profile-view';
 
 export const metadata = { title: `Profile — ${CONFIG.appName}` };
 

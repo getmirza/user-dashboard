@@ -41,6 +41,8 @@ export const paths = {
     },
     // Account
     profile: `${ROOTS.DASHBOARD}/account/profile`,
+    security: `${ROOTS.DASHBOARD}/account/security`,
+    apiKeys: `${ROOTS.DASHBOARD}/account/api-keys`,
     prompts: `${ROOTS.DASHBOARD}/account/prompts`,
     billing: `${ROOTS.DASHBOARD}/account/billing`,
     billingCheckout: `${ROOTS.DASHBOARD}/account/billing/checkout`,
