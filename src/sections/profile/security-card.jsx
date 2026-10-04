@@ -735,7 +735,9 @@ export function ProfileSecurityCard({ profile, user }) {
         {t('profile.security.apiKeysHint')}
       </Typography>
       <Typography variant="caption" component="div" color="text.secondary" sx={{ mb: 2 }}>
-        <Box component="code">x-api-key: &lt;your-api-key&gt;</Box>
+        <Box component="code" dir="ltr">
+          base_url: {CONFIG.openaiApiBase} · x-api-key: &lt;your-api-key&gt;
+        </Box>
       </Typography>
       <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 2 }}>
         {[

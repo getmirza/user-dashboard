@@ -23,6 +23,8 @@ export const CONFIG = {
   toolkitUrl: process.env.NEXT_PUBLIC_TOOLKIT_URL ?? 'https://getmirza.ir/api/ai/v1',
   mediaUrl: process.env.NEXT_PUBLIC_MEDIA_URL ?? 'https://getmirza.ir/api/media/v1',
   ussoApiBase: process.env.NEXT_PUBLIC_USSO_API_BASE ?? 'https://sso.getmirza.ir/api/sso/v1',
+  // Short OpenAI-compatible base URL (Traefik rewrites /v1 to the AI service).
+  openaiApiBase: process.env.NEXT_PUBLIC_OPENAI_API_BASE ?? 'https://getmirza.ir/v1',
   saasApiBase: process.env.NEXT_PUBLIC_SAAS_API_BASE ?? 'https://getmirza.ir/api/saas/v1',
   shopApiBase: process.env.NEXT_PUBLIC_SHOP_API_BASE ?? 'https://getmirza.ir/api/shop/v1',
   shopCatalogTenant:
@@ -30,13 +32,11 @@ export const CONFIG = {
   walletsApiBase:
     process.env.NEXT_PUBLIC_WALLETS_API_BASE ?? 'https://getmirza.ir/api/accounting/v1',
   notificationApiBase:
-    process.env.NEXT_PUBLIC_NOTIFICATION_API_BASE ??
-    'https://getmirza.ir/api/notification/v1',
+    process.env.NEXT_PUBLIC_NOTIFICATION_API_BASE ?? 'https://getmirza.ir/api/notification/v1',
   ipgBase: process.env.NEXT_PUBLIC_IPG_API_BASE ?? 'https://getmirza.ir/api/crypto/v1',
   cryptoApiBase: process.env.NEXT_PUBLIC_CRYPTO_API_BASE ?? 'https://getmirza.ir/api/crypto/v1',
   viewerUrl: process.env.NEXT_PUBLIC_VIEWER_URL ?? 'https://getmirza.ir/view',
-  telegramBotUrl:
-    process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL ?? 'https://t.me/mahdikiani',
+  telegramBotUrl: process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL ?? 'https://t.me/mahdikiani',
   baleBotUrl: process.env.NEXT_PUBLIC_BALE_BOT_URL ?? 'https://ble.ir/mirzabenevis_bot',
   shortenerUrl: process.env.NEXT_PUBLIC_SHORTENER_URL ?? 'https://uln.me',
   assetsDir: process.env.NEXT_PUBLIC_ASSETS_DIR ?? '',
