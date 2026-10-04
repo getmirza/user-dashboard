@@ -26,7 +26,10 @@ export function NavList({
 
   const pathname = usePathname();
 
-  const isActive = isActiveLink(pathname, data.path, data.deepMatch ?? !!data.children);
+  const isActive = isActiveLink(pathname, data.path, data.deepMatch ?? !!data.children) ||
+    // A parent whose own path is one of its children (e.g. Profile → Personal
+    // info) must also stay active/open on its sibling child pages.
+    !!data.children?.some((child) => isActiveLink(pathname, child.path, true));
 
   const { open, onOpen, onClose, anchorEl, elementRef: navItemRef } = usePopoverHover();
 
