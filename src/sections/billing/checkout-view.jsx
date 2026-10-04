@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -47,6 +47,59 @@ function billingSuccessUrl(purchaseId) {
   return url.toString();
 }
 
+// The gateway opened for the buyer without asking. Kept as its own step so a
+// method-picker page can be put back in front of it later.
+const AUTO_IPG = 'zibal';
+const BOT_HOSTS = new Set(['t.me', 'telegram.me', 'ble.ir', 'bale.ai']);
+
+function botReturnUrl(purchase) {
+  try {
+    const url = new URL(purchase?.return_url);
+    return url.protocol === 'https:' && BOT_HOSTS.has(url.hostname) ? url.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
+// Bot purchases go back to the chat they started in; everything else to billing.
+function afterPaidUrl(purchase, purchaseId) {
+  return botReturnUrl(purchase) || billingSuccessUrl(purchaseId);
+}
+
+function autoStartKey(purchaseId) {
+  return `checkout:auto-started:${purchaseId}`;
+}
+
+function wasAutoStarted(purchaseId) {
+  try {
+    return window.sessionStorage.getItem(autoStartKey(purchaseId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markAutoStarted(purchaseId) {
+  try {
+    window.sessionStorage.setItem(autoStartKey(purchaseId), '1');
+  } catch {
+    // private mode: the manual buttons still work
+  }
+}
+
+function manualRequested() {
+  return new URLSearchParams(window.location.search).get('manual') === '1';
+}
+
+function shouldAutoStart(purchase, purchaseId) {
+  if (!purchase || isPaidStatus(purchase.status) || isFailedStatus(purchase.status)) return false;
+  if (!listPurchaseIpgs(purchase).some((ipg) => String(ipg).toLowerCase() === AUTO_IPG)) {
+    return false;
+  }
+  if (latestCryptoTry(purchase)) return false;
+  // Coming back from the gateway (or ?manual=1) must not bounce the buyer out again.
+  return !manualRequested() && !wasAutoStarted(purchaseId);
+}
+
 function formatAmount(purchase, { locale } = {}) {
   const amount = Number(purchase?.amount);
   if (!Number.isFinite(amount)) return '—';
@@ -70,6 +123,8 @@ export function BillingCheckoutView() {
   const [starting, setStarting] = useState('');
   const [copied, setCopied] = useState(false);
   const [qrFailed, setQrFailed] = useState(false);
+  const [autoRedirect, setAutoRedirect] = useState(false);
+  const startRef = useRef(null);
 
   const loadPurchase = useCallback(async () => {
     if (!purchaseId) {
@@ -82,6 +137,33 @@ export function BillingCheckoutView() {
     return data;
   }, [purchaseId, t]);
 
+  const handleStart = async (ipg) => {
+    setError('');
+    setStarting(ipg);
+    try {
+      const started = await startPurchase(purchaseId, {
+        ipg,
+        network: isCryptoIpg(ipg) ? network : undefined,
+      });
+      if (isCryptoIpg(ipg)) {
+        setQrFailed(false);
+        await loadPurchase();
+        return true;
+      }
+      if (started.redirectUrl) {
+        window.location.assign(started.redirectUrl);
+        return true;
+      }
+      throw new Error(t('billing.buyError'));
+    } catch (err) {
+      setError(err?.message || t('billing.buyError'));
+      return false;
+    } finally {
+      setStarting('');
+    }
+  };
+  startRef.current = handleStart;
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -89,8 +171,14 @@ export function BillingCheckoutView() {
       setError('');
       try {
         const data = await loadPurchase();
-        if (!cancelled && data && isPaidStatus(data.status)) {
-          window.location.assign(billingSuccessUrl(purchaseId));
+        if (cancelled || !data) return;
+        if (isPaidStatus(data.status)) {
+          window.location.assign(afterPaidUrl(data, purchaseId));
+        } else if (shouldAutoStart(data, purchaseId)) {
+          markAutoStarted(purchaseId);
+          setAutoRedirect(true);
+          const started = await startRef.current?.(AUTO_IPG);
+          if (!started && !cancelled) setAutoRedirect(false);
         }
       } catch (err) {
         if (!cancelled) setError(err?.message || t('billing.checkoutLoadError'));
@@ -104,7 +192,8 @@ export function BillingCheckoutView() {
   }, [loadPurchase, purchaseId, t]);
 
   const cryptoTry = latestCryptoTry(purchase);
-  const waitingCrypto = Boolean(cryptoTry) && !isPaidStatus(purchase?.status) && !isFailedStatus(cryptoTry?.status);
+  const waitingCrypto =
+    Boolean(cryptoTry) && !isPaidStatus(purchase?.status) && !isFailedStatus(cryptoTry?.status);
 
   useEffect(() => {
     if (!waitingCrypto) return undefined;
@@ -113,7 +202,7 @@ export function BillingCheckoutView() {
         const data = await loadPurchase();
         if (isPaidStatus(data?.status)) {
           await verifyPurchase(purchaseId);
-          window.location.assign(billingSuccessUrl(purchaseId));
+          window.location.assign(afterPaidUrl(data, purchaseId));
         }
       } catch {
         // keep polling; the next tick retries
@@ -121,31 +210,6 @@ export function BillingCheckoutView() {
     }, 4000);
     return () => window.clearInterval(timer);
   }, [waitingCrypto, loadPurchase, purchaseId]);
-
-  const handleStart = async (ipg) => {
-    setError('');
-    setStarting(ipg);
-    try {
-      const started = await startPurchase(purchaseId, {
-        ipg,
-        network: isCryptoIpg(ipg) ? network : undefined,
-      });
-      if (isCryptoIpg(ipg)) {
-        setQrFailed(false);
-        await loadPurchase();
-        return;
-      }
-      if (started.redirectUrl) {
-        window.location.assign(started.redirectUrl);
-        return;
-      }
-      throw new Error(t('billing.buyError'));
-    } catch (err) {
-      setError(err?.message || t('billing.buyError'));
-    } finally {
-      setStarting('');
-    }
-  };
 
   const handleCopy = async (value) => {
     try {
@@ -177,11 +241,11 @@ export function BillingCheckoutView() {
         </Alert>
       ) : null}
 
-      {loading ? (
+      {loading || autoRedirect ? (
         <Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 4 }}>
           <CircularProgress size={22} />
           <Typography variant="body2" color="text.secondary">
-            {t('billing.checkoutLoading')}
+            {autoRedirect ? t('billing.redirecting') : t('billing.checkoutLoading')}
           </Typography>
         </Stack>
       ) : !purchase ? (
@@ -227,7 +291,10 @@ export function BillingCheckoutView() {
                 ) : null}
                 <Typography
                   variant="body2"
-                  sx={{ fontFamily: '"Vazir Code", "Vazir Code Hack", monospace', wordBreak: 'break-all' }}
+                  sx={{
+                    fontFamily: '"Vazir Code", "Vazir Code Hack", monospace',
+                    wordBreak: 'break-all',
+                  }}
                 >
                   {walletAddress}
                 </Typography>
@@ -246,7 +313,9 @@ export function BillingCheckoutView() {
                 <Typography variant="subtitle1">{t('billing.chooseMethod')}</Typography>
                 {ipgs.some((ipg) => isCryptoIpg(ipg)) ? (
                   <FormControl fullWidth size="small">
-                    <InputLabel id="crypto-network-label">{t('billing.cryptoNetworkLabel')}</InputLabel>
+                    <InputLabel id="crypto-network-label">
+                      {t('billing.cryptoNetworkLabel')}
+                    </InputLabel>
                     <Select
                       labelId="crypto-network-label"
                       label={t('billing.cryptoNetworkLabel')}
