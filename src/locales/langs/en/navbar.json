@@ -10,6 +10,7 @@
     "chat": "Chat",
     "imageToText": "Image to Text",
     "voice": "Voice / Transcribe",
+    "dictate": "Dictate (beta)",
     "profile": "Profile",
     "myPrompts": "My prompts",
     "billing": "Billing",

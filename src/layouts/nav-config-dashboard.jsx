@@ -20,6 +20,7 @@ const ICONS = {
   user: icon('ic-user'),
   image: componentIcon('ic-extra-image'),
   booking: icon('ic-booking'),
+  chat: icon('ic-chat'),
 };
 
 // ----------------------------------------------------------------------
@@ -55,6 +56,11 @@ export function useNavData() {
           title: t('items.voice'),
           path: paths.dashboard.ai.voice,
           icon: ICONS.booking,
+        },
+        {
+          title: t('items.dictate'),
+          path: paths.dashboard.ai.dictate,
+          icon: ICONS.chat,
         },
       ],
     },

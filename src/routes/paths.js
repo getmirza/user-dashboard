@@ -20,6 +20,7 @@ export const paths = {
       chat: `${ROOTS.DASHBOARD}/ai/chat`,
       ocr: `${ROOTS.DASHBOARD}/ai/ocr`,
       voice: `${ROOTS.DASHBOARD}/ai/voice`,
+      dictate: `${ROOTS.DASHBOARD}/ai/dictate`,
     },
     // Legacy aliases → same AI routes (kept for old links)
     chat: `${ROOTS.DASHBOARD}/ai/chat`,
