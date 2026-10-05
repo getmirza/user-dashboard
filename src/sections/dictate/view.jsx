@@ -100,7 +100,11 @@ export function DictateView() {
   );
 
   const start = useCallback(async () => {
-    if (statusRef.current !== 'idle' && statusRef.current !== 'done' && statusRef.current !== 'error')
+    if (
+      statusRef.current !== 'idle' &&
+      statusRef.current !== 'done' &&
+      statusRef.current !== 'error'
+    )
       return;
     if (typeof window === 'undefined' || !window.MediaRecorder) {
       fail('این مرورگر ضبط صدا را پشتیبانی نمی‌کند.');
@@ -259,8 +263,7 @@ export function DictateView() {
         <Chip label="آزمایشی" size="small" color="info" variant="soft" />
       </Stack>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 3 }}>
-        دکمه را نگه دارید (یا کلید Space) و حرف بزنید. با رها کردن، متن تمیز و آماده‌ی کپی
-        می‌شود.
+        دکمه را نگه دارید (یا کلید Space) و حرف بزنید. با رها کردن، متن تمیز و آماده‌ی کپی می‌شود.
       </Typography>
 
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, textAlign: 'center' }}>
@@ -400,7 +403,12 @@ export function DictateView() {
             })
           }
           renderInput={(params) => (
-            <TextField {...params} size="small" placeholder="مثلاً: میرزا، Soniox" sx={{ mt: 1.5 }} />
+            <TextField
+              {...params}
+              size="small"
+              placeholder="مثلاً: میرزا، Soniox"
+              sx={{ mt: 1.5 }}
+            />
           )}
         />
       </Paper>
