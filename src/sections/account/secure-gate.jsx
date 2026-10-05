@@ -155,7 +155,7 @@ export function SecureGate({ secure, purpose }) {
                     busy === 'passkey' ? (
                       <CircularProgress size={16} color="inherit" />
                     ) : (
-                      <Iconify icon="ic:round-vpn-key" />
+                      <Iconify icon="arcticons:fingerprint" />
                     )
                   }
                   sx={{ alignSelf: 'flex-start' }}
