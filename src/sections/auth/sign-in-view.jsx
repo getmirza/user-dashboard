@@ -37,6 +37,8 @@ import {
   ussoRedeemOAuthHandoff,
 } from 'src/lib/usso/auth';
 
+import { onlyDigits, toEnglishDigits } from 'src/utils/digits';
+
 import { Logo } from 'src/components/logo';
 import { Iconify } from 'src/components/iconify';
 import { useSettingsContext } from 'src/components/settings';
@@ -97,6 +99,16 @@ const COPY = {
     passkeyPrompting: 'در انتظار تأیید اثر انگشت…',
     passkeyAvailable: 'می‌توانید با Passkey / اثر انگشت وارد شوید.',
     passkeyNotOnDevice: 'اثر انگشت شما روی این دستگاه فعال نیست',
+    tooManyRequests: 'تعداد تلاش‌ها زیاد بود. کمی صبر کنید و دوباره امتحان کنید.',
+    retryIn: (s) => `${s} ثانیه دیگر دوباره امتحان کنید.`,
+    oauthErrors: {
+      too_many_requests: 'تعداد تلاش‌ها زیاد بود. کمی صبر کنید و دوباره امتحان کنید.',
+      oauth_cancelled: 'ورود لغو شد. دوباره تلاش کنید.',
+      invalid_state: 'مهلت ورود تمام شد یا ورود دو بار شروع شد. دوباره تلاش کنید.',
+      invalid_nonce: 'مهلت ورود تمام شد. دوباره تلاش کنید.',
+      oauth_token_exchange_failed: 'ورود با این سرویس ناموفق بود. دوباره تلاش کنید.',
+      default: 'ورود با این سرویس انجام نشد. دوباره تلاش کنید.',
+    },
   },
   en: {
     step1Title: 'Sign in',
@@ -129,6 +141,16 @@ const COPY = {
     passkeyPrompting: 'Waiting for fingerprint confirmation…',
     passkeyAvailable: 'You can sign in with a passkey / fingerprint.',
     passkeyNotOnDevice: 'Fingerprint is not enabled on this device',
+    tooManyRequests: 'Too many attempts. Please wait a moment and try again.',
+    retryIn: (s) => `Try again in ${s} seconds.`,
+    oauthErrors: {
+      too_many_requests: 'Too many attempts. Please wait a moment and try again.',
+      oauth_cancelled: 'Sign-in was cancelled. Please try again.',
+      invalid_state: 'Sign-in expired or was started twice. Please try again.',
+      invalid_nonce: 'Sign-in expired. Please try again.',
+      oauth_token_exchange_failed: 'Sign-in with this provider failed. Please try again.',
+      default: 'Sign-in with this provider did not complete. Please try again.',
+    },
   },
 };
 
@@ -169,6 +191,8 @@ export function SignInView() {
   const [captchaPayload, setCaptchaPayload] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  // Seconds left before the user may retry after a 429 (0 = not limited).
+  const [retryLeft, setRetryLeft] = useState(0);
   const [authConfig, setAuthConfig] = useState(() => parseUssoPublicConfig(null));
   const [webauthnOk, setWebauthnOk] = useState(false);
   const [passkeyPrompting, setPasskeyPrompting] = useState(false);
@@ -285,6 +309,36 @@ export function SignInView() {
   }, []);
 
   useEffect(() => {
+    if (retryLeft <= 0) return undefined;
+    const timer = window.setTimeout(() => setRetryLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [retryLeft]);
+
+  const showRequestError = useCallback(
+    (err, fallback) => {
+      if (err?.status === 429) {
+        setError(t.tooManyRequests);
+        setRetryLeft(err.retryAfter || 60);
+        return;
+      }
+      setError(err?.message || fallback);
+    },
+    [t.tooManyRequests]
+  );
+
+  useEffect(() => {
+    const authError = searchParams.get('auth_error');
+    if (!authError) return;
+    setError(t.oauthErrors[authError] || t.oauthErrors.default);
+    const retryAfter = Number(searchParams.get('retry_after'));
+    if (Number.isFinite(retryAfter) && retryAfter > 0) setRetryLeft(retryAfter);
+    const clean = new URLSearchParams();
+    if (searchParams.get('returnTo')) clean.set('returnTo', searchParams.get('returnTo'));
+    const query = clean.toString();
+    router.replace(query ? `${paths.auth.signIn}?${query}` : paths.auth.signIn);
+  }, [router, searchParams, t.oauthErrors]);
+
+  useEffect(() => {
     const handoffCode = searchParams.get('oauth_handoff');
     const tokenFromQuery =
       searchParams.get('access_token') || searchParams.get('token') || searchParams.get('jwt');
@@ -297,13 +351,13 @@ export function SignInView() {
         toast.success(t.success);
         router.replace(returnTo);
       } catch (err) {
-        setError(err?.message || t.failed);
+        showRequestError(err, t.failed);
         const clean = new URLSearchParams();
         if (returnTo) clean.set('returnTo', returnTo);
         router.replace(`${paths.auth.signIn}?${clean.toString()}`);
       }
     })();
-  }, [checkUserSession, router, returnTo, searchParams, t.failed, t.success]);
+  }, [checkUserSession, router, returnTo, searchParams, showRequestError, t.failed, t.success]);
 
   // Auto fingerprint only when this browser previously completed a passkey login
   // (localStorage hint). Never prompt cold visitors.
@@ -337,6 +391,7 @@ export function SignInView() {
   }, [webauthnOk, step, searchParams, runPasskeyLogin, abortPendingWebAuthn]);
 
   const startOAuth = (provider) => {
+    if (retryLeft > 0) return;
     window.location.href = ussoOAuthAuthorizeUrl(provider, oauthReturnUrl(returnTo));
   };
 
@@ -357,7 +412,7 @@ export function SignInView() {
         variant="contained"
         size="large"
         fullWidth
-        disabled={disabled || submitting}
+        disabled={disabled || submitting || retryLeft > 0}
         sx={{ flex: 1 }}
       >
         {submitting && step === 2 ? t.submitting : primaryLabel}
@@ -464,8 +519,9 @@ export function SignInView() {
       toast.success(t.success);
       router.replace(returnTo);
     } catch (err) {
-      setError(
-        err?.message || (err?.code === 'verification_required' ? t.verificationHint : t.failed)
+      showRequestError(
+        err,
+        err?.code === 'verification_required' ? t.verificationHint : t.failed
       );
       setCaptchaOk(false);
       setCaptchaPayload('');
@@ -523,10 +579,20 @@ export function SignInView() {
               description={step === 1 ? t.step1Hint : t.step2Hint}
             />
 
-            {error ? <Alert severity="error">{error}</Alert> : null}
+            {error ? (
+              <Alert severity={retryLeft > 0 ? 'warning' : 'error'} role="alert">
+                {error}
+                {retryLeft > 0 ? ` ${t.retryIn(retryLeft)}` : null}
+              </Alert>
+            ) : null}
 
             {step === 1 && socialProviders.length ? (
-              <FormSocials lang={lang} providers={socialProviders} onProvider={startProvider} />
+              <FormSocials
+                lang={lang}
+                providers={socialProviders}
+                onProvider={startProvider}
+                disabled={retryLeft > 0}
+              />
             ) : null}
 
             {step === 1 && canPassword && socialProviders.length ? (
@@ -538,7 +604,7 @@ export function SignInView() {
                 <TextField
                   label={identifierLabel}
                   value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
+                  onChange={(e) => setIdentifier(toEnglishDigits(e.target.value))}
                   fullWidth
                   autoComplete="username webauthn"
                   autoFocus={!socialProviders.length && !webauthnOk}
@@ -571,7 +637,7 @@ export function SignInView() {
                     <TextField
                       label={t.otp}
                       value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      onChange={(e) => setOtpCode(onlyDigits(e.target.value, 6))}
                       fullWidth
                       autoFocus
                       inputMode="numeric"

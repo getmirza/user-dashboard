@@ -14,6 +14,8 @@ import CircularProgress from '@mui/material/CircularProgress';
 
 import { paths } from 'src/routes/paths';
 
+import { onlyDigits } from 'src/utils/digits';
+
 import { useTranslate } from 'src/locales';
 
 import { Iconify } from 'src/components/iconify';
@@ -21,8 +23,8 @@ import { UssoAltcha } from 'src/components/usso-altcha/usso-altcha';
 
 // ----------------------------------------------------------------------
 // Secure-session gate. Sensitive controls below stay disabled until this
-// reports `ready`. Passkey first (one step, no captcha), then OAuth re-login,
-// then OTP (captcha only here, to protect SMS/email delivery).
+// reports `ready`. Only passkey (one step, no captcha) and OTP (captcha only
+// here, to protect SMS/email delivery) can open a secure session.
 // ----------------------------------------------------------------------
 
 function formatRemaining(ms) {
@@ -31,8 +33,6 @@ function formatRemaining(ms) {
   const s = String(total % 60).padStart(2, '0');
   return `${m}:${s}`;
 }
-
-const OAUTH_ICONS = { google: 'socials:google' };
 
 export function SecureGate({ secure, purpose }) {
   const { t, currentLang } = useTranslate();
@@ -95,8 +95,7 @@ export function SecureGate({ secure, purpose }) {
     );
   }
 
-  const nothingAvailable =
-    !secure.passkeyAvailable && otpTargets.length === 0 && secure.methods.oauth.length === 0;
+  const nothingAvailable = !secure.passkeyAvailable && otpTargets.length === 0;
 
   return (
     <Box
@@ -165,27 +164,9 @@ export function SecureGate({ secure, purpose }) {
                 </Button>
               ) : null}
 
-              {secure.methods.oauth.length ? (
-                <Stack direction="row" flexWrap="wrap" gap={1}>
-                  {secure.methods.oauth.map((provider) => (
-                    <Button
-                      key={provider}
-                      variant="outlined"
-                      onClick={() => secure.withOAuth(provider)}
-                      disabled={Boolean(busy)}
-                      startIcon={
-                        <Iconify icon={OAUTH_ICONS[provider] || 'eva:external-link-fill'} />
-                      }
-                    >
-                      {t('account.secure.oauth', { provider })}
-                    </Button>
-                  ))}
-                </Stack>
-              ) : null}
-
               {chosen ? (
                 <Stack spacing={1.5}>
-                  {secure.passkeyAvailable || secure.methods.oauth.length ? (
+                  {secure.passkeyAvailable ? (
                     <Typography variant="caption" color="text.secondary">
                       {t('account.secure.orCode')}
                     </Typography>
@@ -239,7 +220,7 @@ export function SecureGate({ secure, purpose }) {
                         size="small"
                         label={t('account.secure.code')}
                         value={code}
-                        onChange={(e) => setCode(e.target.value)}
+                        onChange={(e) => setCode(onlyDigits(e.target.value, 8))}
                         autoComplete="one-time-code"
                         inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
                         sx={{ maxWidth: 200 }}

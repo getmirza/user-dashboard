@@ -106,8 +106,9 @@ export function isUssoCookieSessionAvailable() {
 
 function extractErrorMessage(json, fallback = 'Request failed') {
   if (!json) return fallback;
-  if (typeof json.detail === 'string') return json.detail;
+  // Prefer the localized message; `detail` is a developer string.
   if (json.message?.fa) return json.message.fa;
+  if (typeof json.detail === 'string') return json.detail;
   if (json.message?.en) return json.message.en;
   if (typeof json.message === 'string') return json.message;
   return fallback;
@@ -233,10 +234,20 @@ export async function ussoLogin({
   }
 
   if (!res.ok) {
-    throw new Error(extractErrorMessage(json, 'Login failed'));
+    throw ussoError(res, json, 'Login failed');
   }
 
   return finishCookieSession(json);
+}
+
+/** Error with HTTP status, error_code and Retry-After seconds attached. */
+function ussoError(res, json, fallback) {
+  const err = new Error(extractErrorMessage(json, fallback));
+  err.status = res.status;
+  err.code = json?.error_code;
+  const retryAfter = Number(json?.retry_after || res.headers.get('retry-after'));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) err.retryAfter = retryAfter;
+  return err;
 }
 
 /**
@@ -292,7 +303,7 @@ export async function ussoRedeemOAuthHandoff(code) {
   } catch {
     json = null;
   }
-  if (!res.ok) throw new Error(extractErrorMessage(json, 'OAuth login could not be completed'));
+  if (!res.ok) throw ussoError(res, json, 'OAuth login could not be completed');
 
   return finishCookieSession(json);
 }

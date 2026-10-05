@@ -3,6 +3,8 @@ import { transformValue, transformValueOnBlur, transformValueOnChange } from 'mi
 
 import TextField from '@mui/material/TextField';
 
+import { toEnglishDigits } from 'src/utils/digits';
+
 // ----------------------------------------------------------------------
 
 export function RHFTextField({ name, helperText, slotProps, type = 'text', ...other }) {
@@ -20,16 +22,15 @@ export function RHFTextField({ name, helperText, slotProps, type = 'text', ...ot
           fullWidth
           value={isNumberType ? transformValue(field.value) : field.value}
           onChange={(event) => {
-            const transformedValue = isNumberType
-              ? transformValueOnChange(event.target.value)
-              : event.target.value;
+            // Persian/Arabic digits are accepted and stored as ASCII.
+            const raw = toEnglishDigits(event.target.value);
+            const transformedValue = isNumberType ? transformValueOnChange(raw) : raw;
 
             field.onChange(transformedValue);
           }}
           onBlur={(event) => {
-            const transformedValue = isNumberType
-              ? transformValueOnBlur(event.target.value)
-              : event.target.value;
+            const raw = toEnglishDigits(event.target.value);
+            const transformedValue = isNumberType ? transformValueOnBlur(raw) : raw;
 
             field.onChange(transformedValue);
           }}

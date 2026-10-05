@@ -41,7 +41,14 @@ function ProviderIcon({ name }) {
   return <Iconify width={22} icon={meta?.icon || 'solar:login-3-bold'} />;
 }
 
-export function FormSocials({ sx, providers = [], lang = 'fa', onProvider, ...other }) {
+export function FormSocials({
+  sx,
+  providers = [],
+  lang = 'fa',
+  onProvider,
+  disabled = false,
+  ...other
+}) {
   const names = (providers || []).map((item) => String(item).toLowerCase()).filter(Boolean);
   if (!names.length || typeof onProvider !== 'function') {
     return null;
@@ -66,6 +73,7 @@ export function FormSocials({ sx, providers = [], lang = 'fa', onProvider, ...ot
           size="large"
           color="inherit"
           variant="outlined"
+          disabled={disabled}
           onClick={() => onProvider(name)}
           startIcon={<ProviderIcon name={name} />}
         >
