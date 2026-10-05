@@ -30,6 +30,46 @@ const MODELS = {
   image: 'openrouter/recraft/recraft-v4.1-flash',
 };
 
+// Minimal tokenizer for the fixed samples below; avoids shipping a full
+// highlighter for three short languages. Earliest match wins, so strings
+// shadow keywords/numbers inside them.
+const KEYWORDS = {
+  curl: ['curl'],
+  python: ['import', 'from', 'for', 'in', 'with', 'as'],
+  node: ['import', 'from', 'const', 'await', 'for', 'of', 'new'],
+};
+
+const TOKEN_COLORS = {
+  string: '#A5D6FF',
+  keyword: '#FF7B72',
+  fn: '#D2A8FF',
+  number: '#79C0FF',
+  flag: '#FFA657',
+};
+
+function tokenize(code, lang) {
+  const re = new RegExp(
+    [
+      `(?<string>'[^'\\n]*'|"[^"\\n]*")`,
+      `(?<keyword>\\b(?:${KEYWORDS[lang].join('|')})\\b)`,
+      '(?<flag>(?<=\\s)-{1,2}[A-Za-z][\\w-]*|\\$\\w+)',
+      '(?<fn>\\b[A-Za-z_]\\w*(?=\\())',
+      '(?<number>\\b\\d+(?:\\.\\d+)?\\b)',
+    ].join('|'),
+    'g'
+  );
+  const parts = [];
+  let last = 0;
+  for (const match of code.matchAll(re)) {
+    if (match.index > last) parts.push({ text: code.slice(last, match.index) });
+    const type = Object.keys(match.groups).find((name) => match.groups[name] !== undefined);
+    parts.push({ text: match[0], type });
+    last = match.index + match[0].length;
+  }
+  if (last < code.length) parts.push({ text: code.slice(last) });
+  return parts;
+}
+
 function sample(lang, task, base) {
   if (lang === 'curl') {
     const auth = '-H "x-api-key: $MIRZA_API_KEY"';
@@ -139,7 +179,17 @@ export function ApiCodeSamples({ baseUrl }) {
             textAlign: 'left /* @noflip */',
           }}
         >
-          {code}
+          <code>
+            {tokenize(code, lang).map((part, index) =>
+              part.type ? (
+                <span key={index} style={{ color: TOKEN_COLORS[part.type] }}>
+                  {part.text}
+                </span>
+              ) : (
+                part.text
+              )
+            )}
+          </code>
         </Box>
         <IconButton
           size="small"
