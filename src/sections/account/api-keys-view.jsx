@@ -33,6 +33,7 @@ import { Iconify } from 'src/components/iconify';
 import { SecureGate } from './secure-gate';
 import { AccountShell } from './account-shell';
 import { ApiKeyTester } from './api-key-tester';
+import { ApiCodeSamples } from './api-code-samples';
 
 // ----------------------------------------------------------------------
 // API keys. Listing needs only the session; creating and revoking need a
@@ -234,6 +235,8 @@ export function ApiKeysView() {
             hint={t('account.apiKeys.baseServiceHint')}
             value={CONFIG.toolkitUrl}
           />
+          <Divider />
+          <ApiCodeSamples baseUrl={CONFIG.openaiApiBase} />
         </Stack>
       </Card>
 

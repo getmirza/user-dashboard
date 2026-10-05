@@ -735,7 +735,19 @@
       "revokeFailed": "لغو کلید API ناموفق بود.",
       "loadFailed": "دریافت کلیدهای API ناموفق بود.",
       "empty": "هنوز کلید API نساخته‌اید.",
-      "noScopes": "برای حساب شما دسترسی API تعریف نشده است. با پشتیبانی تماس بگیرید."
+      "noScopes": "برای حساب شما دسترسی API تعریف نشده است. با پشتیبانی تماس بگیرید.",
+      "samplesTitle": "نمونه کد",
+      "samplesHint": "با SDK رسمی OpenAI یا cURL؛ فقط base_url و کلید را عوض کنید.",
+      "samplesTask": "کار",
+      "samplesLang": "زبان",
+      "samplesEnv": "اول کلید را در محیط بگذارید:",
+      "copySample": "کپی نمونه کد",
+      "samples": {
+        "models": "فهرست مدل‌ها",
+        "speech": "متن به گفتار",
+        "transcription": "گفتار به متن",
+        "image": "ساخت تصویر"
+      }
     }
   }
 }
