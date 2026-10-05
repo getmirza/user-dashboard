@@ -27,6 +27,10 @@ import { UssoAltcha } from 'src/components/usso-altcha/usso-altcha';
 // here, to protect SMS/email delivery) can open a secure session.
 // ----------------------------------------------------------------------
 
+// Every control in the gate (passkey, recipient select, captcha, send/verify)
+// shares one column width so the block reads as a single aligned stack.
+const CONTROL_MAX_WIDTH = 360;
+
 function formatRemaining(ms) {
   const total = Math.max(0, Math.round(ms / 1000));
   const m = Math.floor(total / 60);
@@ -145,9 +149,10 @@ export function SecureGate({ secure, purpose }) {
               </Button>
             </Stack>
           ) : (
-            <Stack spacing={2}>
+            <Stack spacing={2} sx={{ width: 1, maxWidth: CONTROL_MAX_WIDTH }}>
               {secure.passkeyAvailable ? (
                 <Button
+                  fullWidth
                   variant="contained"
                   onClick={() => run('passkey', secure.withPasskey)}
                   disabled={Boolean(busy)}
@@ -158,7 +163,6 @@ export function SecureGate({ secure, purpose }) {
                       <Iconify icon="arcticons:fingerprint" />
                     )
                   }
-                  sx={{ alignSelf: 'flex-start' }}
                 >
                   {t('account.secure.passkey')}
                 </Button>
@@ -174,6 +178,7 @@ export function SecureGate({ secure, purpose }) {
                   {otpTargets.length > 1 ? (
                     <TextField
                       select
+                      fullWidth
                       size="small"
                       label={t('account.secure.sendTo')}
                       value={target}
@@ -181,7 +186,6 @@ export function SecureGate({ secure, purpose }) {
                         setTarget(Number(e.target.value));
                         setOtpSent(false);
                       }}
-                      sx={{ maxWidth: 320 }}
                     >
                       {otpTargets.map((item, index) => (
                         <MenuItem key={item.identifier} value={index} dir="ltr">
@@ -194,6 +198,7 @@ export function SecureGate({ secure, purpose }) {
                     <>
                       <UssoAltcha language={lang} onStateChange={onCaptcha} />
                       <Button
+                        fullWidth
                         variant="outlined"
                         disabled={Boolean(busy) || !captcha}
                         onClick={() =>
@@ -205,44 +210,42 @@ export function SecureGate({ secure, purpose }) {
                         startIcon={
                           busy === 'otp' ? <CircularProgress size={16} color="inherit" /> : null
                         }
-                        sx={{ alignSelf: 'flex-start' }}
                       >
                         {t('account.secure.sendCode', { target: chosen.identifier })}
                       </Button>
                     </>
                   ) : (
-                    <Stack
-                      direction={{ xs: 'column', sm: 'row' }}
-                      spacing={1.5}
-                      alignItems={{ sm: 'center' }}
-                    >
+                    <Stack spacing={1.5}>
                       <TextField
+                        fullWidth
                         size="small"
                         label={t('account.secure.code')}
                         value={code}
                         onChange={(e) => setCode(onlyDigits(e.target.value, 8))}
                         autoComplete="one-time-code"
                         inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                        sx={{ maxWidth: 200 }}
                       />
-                      <Button
-                        variant="contained"
-                        disabled={Boolean(busy) || !code.trim()}
-                        onClick={() => run('verify', () => secure.verifyOtp({ ...chosen, code }))}
-                      >
-                        {busy === 'verify' ? t('actions.saving') : t('account.secure.verify')}
-                      </Button>
-                      <Button
-                        variant="text"
-                        size="small"
-                        onClick={() => {
-                          setOtpSent(false);
-                          setCode('');
-                          setCaptcha('');
-                        }}
-                      >
-                        {t('account.secure.resend')}
-                      </Button>
+                      <Stack direction="row" spacing={1.5}>
+                        <Button
+                          fullWidth
+                          variant="contained"
+                          disabled={Boolean(busy) || !code.trim()}
+                          onClick={() => run('verify', () => secure.verifyOtp({ ...chosen, code }))}
+                        >
+                          {busy === 'verify' ? t('actions.saving') : t('account.secure.verify')}
+                        </Button>
+                        <Button
+                          fullWidth
+                          variant="outlined"
+                          onClick={() => {
+                            setOtpSent(false);
+                            setCode('');
+                            setCaptcha('');
+                          }}
+                        >
+                          {t('account.secure.resend')}
+                        </Button>
+                      </Stack>
                     </Stack>
                   )}
                 </Stack>
