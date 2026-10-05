@@ -16,6 +16,8 @@ import InputAdornment from '@mui/material/InputAdornment';
 import { paths } from 'src/routes/paths';
 import { useRouter, useSearchParams } from 'src/routes/hooks';
 
+import { onlyDigits, toEnglishDigits } from 'src/utils/digits';
+
 import { CONFIG } from 'src/global-config';
 import { DirectionToggle } from 'src/layouts/components/direction-toggle';
 import { isWebAuthnAvailable, getPasskeyAssertion } from 'src/lib/usso/webauthn';
@@ -36,8 +38,6 @@ import {
   ussoOAuthAuthorizeUrl,
   ussoRedeemOAuthHandoff,
 } from 'src/lib/usso/auth';
-
-import { onlyDigits, toEnglishDigits } from 'src/utils/digits';
 
 import { Logo } from 'src/components/logo';
 import { Iconify } from 'src/components/iconify';
