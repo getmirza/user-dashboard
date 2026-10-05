@@ -735,7 +735,19 @@
       "revokeFailed": "Failed to revoke API key.",
       "loadFailed": "Failed to load API keys.",
       "empty": "You have not created an API key yet.",
-      "noScopes": "No API permissions are assigned to your account. Contact support."
+      "noScopes": "No API permissions are assigned to your account. Contact support.",
+      "samplesTitle": "Code samples",
+      "samplesHint": "Use the official OpenAI SDK or cURL; only change base_url and the key.",
+      "samplesTask": "Task",
+      "samplesLang": "Language",
+      "samplesEnv": "Set your key in the environment first:",
+      "copySample": "Copy code sample",
+      "samples": {
+        "models": "List models",
+        "speech": "Text to speech",
+        "transcription": "Speech to text",
+        "image": "Generate image"
+      }
     }
   }
 }
