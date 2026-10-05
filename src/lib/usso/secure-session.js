@@ -15,10 +15,9 @@ import {
 // Secure session (USSO `usso-secure-token`, 10 minutes) for sensitive
 // actions: creating/revoking API keys, password, passkeys.
 //
-// Ways to get one, in order of friction:
+// Only two ways to get one (OAuth re-login is not allowed):
 //   1. Passkey — one step, no captcha, no OTP.
-//   2. OAuth re-login (e.g. Google) — forced fresh sign-in; not Telegram.
-//   3. OTP to a verified phone/email — needs captcha (anti-abuse on SMS).
+//   2. OTP to a verified phone/email — needs captcha (anti-abuse on SMS).
 // ----------------------------------------------------------------------
 
 async function fetchJson(path, init = {}) {

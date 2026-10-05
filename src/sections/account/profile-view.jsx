@@ -17,6 +17,8 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 
+import { onlyDigits, toEnglishDigits } from 'src/utils/digits';
+
 import { useTranslate } from 'src/locales';
 import { BaleIcon } from 'src/assets/icons/bale-icon';
 import { TelegramIcon } from 'src/assets/icons/telegram-icon';
@@ -125,7 +127,7 @@ function ContactForm({ userId, pending, onDone }) {
             size="small"
             label={t('account.secure.code')}
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => setCode(onlyDigits(e.target.value, 8))}
             autoComplete="one-time-code"
             inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
             sx={{ maxWidth: 200 }}
@@ -188,7 +190,7 @@ function ContactForm({ userId, pending, onDone }) {
           }
           placeholder={type === 'email' ? 'name@example.com' : '09xxxxxxxxx'}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => setValue(toEnglishDigits(e.target.value))}
           inputProps={{ dir: 'ltr', inputMode: type === 'email' ? 'email' : 'tel' }}
         />
         <Button

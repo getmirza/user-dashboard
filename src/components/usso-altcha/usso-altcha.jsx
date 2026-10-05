@@ -1,8 +1,9 @@
 'use client';
 
-import { useRef, useState, useEffect, forwardRef, useImperativeHandle } from 'react';
+import { useRef, useState, useEffect, forwardRef, useCallback, useImperativeHandle } from 'react';
 
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import { useTheme } from '@mui/material/styles';
 
@@ -29,6 +30,7 @@ const FA_STRINGS = {
   verificationRequired: 'من ربات نیستم',
   verified: 'من ربات نیستم',
   verifying: 'در حال تایید...',
+  cancel: 'لغو و شروع دوباره',
   waitAlert: 'در حال تایید... لطفا منتظر بمانید.',
 };
 
@@ -48,6 +50,7 @@ const EN_STRINGS = {
   verificationRequired: "I'm not a robot",
   verify: 'Verify',
   reload: 'Reload',
+  cancel: 'Cancel and start over',
 };
 
 // ALTCHA renders its form controls inside a shadow DOM. Do not inherit this
@@ -295,6 +298,8 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
   const widgetRef = useRef(null);
   const [value, setValue] = useState(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [widgetState, setWidgetState] = useState('unverified');
+  const strings = language === 'en' ? EN_STRINGS : FA_STRINGS;
   const fontFamily = ALTCHA_FONT_FAMILY;
 
   useEffect(() => {
@@ -353,6 +358,7 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
         detail.payload || current.querySelector?.('input[name="altcha"]')?.value || value || null;
 
       setValue(payload);
+      setWidgetState(detail.state || (payload ? 'verified' : 'unverified'));
       onStateChange?.({
         ...ev,
         detail: {
@@ -383,6 +389,18 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
       current.removeEventListener('verified', onVerified);
     };
   }, [onStateChange, isLoaded, value, fontFamily, language, theme]);
+
+  // Let the user abort an image-code challenge or undo a verification
+  // (e.g. a mistyped code) and start a fresh challenge.
+  const cancel = useCallback(() => {
+    const current = widgetRef.current;
+    current?.reset?.();
+    setValue(null);
+    setWidgetState('unverified');
+    onStateChange?.({ detail: { state: 'unverified', payload: null } });
+  }, [onStateChange]);
+
+  const canCancel = ['code', 'verifying', 'verified'].includes(widgetState);
 
   const altchaTheme = {
     fontFamily,
@@ -434,10 +452,21 @@ export const UssoAltcha = forwardRef(function UssoAltcha(
         credentials="include"
         auto={auto}
         language={language}
-        strings={JSON.stringify(language === 'en' ? EN_STRINGS : FA_STRINGS)}
+        strings={JSON.stringify(strings)}
         hidelogo
         hidefooter
       />
+      {canCancel && (
+        <Button
+          type="button"
+          size="small"
+          color="inherit"
+          onClick={cancel}
+          sx={{ mt: 0.5, fontFamily, color: 'text.secondary' }}
+        >
+          {strings.cancel}
+        </Button>
+      )}
     </Box>
   );
 });

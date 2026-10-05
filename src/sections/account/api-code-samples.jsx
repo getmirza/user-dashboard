@@ -142,7 +142,11 @@ export function ApiCodeSamples({ baseUrl }) {
           variant="scrollable"
           allowScrollButtonsMobile
           aria-label={t('account.apiKeys.samplesTask')}
-          sx={{ minHeight: 36, '& .MuiTab-root': { minHeight: 36 } }}
+          sx={{
+            minHeight: 36,
+            '& .MuiTabs-list': { gap: { xs: 2, sm: 3 } },
+            '& .MuiTab-root': { minHeight: 36 },
+          }}
         >
           {TASKS.map((item) => (
             <Tab key={item} value={item} label={t(`account.apiKeys.samples.${item}`)} />
@@ -152,7 +156,11 @@ export function ApiCodeSamples({ baseUrl }) {
           value={lang}
           onChange={(_e, value) => setLang(value)}
           aria-label={t('account.apiKeys.samplesLang')}
-          sx={{ minHeight: 36, '& .MuiTab-root': { minHeight: 36, minWidth: 64 } }}
+          sx={{
+            minHeight: 36,
+            '& .MuiTabs-list': { gap: 2 },
+            '& .MuiTab-root': { minHeight: 36, minWidth: 48 },
+          }}
         >
           {LANGS.map((item) => (
             <Tab key={item} value={item} label={LANG_LABELS[item]} />

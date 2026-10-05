@@ -14,6 +14,8 @@ import CircularProgress from '@mui/material/CircularProgress';
 
 import { paths } from 'src/routes/paths';
 
+import { onlyDigits } from 'src/utils/digits';
+
 import { useTranslate } from 'src/locales';
 
 import { Iconify } from 'src/components/iconify';
@@ -21,9 +23,13 @@ import { UssoAltcha } from 'src/components/usso-altcha/usso-altcha';
 
 // ----------------------------------------------------------------------
 // Secure-session gate. Sensitive controls below stay disabled until this
-// reports `ready`. Passkey first (one step, no captcha), then OAuth re-login,
-// then OTP (captcha only here, to protect SMS/email delivery).
+// reports `ready`. Only passkey (one step, no captcha) and OTP (captcha only
+// here, to protect SMS/email delivery) can open a secure session.
 // ----------------------------------------------------------------------
+
+// Every control in the gate (passkey, recipient select, captcha, send/verify)
+// shares one column width so the block reads as a single aligned stack.
+const CONTROL_MAX_WIDTH = 360;
 
 function formatRemaining(ms) {
   const total = Math.max(0, Math.round(ms / 1000));
@@ -31,8 +37,6 @@ function formatRemaining(ms) {
   const s = String(total % 60).padStart(2, '0');
   return `${m}:${s}`;
 }
-
-const OAUTH_ICONS = { google: 'socials:google' };
 
 export function SecureGate({ secure, purpose }) {
   const { t, currentLang } = useTranslate();
@@ -95,8 +99,7 @@ export function SecureGate({ secure, purpose }) {
     );
   }
 
-  const nothingAvailable =
-    !secure.passkeyAvailable && otpTargets.length === 0 && secure.methods.oauth.length === 0;
+  const nothingAvailable = !secure.passkeyAvailable && otpTargets.length === 0;
 
   return (
     <Box
@@ -146,9 +149,10 @@ export function SecureGate({ secure, purpose }) {
               </Button>
             </Stack>
           ) : (
-            <Stack spacing={2}>
+            <Stack spacing={2} sx={{ width: 1, maxWidth: CONTROL_MAX_WIDTH }}>
               {secure.passkeyAvailable ? (
                 <Button
+                  fullWidth
                   variant="contained"
                   onClick={() => run('passkey', secure.withPasskey)}
                   disabled={Boolean(busy)}
@@ -156,36 +160,17 @@ export function SecureGate({ secure, purpose }) {
                     busy === 'passkey' ? (
                       <CircularProgress size={16} color="inherit" />
                     ) : (
-                      <Iconify icon="ic:round-vpn-key" />
+                      <Iconify icon="arcticons:fingerprint" />
                     )
                   }
-                  sx={{ alignSelf: 'flex-start' }}
                 >
                   {t('account.secure.passkey')}
                 </Button>
               ) : null}
 
-              {secure.methods.oauth.length ? (
-                <Stack direction="row" flexWrap="wrap" gap={1}>
-                  {secure.methods.oauth.map((provider) => (
-                    <Button
-                      key={provider}
-                      variant="outlined"
-                      onClick={() => secure.withOAuth(provider)}
-                      disabled={Boolean(busy)}
-                      startIcon={
-                        <Iconify icon={OAUTH_ICONS[provider] || 'eva:external-link-fill'} />
-                      }
-                    >
-                      {t('account.secure.oauth', { provider })}
-                    </Button>
-                  ))}
-                </Stack>
-              ) : null}
-
               {chosen ? (
                 <Stack spacing={1.5}>
-                  {secure.passkeyAvailable || secure.methods.oauth.length ? (
+                  {secure.passkeyAvailable ? (
                     <Typography variant="caption" color="text.secondary">
                       {t('account.secure.orCode')}
                     </Typography>
@@ -193,6 +178,7 @@ export function SecureGate({ secure, purpose }) {
                   {otpTargets.length > 1 ? (
                     <TextField
                       select
+                      fullWidth
                       size="small"
                       label={t('account.secure.sendTo')}
                       value={target}
@@ -200,7 +186,6 @@ export function SecureGate({ secure, purpose }) {
                         setTarget(Number(e.target.value));
                         setOtpSent(false);
                       }}
-                      sx={{ maxWidth: 320 }}
                     >
                       {otpTargets.map((item, index) => (
                         <MenuItem key={item.identifier} value={index} dir="ltr">
@@ -213,6 +198,7 @@ export function SecureGate({ secure, purpose }) {
                     <>
                       <UssoAltcha language={lang} onStateChange={onCaptcha} />
                       <Button
+                        fullWidth
                         variant="outlined"
                         disabled={Boolean(busy) || !captcha}
                         onClick={() =>
@@ -224,44 +210,42 @@ export function SecureGate({ secure, purpose }) {
                         startIcon={
                           busy === 'otp' ? <CircularProgress size={16} color="inherit" /> : null
                         }
-                        sx={{ alignSelf: 'flex-start' }}
                       >
                         {t('account.secure.sendCode', { target: chosen.identifier })}
                       </Button>
                     </>
                   ) : (
-                    <Stack
-                      direction={{ xs: 'column', sm: 'row' }}
-                      spacing={1.5}
-                      alignItems={{ sm: 'center' }}
-                    >
+                    <Stack spacing={1.5}>
                       <TextField
+                        fullWidth
                         size="small"
                         label={t('account.secure.code')}
                         value={code}
-                        onChange={(e) => setCode(e.target.value)}
+                        onChange={(e) => setCode(onlyDigits(e.target.value, 8))}
                         autoComplete="one-time-code"
                         inputProps={{ inputMode: 'numeric', dir: 'ltr' }}
-                        sx={{ maxWidth: 200 }}
                       />
-                      <Button
-                        variant="contained"
-                        disabled={Boolean(busy) || !code.trim()}
-                        onClick={() => run('verify', () => secure.verifyOtp({ ...chosen, code }))}
-                      >
-                        {busy === 'verify' ? t('actions.saving') : t('account.secure.verify')}
-                      </Button>
-                      <Button
-                        variant="text"
-                        size="small"
-                        onClick={() => {
-                          setOtpSent(false);
-                          setCode('');
-                          setCaptcha('');
-                        }}
-                      >
-                        {t('account.secure.resend')}
-                      </Button>
+                      <Stack direction="row" spacing={1.5}>
+                        <Button
+                          fullWidth
+                          variant="contained"
+                          disabled={Boolean(busy) || !code.trim()}
+                          onClick={() => run('verify', () => secure.verifyOtp({ ...chosen, code }))}
+                        >
+                          {busy === 'verify' ? t('actions.saving') : t('account.secure.verify')}
+                        </Button>
+                        <Button
+                          fullWidth
+                          variant="outlined"
+                          onClick={() => {
+                            setOtpSent(false);
+                            setCode('');
+                            setCaptcha('');
+                          }}
+                        >
+                          {t('account.secure.resend')}
+                        </Button>
+                      </Stack>
                     </Stack>
                   )}
                 </Stack>
