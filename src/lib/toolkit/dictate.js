@@ -103,3 +103,10 @@ export async function saveVocabulary(terms) {
   const { data } = await toolkitClient.put('/dictation/vocabulary', { terms });
   return data.terms || [];
 }
+
+export async function getDictationHistory(limit = 20) {
+  const { data } = await toolkitClient.get('/dictation/history', {
+    params: { limit },
+  });
+  return data || [];
+}
