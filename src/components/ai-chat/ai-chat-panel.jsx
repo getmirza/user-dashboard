@@ -21,6 +21,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import * as chatApi from 'src/lib/toolkit/chat';
 
 import { Iconify } from 'src/components/iconify';
+import { isFreeFallback, FreeFallbackBanner } from 'src/components/free-fallback-banner';
 
 // ----------------------------------------------------------------------
 
@@ -117,7 +118,14 @@ export function AiChatPanel({ open, onClose, context, onClearContext }) {
     const sorted = [...items].sort(
       (a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0)
     );
-    setMessages(sorted.map((m) => ({ role: m.role, content: m.content, uid: m.uid })));
+    setMessages(
+      sorted.map((m) => ({
+        role: m.role,
+        content: m.content,
+        uid: m.uid,
+        graceTier: isFreeFallback(m),
+      }))
+    );
   }, []);
 
   const openSession = useCallback(
@@ -191,6 +199,7 @@ export function AiChatPanel({ open, onClose, context, onClearContext }) {
               role: 'assistant',
               content: data.assistant_message.content,
               uid: data.assistant_message.uid,
+              graceTier: isFreeFallback(data.assistant_message) || isFreeFallback(data),
             },
           ]);
         }
@@ -206,6 +215,7 @@ export function AiChatPanel({ open, onClose, context, onClearContext }) {
               role: 'assistant',
               content: data.assistant_message.content,
               uid: data.assistant_message.uid,
+              graceTier: isFreeFallback(data.assistant_message) || isFreeFallback(data),
             },
           ]);
         }
@@ -363,8 +373,12 @@ export function AiChatPanel({ open, onClose, context, onClearContext }) {
     </Box>
   );
 
+  // Follows the latest assistant reply, so topping up clears it on the next answer.
+  const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant');
+
   const renderMessages = () => (
     <Box sx={{ flex: 1, overflow: 'auto', px: 2, py: 1.5 }}>
+      {lastAssistant?.graceTier && <FreeFallbackBanner sx={{ mb: 1.5 }} />}
       {messages.length === 0 && (
         <Box sx={{ textAlign: 'center', mt: 6, color: 'text.disabled' }}>
           <Iconify icon="solar:chat-round-dots-bold-duotone" width={44} sx={{ mb: 1.5 }} />

@@ -48,6 +48,7 @@ import { useAuthContext } from 'src/auth/hooks';
 import { FormHead } from 'src/auth/components/form-head';
 import { FormSocials } from 'src/auth/components/form-socials';
 import { FormDivider } from 'src/auth/components/form-divider';
+import { sanitizeRedirectUrl } from 'src/routes/utils/redirect';
 
 // ----------------------------------------------------------------------
 // This page is the login UI. USSO is only the auth backend:
@@ -200,10 +201,10 @@ export function SignInView() {
   const autoPasskeyTriedRef = useRef(false);
   const pendingWebAuthnAbortRef = useRef(null);
 
-  const returnTo = useMemo(
-    () => searchParams.get('returnTo') || paths.dashboard.root,
-    [searchParams]
-  );
+  const returnTo = useMemo(() => {
+    const explicit = searchParams.get('returnTo') || searchParams.get('redirect_to');
+    return sanitizeRedirectUrl(explicit, paths.dashboard.root);
+  }, [searchParams]);
 
   const socialProviders = authConfig.socialProviders;
   const canPassword = authConfig.canPassword;
@@ -238,7 +239,11 @@ export function SignInView() {
     markPasskeyOnDevice();
     await checkUserSession?.();
     toast.success(t.success);
-    router.replace(returnTo);
+    if (returnTo.startsWith('http://') || returnTo.startsWith('https://')) {
+      window.location.href = returnTo;
+    } else {
+      router.replace(returnTo);
+    }
   }, [checkUserSession, router, returnTo, t.success]);
 
   /** Challenge from backend → browser get() (fingerprint). Same path as the button. */
@@ -349,7 +354,11 @@ export function SignInView() {
         if (handoffCode) await ussoRedeemOAuthHandoff(handoffCode);
         await checkUserSession?.();
         toast.success(t.success);
-        router.replace(returnTo);
+        if (returnTo.startsWith('http://') || returnTo.startsWith('https://')) {
+          window.location.href = returnTo;
+        } else {
+          router.replace(returnTo);
+        }
       } catch (err) {
         showRequestError(err, t.failed);
         const clean = new URLSearchParams();
@@ -517,12 +526,13 @@ export function SignInView() {
       });
       await checkUserSession?.();
       toast.success(t.success);
-      router.replace(returnTo);
+      if (returnTo.startsWith('http://') || returnTo.startsWith('https://')) {
+        window.location.href = returnTo;
+      } else {
+        router.replace(returnTo);
+      }
     } catch (err) {
-      showRequestError(
-        err,
-        err?.code === 'verification_required' ? t.verificationHint : t.failed
-      );
+      showRequestError(err, err?.code === 'verification_required' ? t.verificationHint : t.failed);
       setCaptchaOk(false);
       setCaptchaPayload('');
       setStep(1);

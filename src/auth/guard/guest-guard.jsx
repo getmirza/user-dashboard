@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'src/routes/hooks';
 
 import { CONFIG } from 'src/global-config';
 import { refreshAccessTokenOnce } from 'src/lib/http/refresh';
+import { isSafeRedirectUrl } from 'src/routes/utils/redirect';
 
 import { SplashScreen } from 'src/components/loading-screen';
 
@@ -21,7 +22,8 @@ export function GuestGuard({ children }) {
 
   const { loading, authenticated, checkUserSession } = useAuthContext();
 
-  const returnTo = searchParams.get('returnTo') ?? CONFIG.auth.redirectPath;
+  const rawTarget = searchParams.get('returnTo') ?? searchParams.get('redirect_to');
+  const returnTo = isSafeRedirectUrl(rawTarget) ? rawTarget : CONFIG.auth.redirectPath;
 
   const [isChecking, setIsChecking] = useState(true);
   const triedRefresh = useRef(false);
@@ -33,7 +35,11 @@ export function GuestGuard({ children }) {
       }
 
       if (authenticated) {
-        router.replace(returnTo);
+        if (returnTo.startsWith('http://') || returnTo.startsWith('https://')) {
+          window.location.href = returnTo;
+        } else {
+          router.replace(returnTo);
+        }
         return;
       }
 

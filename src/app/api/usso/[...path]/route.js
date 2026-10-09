@@ -18,7 +18,7 @@ const ALLOWED_PREFIXES = [
   'users/',
   'identifiers/',
 ];
-const ALLOWED_EXACT_PATHS = ['tenants/config'];
+const ALLOWED_EXACT_PATHS = ['tenants/config', 'oauth/consent', 'oauth/consent-info'];
 
 function ussoBase() {
   return (
@@ -32,6 +32,10 @@ function isAllowedPath(path) {
   const clean = String(path || '').replace(/\/+$/, '');
   if (ALLOWED_EXACT_PATHS.includes(clean)) return true;
   return ALLOWED_PREFIXES.some((prefix) => path === prefix.slice(0, -1) || path.startsWith(prefix));
+}
+
+function isOAuthPath(path) {
+  return String(path || '').startsWith('oauth/');
 }
 
 /** USSO redirects `/me/` → `/me`; avoid trailing slashes on the upstream URL. */
@@ -198,7 +202,8 @@ async function proxy(request, context) {
   try {
     upstream = await fetch(targetUrl, init);
     // Follow one same-host redirect (e.g. trailing-slash) without dropping cookies.
-    if ([301, 302, 307, 308].includes(upstream.status)) {
+    // OAuth redirects (consent → client redirect_uri) belong to the browser.
+    if (!isOAuthPath(path) && [301, 302, 307, 308].includes(upstream.status)) {
       const location = upstream.headers.get('location');
       if (location) {
         const nextUrl = new URL(location, targetUrl);
@@ -258,6 +263,13 @@ async function proxy(request, context) {
       'content-type': contentTypeOut,
     },
   });
+
+  // Native form POST to oauth/consent: the browser follows this Location,
+  // including custom app schemes such as `ir.getmirza.flow:/oauth?code=…`.
+  const location = upstream.headers.get('location');
+  if (location && isOAuthPath(path) && upstream.status >= 300 && upstream.status < 400) {
+    response.headers.set('location', new URL(location, targetUrl).toString());
+  }
 
   const retryAfter = upstream.headers.get('retry-after');
   if (retryAfter) response.headers.set('retry-after', retryAfter);

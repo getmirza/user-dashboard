@@ -50,6 +50,8 @@ export const paths = {
     billingHistory: `${ROOTS.DASHBOARD}/account/billing/history`,
     settings: `${ROOTS.DASHBOARD}/account/settings`,
   },
+  // Public pricing page
+  pricing: '/pricing',
   // Brand kit — public reference for Mirza's colour, type, and voice
   brand: '/brand',
   legal: {

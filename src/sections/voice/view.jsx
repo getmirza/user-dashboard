@@ -16,6 +16,7 @@ import * as transcribeApi from 'src/lib/toolkit/transcribe';
 
 import { Iconify } from 'src/components/iconify';
 import { MarkdownRenderer } from 'src/components/markdown/markdown-renderer';
+import { isFreeFallback, FreeFallbackBanner } from 'src/components/free-fallback-banner';
 
 // ----------------------------------------------------------------------
 
@@ -39,6 +40,7 @@ export function VoiceView() {
   const [status, setStatus] = useState('idle');
   const [result, setResult] = useState('');
   const [taskUid, setTaskUid] = useState(null);
+  const [graceTier, setGraceTier] = useState(false);
   const [error, setError] = useState(null);
 
   const onPick = (e) => {
@@ -49,6 +51,7 @@ export function VoiceView() {
       setError(null);
       setStatus('idle');
       setTaskUid(null);
+      setGraceTier(false);
     }
   };
 
@@ -66,6 +69,7 @@ export function VoiceView() {
         throw new Error(done.task_report || 'Transcription failed');
       }
       setResult(extractTranscript(done) || '_نتیجه‌ای برنگشت_');
+      setGraceTier(isFreeFallback(done));
       setStatus('done');
       toast.success('رونویسی کامل شد');
     } catch (err) {
@@ -129,6 +133,8 @@ export function VoiceView() {
           </Alert>
         )}
       </Paper>
+
+      {result && graceTier && <FreeFallbackBanner sx={{ mt: 3 }} />}
 
       {result && (
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, mt: 3 }}>

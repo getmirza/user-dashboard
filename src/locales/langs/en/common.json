@@ -646,6 +646,10 @@
       "source": "Values come from src/theme/brand.js. The logo ramp is read from the gradient stops declared in public/brand/mirza-mark.svg; neutrals, semantics, and the type scale are read from the live theme, so this page updates when the theme does."
     }
   },
+  "freeFallback": {
+    "notice": "You are on the free (grace) tier: your credit has run out, so processing is slower and quality is limited. Top up for instant, higher-quality results.",
+    "topUp": "Top up"
+  },
   "identity": {
     "unverified": "Your identity is not verified. Complete this step before trading.",
     "verifyCta": "Verify identity"
@@ -747,6 +751,96 @@
         "transcription": "Speech to text",
         "image": "Generate image"
       }
+    }
+  },
+  "pricingPage": {
+    "meta": {
+      "title": "Pricing | Mirza",
+      "description": "Mirza coin rates: speech to text, image and PDF text extraction, link summaries and chat. Coin calculator and packages."
+    },
+    "overline": "Pricing",
+    "title": "What exactly does one coin buy?",
+    "subtitle": "Rates are simple and fixed. Work out the cost before you send a file.",
+    "rates": {
+      "title": "Coin conversion table",
+      "service": "Service",
+      "rate": "Rate",
+      "example": "Example",
+      "stt": {
+        "name": "Speech to text",
+        "rate": "1.2 coins per minute",
+        "example": "5-minute voice note = 6 coins"
+      },
+      "ocr": {
+        "name": "Text from image / PDF",
+        "rate": "1.2 coins per page",
+        "example": "10-page handout = 12 coins"
+      },
+      "link": {
+        "name": "Web / YouTube link summary",
+        "rate": "1.2 coins per link",
+        "example": "3 links = 4 coins"
+      },
+      "chat": {
+        "name": "Text chat (AI Chat)",
+        "rate": "Under 1 coin per short chat",
+        "example": "Depends on text length and model"
+      }
+    },
+    "calculator": {
+      "title": "Coin calculator",
+      "subtitle": "Pick the job and the amount to see the coins you need.",
+      "kind": "Job type",
+      "kinds": {
+        "stt": "Audio (minutes)",
+        "ocr": "Image / PDF (pages)",
+        "link": "Links (count)"
+      },
+      "amount": "Amount",
+      "units": {
+        "stt": "minutes",
+        "ocr": "pages",
+        "link": "links"
+      },
+      "result": "Coins needed",
+      "coins": "{{count}} coins",
+      "note": "Estimate rounded up; the final cost can differ slightly."
+    },
+    "packages": {
+      "title": "Coin packages",
+      "subtitle": "Buy a package once and use it whenever you like."
+    },
+    "postpaid": {
+      "title": "Postpaid headroom",
+      "body": "If your prepaid coins run out, you can keep working up to your credit limit (headroom). Usage is billed afterwards on a periodic invoice and reduces your remaining headroom. If you have an overdue invoice, you cannot use credit until you pay it."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "expire": {
+        "q": "Do coins expire?",
+        "a": "No. Prepaid coins stay in your account until you use them. If a package has a validity period, it is shown on the package card."
+      },
+      "refund": {
+        "q": "What if processing fails?",
+        "a": "A failed request is not charged. If something looks wrong, write to support@getmirza.ir."
+      },
+      "fallback": {
+        "q": "What if I run out of coins?",
+        "a": "If your account has postpaid headroom, you keep working. Otherwise processing moves to the free tier (slower, limited quality) until you top up."
+      },
+      "estimate": {
+        "q": "Can I see the cost before processing?",
+        "a": "Yes. For audio and video the bot shows the file duration and a coin estimate right away. The calculator above does the same math."
+      },
+      "chat": {
+        "q": "How much does text chat cost?",
+        "a": "Usually under one coin per short chat. Longer jobs such as summaries or translation depend on text size."
+      }
+    },
+    "cta": {
+      "buy": "Buy coins",
+      "start": "Get started",
+      "bot": "Open the bot"
     }
   }
 }

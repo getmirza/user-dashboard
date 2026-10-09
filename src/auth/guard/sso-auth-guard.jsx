@@ -51,7 +51,8 @@ export function SSOAuthGuard({ children }) {
         setIsChecking(false);
         return;
       }
-      const returnTo = pathname || paths.dashboard.root;
+      // Keep the query: OAuth consent needs its client/state params after sign-in.
+      const returnTo = pathname ? `${pathname}${window.location.search}` : paths.dashboard.root;
       const query = new URLSearchParams({ returnTo }).toString();
       router.replace(`${paths.auth.signIn}/?${query}`);
     };
