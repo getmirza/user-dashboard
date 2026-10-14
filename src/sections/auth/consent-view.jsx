@@ -30,7 +30,7 @@ import { FormHead } from 'src/auth/components/form-head';
 // the client redirect_uri (often a custom app scheme such as mirza-flow's).
 // ----------------------------------------------------------------------
 
-const SCOPE_ICON = {
+export const SCOPE_ICON = {
   openid: 'solar:user-id-bold',
   profile: 'solar:user-rounded-bold',
   read: 'solar:eye-bold',
@@ -84,6 +84,8 @@ const COPY = {
     submitted: 'Returning to the app… If the app did not open, you can close this page.',
   },
 };
+
+export const SCOPE_LABELS = { fa: COPY.fa.scopes, en: COPY.en.scopes };
 
 /** USSO sends `state` only inside redirect_uri; accept a top-level one too. */
 function resolveState(searchParams) {
