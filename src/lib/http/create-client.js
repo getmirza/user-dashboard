@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 import { redirectToSignIn, refreshAccessTokenOnce } from './refresh';
+import { newTraceId, isSameOrigin, TRACE_ID_HEADER } from '../trace';
 
 // ----------------------------------------------------------------------
 
@@ -36,6 +37,14 @@ export function createClient({ baseURL, loginUrl } = {}) {
     }
     if (config.data instanceof FormData) {
       delete config.headers['Content-Type'];
+    }
+    // Same-origin only: a custom header on a cross-origin call would trigger CORS preflight.
+    if (
+      config.headers &&
+      typeof window !== 'undefined' &&
+      isSameOrigin(`${config.baseURL ?? ''}${config.url ?? ''}`, window.location.origin)
+    ) {
+      config.headers[TRACE_ID_HEADER] = config.headers[TRACE_ID_HEADER] || newTraceId();
     }
     return config;
   });

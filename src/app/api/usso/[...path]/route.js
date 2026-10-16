@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { CONFIG } from 'src/global-config';
+import { resolveTraceId, TRACE_ID_HEADER } from 'src/lib/trace';
 
 // ----------------------------------------------------------------------
 // Same-origin BFF proxy → USSO (no CORS on sso.getmirza.ir).
@@ -172,6 +173,8 @@ async function proxy(request, context) {
   const browserOrigin = resolveBrowserOrigin(request);
   const ip = clientIp(request);
 
+  const traceId = resolveTraceId(request.headers.get(TRACE_ID_HEADER));
+  headers.set(TRACE_ID_HEADER, traceId);
   if (accept) headers.set('accept', accept);
   else headers.set('accept', 'application/json');
   if (contentType) headers.set('content-type', contentType);
@@ -271,6 +274,7 @@ async function proxy(request, context) {
     response.headers.set('location', new URL(location, targetUrl).toString());
   }
 
+  response.headers.set(TRACE_ID_HEADER, traceId);
   const retryAfter = upstream.headers.get('retry-after');
   if (retryAfter) response.headers.set('retry-after', retryAfter);
 
