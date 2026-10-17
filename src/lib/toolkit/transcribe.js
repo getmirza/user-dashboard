@@ -22,3 +22,15 @@ export async function getTranscribeTask(uid) {
 export async function waitForTranscribe(uid, options) {
   return pollTask(`/transcribes/${uid}`, options);
 }
+
+export async function listRealtimeSessions({ offset = 0, limit = 20 } = {}) {
+  const { data } = await toolkitClient.get('/transcribes/realtime', {
+    params: { offset, limit },
+  });
+  return data;
+}
+
+export async function getRealtimeSession(uid) {
+  const { data } = await toolkitClient.get(`/transcribes/realtime/${encodeURIComponent(uid)}`);
+  return data;
+}

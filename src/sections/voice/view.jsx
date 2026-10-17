@@ -18,6 +18,8 @@ import { Iconify } from 'src/components/iconify';
 import { MarkdownRenderer } from 'src/components/markdown/markdown-renderer';
 import { isFreeFallback, FreeFallbackBanner } from 'src/components/free-fallback-banner';
 
+import { RealtimeSessionsSection } from './realtime-sessions-section';
+
 // ----------------------------------------------------------------------
 
 function extractTranscript(task) {
@@ -151,6 +153,8 @@ export function VoiceView() {
           <MarkdownRenderer content={result} />
         </Paper>
       )}
+
+      <RealtimeSessionsSection />
     </DashboardContent>
   );
 }
