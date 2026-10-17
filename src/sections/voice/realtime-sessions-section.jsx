@@ -69,7 +69,6 @@ function SessionDetail({ session }) {
 
       {session.audio_url ? (
         <Box sx={{ mt: 2 }}>
-          {/* eslint-disable-next-line jsx-a11y/media-has-caption -- the transcript below is the text alternative */}
           <audio
             controls
             preload="metadata"

@@ -4,8 +4,8 @@ import { test, expect } from 'bun:test';
 import {
   previewText,
   formatDuration,
-  formatSessionDate,
   sessionFilename,
+  formatSessionDate,
 } from './realtime-sessions';
 
 test('formatDuration shows minutes and seconds with Persian digits', () => {
