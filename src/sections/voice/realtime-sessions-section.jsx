@@ -111,11 +111,7 @@ function SessionDetail({ session }) {
         </Button>
       </Stack>
 
-      <Typography
-        variant="body1"
-        dir="auto"
-        sx={{ mt: 2, whiteSpace: 'pre-wrap', lineHeight: 2 }}
-      >
+      <Typography variant="body1" dir="auto" sx={{ mt: 2, whiteSpace: 'pre-wrap', lineHeight: 2 }}>
         {session.text || 'متنی برای این جلسه ثبت نشده است.'}
       </Typography>
     </Paper>
@@ -216,8 +212,8 @@ export function RealtimeSessionsSection() {
 
       {!loading && !listError && items.length === 0 && (
         <Typography variant="body2" color="text.secondary">
-          هنوز جلسه‌ای ضبط نشده است. با افزونه کروم میرزا یک جلسه را زنده رونویسی کنید تا اینجا
-          ظاهر شود.
+          هنوز جلسه‌ای ضبط نشده است. با افزونه کروم میرزا یک جلسه را زنده رونویسی کنید تا اینجا ظاهر
+          شود.
         </Typography>
       )}
 
@@ -225,7 +221,11 @@ export function RealtimeSessionsSection() {
         <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
             {items.map((item) => (
-              <Box component="li" key={item.uid} sx={{ '&:not(:last-of-type)': { borderBlockEnd: 1, borderColor: 'divider' } }}>
+              <Box
+                component="li"
+                key={item.uid}
+                sx={{ '&:not(:last-of-type)': { borderBlockEnd: 1, borderColor: 'divider' } }}
+              >
                 <ListItemButton
                   selected={item.uid === taskUid}
                   aria-current={item.uid === taskUid ? 'true' : undefined}
