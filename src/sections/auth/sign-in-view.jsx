@@ -20,6 +20,7 @@ import { onlyDigits, toEnglishDigits } from 'src/utils/digits';
 
 import { CONFIG } from 'src/global-config';
 import { DirectionToggle } from 'src/layouts/components/direction-toggle';
+import { createHandoffGuard } from 'src/lib/usso/handoff-guard';
 import { isWebAuthnAvailable, getPasskeyAssertion } from 'src/lib/usso/webauthn';
 import {
   hasPasskeyOnDevice,
@@ -175,6 +176,7 @@ export function SignInView() {
   const searchParams = useSearchParams();
   const settings = useSettingsContext();
   const { checkUserSession } = useAuthContext();
+  const handoffGuardRef = useRef(createHandoffGuard());
 
   const isFa = settings.state?.lang === 'fa' || settings.state?.direction === 'rtl';
   const lang = isFa ? 'fa' : 'en';
@@ -348,6 +350,8 @@ export function SignInView() {
     const tokenFromQuery =
       searchParams.get('access_token') || searchParams.get('token') || searchParams.get('jwt');
     if (!handoffCode && !tokenFromQuery) return;
+    // Handoff codes are single-use: a re-run of this effect must not redeem again.
+    if (handoffCode && !handoffGuardRef.current.claim(handoffCode)) return;
 
     (async () => {
       try {
