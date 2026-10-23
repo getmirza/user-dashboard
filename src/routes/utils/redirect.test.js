@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-unresolved -- bun's built-in test runner
 import { it, expect, describe } from 'bun:test';
 
 import { isSafeRedirectUrl, sanitizeRedirectUrl } from './redirect';
