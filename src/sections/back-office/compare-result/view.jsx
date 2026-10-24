@@ -120,9 +120,7 @@ export function CompareResultView() {
       .catch((err) => {
         setResults(null);
         setResultsError(
-          err?.response?.status === 409
-            ? 'still_blind'
-            : err.friendlyMessage || 'نتایج خوانده نشد'
+          err?.response?.status === 409 ? 'still_blind' : err.friendlyMessage || 'نتایج خوانده نشد'
         );
       });
   }, [me, view, batch]);
@@ -158,15 +156,16 @@ export function CompareResultView() {
 
   const handleSaved = (judgment) => {
     setPairCache((c) => ({ ...c, [judgment.pair]: { ...c[judgment.pair], judgment } }));
-    setDetail((d) =>
-      d && {
-        ...d,
-        texts: d.texts.map((t) =>
-          t.sid === judgment.sid && !t.judged.includes(judgment.pair)
-            ? { ...t, judged: [...t.judged, judgment.pair] }
-            : t
-        ),
-      }
+    setDetail(
+      (d) =>
+        d && {
+          ...d,
+          texts: d.texts.map((t) =>
+            t.sid === judgment.sid && !t.judged.includes(judgment.pair)
+              ? { ...t, judged: [...t.judged, judgment.pair] }
+              : t
+          ),
+        }
     );
   };
 
@@ -214,7 +213,8 @@ export function CompareResultView() {
         <Stack spacing={2}>
           <Alert severity="info">
             نتایج فقط بعد از «پایان داوری و نمایش نتایج» یا کامل شدن همهٔ جفت‌ها نشان داده می‌شود
-            {detail && `. داوری‌شده: ${faNumber(detail.texts.reduce((n, t) => n + t.judged.length, 0))} از ${faNumber(detail.texts.reduce((n, t) => n + t.pairs.length, 0))}`}
+            {detail &&
+              `. داوری‌شده: ${faNumber(detail.texts.reduce((n, t) => n + t.judged.length, 0))} از ${faNumber(detail.texts.reduce((n, t) => n + t.pairs.length, 0))}`}
             .
           </Alert>
           <Stack direction="row" spacing={1}>
@@ -278,7 +278,11 @@ export function CompareResultView() {
               action={
                 <Stack direction="row" spacing={1}>
                   {nextTextSid && (
-                    <Button color="inherit" size="small" onClick={() => go({ batch, sid: nextTextSid })}>
+                    <Button
+                      color="inherit"
+                      size="small"
+                      onClick={() => go({ batch, sid: nextTextSid })}
+                    >
                       متن بعدی
                     </Button>
                   )}
@@ -336,8 +340,8 @@ export function CompareResultView() {
         <DialogTitle>پایان داوری و نمایش نتایج</DialogTitle>
         <DialogContent>
           <Typography>
-            با تأیید، نام سیستم‌های دستهٔ «{batch}» باز می‌شود و از این به بعد نتایج و خروجی JSON نام
-            سیستم‌ها را نشان می‌دهند. این کار برگشت‌پذیر نیست. جفت‌های داوری‌نشده به‌عنوان
+            با تأیید، نام سیستم‌های دستهٔ «{batch}» باز می‌شود و از این به بعد نتایج و خروجی JSON
+            نام سیستم‌ها را نشان می‌دهند. این کار برگشت‌پذیر نیست. جفت‌های داوری‌نشده به‌عنوان
             «داوری‌نشده» ثبت می‌شوند.
           </Typography>
         </DialogContent>

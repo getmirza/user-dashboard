@@ -39,7 +39,16 @@ const sysCell = { fontFamily: 'monospace', direction: 'ltr', textAlign: 'left' }
 
 export function ResultsView({ results, onBack }) {
   const [exporting, setExporting] = useState(false);
-  const { systems, record, h2h, families, by_family: byFamily, dimensions, rows, unscored } = results;
+  const {
+    systems,
+    record,
+    h2h,
+    families,
+    by_family: byFamily,
+    dimensions,
+    rows,
+    unscored,
+  } = results;
   const labelOf = (s) => results.system_labels?.[s] || s;
 
   const handleExport = async () => {
@@ -104,7 +113,10 @@ export function ResultsView({ results, onBack }) {
               {systems.map((s) => (
                 <TableRow key={s}>
                   <TableCell sx={sysCell}>
-                    {s} <Typography component="span" variant="caption" color="text.secondary">({labelOf(s)})</Typography>
+                    {s}{' '}
+                    <Typography component="span" variant="caption" color="text.secondary">
+                      ({labelOf(s)})
+                    </Typography>
                   </TableCell>
                   <TableCell align="center">{faNumber(record[s].win)}</TableCell>
                   <TableCell align="center">{faNumber(record[s].loss)}</TableCell>
@@ -222,7 +234,9 @@ export function ResultsView({ results, onBack }) {
                   <TableCell sx={sysCell}>{r.B}</TableCell>
                   <TableCell>{verdictLabel(r.verdict)}</TableCell>
                   <TableCell>{r.dimension ? dimensionLabel(r.dimension) : '—'}</TableCell>
-                  <TableCell sx={{ maxWidth: 360, whiteSpace: 'pre-wrap' }}>{r.reason || '—'}</TableCell>
+                  <TableCell sx={{ maxWidth: 360, whiteSpace: 'pre-wrap' }}>
+                    {r.reason || '—'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -97,8 +97,14 @@ export function SourcePanel({ source, confirmed, onConfirm }) {
   }
 
   return (
-    <Accordion variant="outlined" disableGutters sx={{ borderRadius: 2, '&:before': { display: 'none' } }}>
-      <AccordionSummary expandIcon={<Iconify icon="eva:arrow-ios-downward-fill" />}>{header}</AccordionSummary>
+    <Accordion
+      variant="outlined"
+      disableGutters
+      sx={{ borderRadius: 2, '&:before': { display: 'none' } }}
+    >
+      <AccordionSummary expandIcon={<Iconify icon="eva:arrow-ios-downward-fill" />}>
+        {header}
+      </AccordionSummary>
       <AccordionDetails>{body}</AccordionDetails>
     </Accordion>
   );

@@ -69,7 +69,13 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
 
   return (
     <Stack spacing={2}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        flexWrap="wrap"
+        gap={1}
+      >
         <Typography variant="h6">دسته‌ها</Typography>
         <Button
           variant="outlined"
@@ -80,7 +86,13 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
         >
           ورود دسته از فایل (bundle.json)
         </Button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={handleFile} />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={handleFile}
+        />
       </Stack>
 
       {importing && <LinearProgress />}
@@ -88,8 +100,8 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
       {batches.length === 0 && (
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
           <Typography color="text.secondary">
-            هنوز دسته‌ای وارد نشده است. فایل bundle.json را از پوشهٔ lab (خروجی export_batch.py) وارد
-            کنید.
+            هنوز دسته‌ای وارد نشده است. فایل bundle.json را از پوشهٔ lab (خروجی export_batch.py)
+            وارد کنید.
           </Typography>
         </Paper>
       )}
@@ -98,7 +110,11 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
         const pct = b.n_pairs ? Math.round((100 * b.judged) / b.n_pairs) : 0;
         return (
           <Paper key={b.batch} variant="outlined" sx={{ p: 2.5, borderRadius: 2 }}>
-            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={2}
+              alignItems={{ sm: 'center' }}
+            >
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
                   <Typography variant="subtitle1">{b.batch}</Typography>

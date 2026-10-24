@@ -76,7 +76,17 @@ function ScoreRow({ label, value, onChange }) {
  * One blinded pair: A and B side by side, then the verdict form.
  * `pair` is the API payload ({pair, sid, A, B, judgment}).
  */
-export function PairJudge({ batch, pair, index, total, onSaved, onPrev, onNext, hasPrev, hasNext }) {
+export function PairJudge({
+  batch,
+  pair,
+  index,
+  total,
+  onSaved,
+  onPrev,
+  onNext,
+  hasPrev,
+  hasNext,
+}) {
   const [form, setForm] = useState(() => fromJudgment(pair.judgment));
   const [saving, setSaving] = useState(false);
 
@@ -197,7 +207,11 @@ export function PairJudge({ batch, pair, index, total, onSaved, onPrev, onNext, 
               <Typography variant="subtitle2">نمره‌های اختیاری (۱ تا ۵)</Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} divider={<Divider flexItem />}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={3}
+                divider={<Divider flexItem />}
+              >
                 {['A', 'B'].map((side) => (
                   <Stack key={side} spacing={1} sx={{ flex: 1 }}>
                     <Typography variant="subtitle2" dir="ltr" align="left">

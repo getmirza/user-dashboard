@@ -84,8 +84,8 @@ export function TextList({ detail, onBack, onPick, onFinish, onResults }) {
       </Stack>
       {!detail.revealed && !detail.complete && (
         <Typography variant="caption" color="text.secondary">
-          با «پایان داوری» نام سیستم‌ها باز می‌شود و برگشت‌پذیر نیست. تا آن وقت می‌توانید هر داوری را
-          تغییر دهید.
+          با «پایان داوری» نام سیستم‌ها باز می‌شود و برگشت‌پذیر نیست. تا آن وقت می‌توانید هر داوری
+          را تغییر دهید.
         </Typography>
       )}
     </Stack>

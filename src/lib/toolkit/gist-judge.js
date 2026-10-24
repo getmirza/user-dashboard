@@ -51,22 +51,16 @@ export async function saveJudgment(batch, pair, judgment) {
 }
 
 export async function revealBatch(batch) {
-  const { data } = await toolkitClient.post(
-    `${BASE}/batches/${encodeURIComponent(batch)}/reveal`
-  );
+  const { data } = await toolkitClient.post(`${BASE}/batches/${encodeURIComponent(batch)}/reveal`);
   return data;
 }
 
 export async function getResults(batch) {
-  const { data } = await toolkitClient.get(
-    `${BASE}/batches/${encodeURIComponent(batch)}/results`
-  );
+  const { data } = await toolkitClient.get(`${BASE}/batches/${encodeURIComponent(batch)}/results`);
   return data;
 }
 
 export async function exportJudgments(batch) {
-  const { data } = await toolkitClient.get(
-    `${BASE}/batches/${encodeURIComponent(batch)}/export`
-  );
+  const { data } = await toolkitClient.get(`${BASE}/batches/${encodeURIComponent(batch)}/export`);
   return data;
 }
