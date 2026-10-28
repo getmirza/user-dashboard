@@ -4,6 +4,7 @@ const ROOTS = {
   AUTH: '/auth',
   DASHBOARD: '/dashboard',
   SHARE: '/share',
+  BACK_OFFICE: '/back-office',
 };
 
 // ----------------------------------------------------------------------
@@ -49,6 +50,11 @@ export const paths = {
     billingCheckout: `${ROOTS.DASHBOARD}/account/billing/checkout`,
     billingHistory: `${ROOTS.DASHBOARD}/account/billing/history`,
     settings: `${ROOTS.DASHBOARD}/account/settings`,
+  },
+  // Back-office (admin-only tools)
+  backOffice: {
+    root: ROOTS.BACK_OFFICE,
+    compareResult: `${ROOTS.BACK_OFFICE}/compare-result`,
   },
   // Public pricing page
   pricing: '/pricing',
