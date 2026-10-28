@@ -26,6 +26,9 @@ const FAMILIES = {
   meeting: 'جلسه',
   argumentative: 'استدلالی',
   persian_news: 'خبر فارسی',
+  persian_feature: 'گزارش و تحلیل فارسی',
+  persian_wiki: 'مقالهٔ توضیحی فارسی',
+  persian_story: 'داستان فارسی',
 };
 
 const LANGS = { fa: 'فارسی', en: 'انگلیسی' };
