@@ -3,10 +3,10 @@
 import { useRef, useState, useEffect } from 'react';
 
 import { useRouter, useSearchParams } from 'src/routes/hooks';
+import { isSafeRedirectUrl } from 'src/routes/utils/redirect';
 
 import { CONFIG } from 'src/global-config';
 import { refreshAccessTokenOnce } from 'src/lib/http/refresh';
-import { isSafeRedirectUrl } from 'src/routes/utils/redirect';
 
 import { SplashScreen } from 'src/components/loading-screen';
 

@@ -1,4 +1,5 @@
 import { paths } from 'src/routes/paths';
+
 import { BALE_BOT_URL, TELEGRAM_BOT_URL } from 'src/bot-links';
 
 import packageJson from '../package.json';
