@@ -43,3 +43,7 @@ sessions/
 tmp/
 temp/
 
+
+# playwright
+test-results/
+playwright-report/

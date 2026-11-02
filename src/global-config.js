@@ -1,4 +1,5 @@
 import { paths } from 'src/routes/paths';
+import { BALE_BOT_URL, TELEGRAM_BOT_URL } from 'src/bot-links';
 
 import packageJson from '../package.json';
 
@@ -36,8 +37,9 @@ export const CONFIG = {
   ipgBase: process.env.NEXT_PUBLIC_IPG_API_BASE ?? 'https://getmirza.ir/api/crypto/v1',
   cryptoApiBase: process.env.NEXT_PUBLIC_CRYPTO_API_BASE ?? 'https://getmirza.ir/api/crypto/v1',
   viewerUrl: process.env.NEXT_PUBLIC_VIEWER_URL ?? 'https://getmirza.ir/view',
-  telegramBotUrl: process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL ?? 'https://t.me/mahdikiani',
-  baleBotUrl: process.env.NEXT_PUBLIC_BALE_BOT_URL ?? 'https://ble.ir/mirzabenevis_bot',
+  // Empty build args fall back to the official bots (|| not ??).
+  telegramBotUrl: process.env.NEXT_PUBLIC_TELEGRAM_BOT_URL || TELEGRAM_BOT_URL,
+  baleBotUrl: process.env.NEXT_PUBLIC_BALE_BOT_URL || BALE_BOT_URL,
   shortenerUrl: process.env.NEXT_PUBLIC_SHORTENER_URL ?? 'https://uln.me',
   assetsDir: process.env.NEXT_PUBLIC_ASSETS_DIR ?? '',
   isStaticExport: JSON.parse(process.env.BUILD_STATIC_EXPORT ?? 'false'),

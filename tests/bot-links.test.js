@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect, test, describe } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 
-import { BOT_USERNAMES, TELEGRAM_BOT_URL, BALE_BOT_URL } from '../src/config/bots';
+import { BOT_USERNAMES, TELEGRAM_BOT_URL, BALE_BOT_URL } from '../src/bot-links';
 
 const ROOT = join(import.meta.dir, '..');
 
@@ -47,10 +47,10 @@ describe('official bot links', () => {
     expect(wrong).toEqual([]);
   });
 
-  test('the deploy build does not override the bot link', () => {
+  test.each(['TELEGRAM', 'BALE'])('the deploy build does not override the %s bot link', (bot) => {
     // A build arg with a value here silently wins over the code default.
     const dockerfile = readFileSync(join(ROOT, 'Dockerfile'), 'utf8');
-    const arg = dockerfile.match(/^ARG NEXT_PUBLIC_TELEGRAM_BOT_URL=(.*)$/m);
+    const arg = dockerfile.match(new RegExp(`^ARG NEXT_PUBLIC_${bot}_BOT_URL=(.*)$`, 'm'));
     expect(arg?.[1]?.trim() ?? '').toBe('');
   });
 });

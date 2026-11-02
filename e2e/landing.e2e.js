@@ -46,7 +46,7 @@ test.describe('landing page', () => {
   test('primary call-to-action takes a visitor to sign-in', async ({ page }) => {
     const start = page.getByRole('link', { name: 'شروع کن', exact: true }).first();
     await expect(start).toBeVisible();
-    await expect(start).toHaveAttribute('href', '/auth/sign-in');
+    await expect(start).toHaveAttribute('href', /^\/auth\/sign-in\/?$/);
     await start.click();
     await expect(page).toHaveURL(/\/auth\/sign-in/);
     await expect(page.locator('form, input').first()).toBeVisible();

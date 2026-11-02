@@ -1,0 +1,46 @@
+name: test
+
+# Runs before merge: lint, format, bot-link guard, and the landing journey
+# in a real browser against a production build of this branch.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run fm:check
+      - run: bun run test
+
+  landing-journey:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    env:
+      CI: '1'
+      BASE_URL: http://127.0.0.1:3033
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Start the site and wait for it
+        run: |
+          bun run start > next.log 2>&1 &
+          for i in $(seq 1 60); do node -e "fetch(process.env.BASE_URL).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))" && exit 0; sleep 2; done
+          cat next.log; exit 1
+      - run: bun run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
