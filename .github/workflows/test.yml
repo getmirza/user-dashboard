@@ -22,7 +22,6 @@ jobs:
 
   landing-journey:
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.64.1-noble
     env:
       CI: '1'
       BASE_URL: http://127.0.0.1:3033
@@ -32,6 +31,7 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
       - run: bun run build
       - name: Start the site and wait for it
         run: |
