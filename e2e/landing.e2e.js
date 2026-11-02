@@ -18,6 +18,10 @@ test.describe('landing page', () => {
   });
 
   test('every Telegram link opens the Mirza bot', async ({ page }) => {
+    // The page draws its links in the browser; wait for them, then reach the footer.
+    await expect(page.getByRole('link', { name: 'شروع با ربات تلگرام' }).first()).toBeVisible();
+    await page.keyboard.press('End');
+    await page.waitForLoadState('networkidle');
     const hrefs = await page.locator('a[href]').evaluateAll((els) => els.map((a) => a.getAttribute('href')));
     const telegram = hrefs.filter((h) => TELEGRAM_HOSTS.test(h));
     // header, hero, channels, minutes, final call-to-action, footer
