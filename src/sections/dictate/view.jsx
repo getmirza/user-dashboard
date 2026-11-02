@@ -329,7 +329,13 @@ export function DictateView() {
       </Typography>
 
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 2, textAlign: 'center' }}>
-        <Stack direction="row" justifyContent="center" alignItems="center" spacing={1} sx={{ mb: 2 }}>
+        <Stack
+          direction="row"
+          justifyContent="center"
+          alignItems="center"
+          spacing={1}
+          sx={{ mb: 2 }}
+        >
           <TextField
             variant="standard"
             value={docTitle}

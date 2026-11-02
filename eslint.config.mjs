@@ -158,6 +158,7 @@ export const customConfig = {
     import: importPlugin,
   },
   settings: {
+    'import/core-modules': ['bun:test'],
     'import/resolver': {
       alias: {
         map: [['src', './src']],
