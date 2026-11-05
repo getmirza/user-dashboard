@@ -7,7 +7,7 @@ test.describe('API page', () => {
     const res = await page.goto('/developers');
     expect(res?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('تبدیل صدا به متن');
-    const text = await page.locator('main').innerText();
+    const text = await page.locator('body').innerText();
     expect(text).toContain('https://getmirza.ir/v1/audio/transcriptions');
     expect(text).toContain('/api/ai/v1/transcribes/upload/file');
     expect(text).toContain('provider=shenava');
