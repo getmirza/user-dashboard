@@ -32,7 +32,7 @@ export const syncExample = `curl ${API_BASE}/audio/transcriptions \\
   -F model=${SYNC_MODEL} \\
   -F language=fa`;
 
-export const syncReply = `{"text": "متن پیاده‌شدهٔ فایل صوتی..."}`;
+export const syncReply = `{"text": "..."}`;
 
 export const taskCreateExample = (
   provider
@@ -47,10 +47,9 @@ export const taskCreateByUrlExample = (provider) => `curl -X POST ${TASK_API_BAS
   -d '{"file_url": "https://example.com/audio.mp3", "provider": "${provider}"}'`;
 
 export const taskPollExample = `curl ${TASK_API_BASE}/transcribes/UID \\
-  -H "${API_KEY_HEADER}: $MIRZA_API_KEY"
-# هر چند ثانیه تکرار کن تا "task_status" برابر "completed" شود`;
+  -H "${API_KEY_HEADER}: $MIRZA_API_KEY"`;
 
 export const taskResultExample = `curl ${TASK_API_BASE}/transcribes/UID/result \\
   -H "${API_KEY_HEADER}: $MIRZA_API_KEY"`;
 
-export const keyExample = `export MIRZA_API_KEY=uak-...   # کلید خودت را اینجا بگذار`;
+export const keyExample = `export MIRZA_API_KEY=uak-...`;
