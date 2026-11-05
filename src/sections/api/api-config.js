@@ -34,7 +34,9 @@ export const syncExample = `curl ${API_BASE}/audio/transcriptions \\
 
 export const syncReply = `{"text": "متن پیاده‌شدهٔ فایل صوتی..."}`;
 
-export const taskCreateExample = (provider) => `curl -X POST ${TASK_API_BASE}/transcribes/upload/file \\
+export const taskCreateExample = (
+  provider
+) => `curl -X POST ${TASK_API_BASE}/transcribes/upload/file \\
   -H "${API_KEY_HEADER}: $MIRZA_API_KEY" \\
   -F file=@audio.mp3 \\
   -F provider=${provider}`;
