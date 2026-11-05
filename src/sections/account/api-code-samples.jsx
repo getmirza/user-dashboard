@@ -39,7 +39,7 @@ const KEYWORDS = {
   node: ['import', 'from', 'const', 'await', 'for', 'of', 'new'],
 };
 
-const TOKEN_COLORS = {
+export const TOKEN_COLORS = {
   string: '#A5D6FF',
   keyword: '#FF7B72',
   fn: '#D2A8FF',
@@ -47,7 +47,7 @@ const TOKEN_COLORS = {
   flag: '#FFA657',
 };
 
-function tokenize(code, lang) {
+export function tokenize(code, lang) {
   const re = new RegExp(
     [
       `(?<string>'[^'\\n]*'|"[^"\\n]*")`,
