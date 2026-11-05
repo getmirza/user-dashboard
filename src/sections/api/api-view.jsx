@@ -34,7 +34,6 @@ import {
   API_BASE,
   STT_PRICE,
   syncReply,
-  SYNC_MODEL,
   keyExample,
   syncExample,
   API_KEY_HEADER,
@@ -260,10 +259,10 @@ export function ApiView() {
             >
               <Stack spacing={2}>
                 <Typography component="h3" variant="h6">
-                  راه اول: درخواست هم‌زمان (سازگار با OpenAI)
+                  راه اول: درخواست هم‌زمان
                 </Typography>
                 <Typography color="text.secondary" sx={{ lineHeight: 2 }}>
-                  ساده‌ترین راه. فایل را می‌فرستی و همان لحظه متن را در پاسخ می‌گیری. اگر قبلاً با
+                  ساده‌ترین راه. فایل را می‌فرستی و همان لحظه متن را در پاسخ می‌گیری. این درخواست با شکل درخواست‌های OpenAI سازگار است؛ اگر قبلاً با
                   OpenAI کار کرده‌ای، فقط آدرس و کلید را عوض کن و کتابخانهٔ OpenAI هم کار می‌کند.
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -278,7 +277,7 @@ export function ApiView() {
                 {MIRZA_MODEL_NAMES_LIVE ? null : (
                   <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 2 }}>
                     به‌زودی نام‌های ساده و ثابت برای مدل‌ها اضافه می‌شود تا با تغییر پشت‌صحنه، کد تو
-                    دست نخورد. تا آن زمان همین نام مدل ({SYNC_MODEL}) را بفرست.
+                    دست نخورد. تا آن زمان همان نامی را بفرست که در نمونهٔ بالا آمده است.
                   </Typography>
                 )}
               </Stack>
@@ -306,7 +305,7 @@ export function ApiView() {
                     label="ارسال آدرس فایل برای کار پس‌زمینه"
                   />
                 </Step>
-                <Step title="قدم دوم: هر چند ثانیه وضعیت را بپرس تا task_status برابر completed شود">
+                <Step title="قدم دوم: وضعیت کار را بپرس تا تمام شود">
                   <CodeBlock code={taskPollExample} label="پرسیدن وضعیت کار" />
                 </Step>
                 <Step title="قدم سوم: متن را بردار">
