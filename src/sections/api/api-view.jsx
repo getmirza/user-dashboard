@@ -9,8 +9,8 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import Button from '@mui/material/Button';
-import Container from '@mui/material/Container';
 import TableRow from '@mui/material/TableRow';
+import Container from '@mui/material/Container';
 import TableHead from '@mui/material/TableHead';
 import TableCell from '@mui/material/TableCell';
 import TableBody from '@mui/material/TableBody';
@@ -31,19 +31,19 @@ import { Iconify } from 'src/components/iconify';
 import { tokenize, TOKEN_COLORS } from 'src/sections/account/api-code-samples';
 
 import {
-  STT_PRICE,
   API_BASE,
-  SYNC_MODEL,
+  STT_PRICE,
   syncReply,
+  SYNC_MODEL,
   keyExample,
   syncExample,
   API_KEY_HEADER,
   taskPollExample,
   PROVIDER_ECONOMY,
   taskResultExample,
-  CREDIT_LIMIT_COINS,
   PROVIDER_STANDARD,
   taskCreateExample,
+  CREDIT_LIMIT_COINS,
   MIRZA_MODEL_NAMES_LIVE,
   taskCreateByUrlExample,
 } from './api-config';
@@ -208,8 +208,8 @@ export function ApiView() {
               </Typography>
               <Typography color="text.secondary" sx={{ lineHeight: 2 }}>
                 با API میرزا فایل صوتی را از برنامهٔ خودت می‌فرستی و متن فارسی یا انگلیسی را پس
-                می‌گیری. نیازی به راه‌اندازی سرور یا مدل نیست. هزینه فقط به‌اندازهٔ دقیقه‌های
-                صداست و از سکه‌های فضای کاری‌ات کم می‌شود.
+                می‌گیری. نیازی به راه‌اندازی سرور یا مدل نیست. هزینه فقط به‌اندازهٔ دقیقه‌های صداست
+                و از سکه‌های فضای کاری‌ات کم می‌شود.
               </Typography>
               <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
                 <Button
@@ -277,8 +277,8 @@ export function ApiView() {
                 <CodeBlock code={syncReply} label="پاسخ درخواست هم‌زمان" />
                 {MIRZA_MODEL_NAMES_LIVE ? null : (
                   <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 2 }}>
-                    به‌زودی نام‌های ساده و ثابت برای مدل‌ها اضافه می‌شود تا با تغییر پشت‌صحنه،
-                    کد تو دست نخورد. تا آن زمان همین نام مدل ({SYNC_MODEL}) را بفرست.
+                    به‌زودی نام‌های ساده و ثابت برای مدل‌ها اضافه می‌شود تا با تغییر پشت‌صحنه، کد تو
+                    دست نخورد. تا آن زمان همین نام مدل ({SYNC_MODEL}) را بفرست.
                   </Typography>
                 )}
               </Stack>
@@ -316,8 +316,9 @@ export function ApiView() {
                   </Typography>
                 </Step>
                 <Typography color="text.secondary" sx={{ lineHeight: 2 }}>
-                  برای نرخ اقتصادی، در همین درخواست‌ها <code dir="ltr">provider={PROVIDER_ECONOMY}</code>{' '}
-                  را بفرست؛ بقیهٔ درخواست‌ها عوض نمی‌شود.
+                  برای نرخ اقتصادی، در همین درخواست‌ها{' '}
+                  <code dir="ltr">provider={PROVIDER_ECONOMY}</code> را بفرست؛ بقیهٔ درخواست‌ها عوض
+                  نمی‌شود.
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 2 }}>
                   نکته: فایل را همیشه با آپلود یا آدرس عمومی بفرست؛ ارسال base64 پشتیبانی نمی‌شود.
@@ -367,8 +368,8 @@ export function ApiView() {
                 </Table>
               </TableContainer>
               <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 2 }}>
-                مثال: فایل ۱۰ دقیقه‌ای = ۱۲ سکه در سطح استاندارد، یا ۱٫۲ سکه در سطح اقتصادی.
-                اقتصادی یک‌دهم قیمت استاندارد است. درخواست ناموفق هزینه ندارد.
+                مثال: فایل ۱۰ دقیقه‌ای = ۱۲ سکه در سطح استاندارد، یا ۱٫۲ سکه در سطح اقتصادی. اقتصادی
+                یک‌دهم قیمت استاندارد است. درخواست ناموفق هزینه ندارد.
               </Typography>
             </Section>
 
@@ -378,7 +379,11 @@ export function ApiView() {
               intro="کلید مثل رمز عبور برنامهٔ توست؛ هر درخواست باید آن را همراه داشته باشد."
             >
               <Card sx={{ p: 3 }}>
-                <Stack component="ol" spacing={1.5} sx={{ m: 0, pl: 0, listStylePosition: 'inside' }}>
+                <Stack
+                  component="ol"
+                  spacing={1.5}
+                  sx={{ m: 0, pl: 0, listStylePosition: 'inside' }}
+                >
                   <Typography component="li" sx={{ lineHeight: 2 }}>
                     وارد{' '}
                     <Link component={RouterLink} href={paths.dashboard.apiKeys}>
@@ -387,8 +392,8 @@ export function ApiView() {
                     شو و «کلید جدید» را بزن.
                   </Typography>
                   <Typography component="li" sx={{ lineHeight: 2 }}>
-                    کلید فقط یک بار نمایش داده می‌شود. همان لحظه آن را جای امنی ذخیره کن و در
-                    کد یا مخزن عمومی ننویس.
+                    کلید فقط یک بار نمایش داده می‌شود. همان لحظه آن را جای امنی ذخیره کن و در کد یا
+                    مخزن عمومی ننویس.
                   </Typography>
                   <Typography component="li" sx={{ lineHeight: 2 }}>
                     کلید را در هر درخواست، در هدر{' '}
@@ -400,9 +405,9 @@ export function ApiView() {
                 </Stack>
               </Card>
               <Typography color="text.secondary" sx={{ lineHeight: 2 }}>
-                هر کلید به یک فضای کاری وصل است و هزینهٔ درخواست‌هایش از سکه‌های همان فضای کاری
-                کم می‌شود. هر فضای کاری سقف اعتبار {CREDIT_LIMIT_COINS} سکه دارد؛ اگر سکه‌ها و این
-                سقف تمام شود، درخواست‌ها رد می‌شوند تا شارژ کنی. کلیدی که دیگر لازم نداری را در همان
+                هر کلید به یک فضای کاری وصل است و هزینهٔ درخواست‌هایش از سکه‌های همان فضای کاری کم
+                می‌شود. هر فضای کاری سقف اعتبار {CREDIT_LIMIT_COINS} سکه دارد؛ اگر سکه‌ها و این سقف
+                تمام شود، درخواست‌ها رد می‌شوند تا شارژ کنی. کلیدی که دیگر لازم نداری را در همان
                 صفحه لغو کن.
               </Typography>
             </Section>
