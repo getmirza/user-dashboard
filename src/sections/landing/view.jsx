@@ -81,6 +81,15 @@ export function LandingView() {
                 >
                   بلاگ
                 </Link>
+                <Link
+                  component={RouterLink}
+                  href={paths.developers}
+                  color="inherit"
+                  underline="none"
+                  variant="subtitle2"
+                >
+                  API
+                </Link>
               </Stack>
             ),
             rightArea: (
@@ -211,6 +220,9 @@ export function LandingView() {
               </Link>
               <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">
                 بلاگ
+              </Link>
+              <Link component={RouterLink} href={paths.developers} variant="body2" color="inherit">
+                API برای توسعه‌دهندگان
               </Link>
               <Link
                 component={RouterLink}

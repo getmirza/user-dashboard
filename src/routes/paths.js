@@ -58,6 +58,8 @@ export const paths = {
   },
   // Public pricing page
   pricing: '/pricing',
+  // Public API page for developers
+  developers: '/developers',
   // Brand kit — public reference for Mirza's colour, type, and voice
   brand: '/brand',
   legal: {
