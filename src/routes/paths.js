@@ -4,6 +4,7 @@ const ROOTS = {
   AUTH: '/auth',
   DASHBOARD: '/dashboard',
   SHARE: '/share',
+  BACK_OFFICE: '/back-office',
 };
 
 // ----------------------------------------------------------------------
@@ -50,8 +51,15 @@ export const paths = {
     billingHistory: `${ROOTS.DASHBOARD}/account/billing/history`,
     settings: `${ROOTS.DASHBOARD}/account/settings`,
   },
+  // Back-office (admin-only tools)
+  backOffice: {
+    root: ROOTS.BACK_OFFICE,
+    compareResult: `${ROOTS.BACK_OFFICE}/compare-result`,
+  },
   // Public pricing page
   pricing: '/pricing',
+  // Public API page for developers
+  developers: '/developers',
   // Brand kit — public reference for Mirza's colour, type, and voice
   brand: '/brand',
   legal: {

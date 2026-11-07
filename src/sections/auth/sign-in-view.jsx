@@ -15,12 +15,13 @@ import InputAdornment from '@mui/material/InputAdornment';
 
 import { paths } from 'src/routes/paths';
 import { useRouter, useSearchParams } from 'src/routes/hooks';
+import { sanitizeRedirectUrl } from 'src/routes/utils/redirect';
 
 import { onlyDigits, toEnglishDigits } from 'src/utils/digits';
 
 import { CONFIG } from 'src/global-config';
-import { DirectionToggle } from 'src/layouts/components/direction-toggle';
 import { createHandoffGuard } from 'src/lib/usso/handoff-guard';
+import { DirectionToggle } from 'src/layouts/components/direction-toggle';
 import { isWebAuthnAvailable, getPasskeyAssertion } from 'src/lib/usso/webauthn';
 import {
   hasPasskeyOnDevice,
@@ -49,7 +50,6 @@ import { useAuthContext } from 'src/auth/hooks';
 import { FormHead } from 'src/auth/components/form-head';
 import { FormSocials } from 'src/auth/components/form-socials';
 import { FormDivider } from 'src/auth/components/form-divider';
-import { sanitizeRedirectUrl } from 'src/routes/utils/redirect';
 
 // ----------------------------------------------------------------------
 // This page is the login UI. USSO is only the auth backend:

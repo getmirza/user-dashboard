@@ -8,7 +8,6 @@ import Stack from '@mui/material/Stack';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
 
 import { useSearchParams } from 'src/routes/hooks';
 
@@ -130,7 +129,7 @@ export function ConsentView() {
   const [loading, setLoading] = useState(Boolean(state));
 
   useEffect(() => {
-    if (!state) return;
+    if (!state) return undefined;
     let active = true;
 
     async function fetchConsentInfo() {
