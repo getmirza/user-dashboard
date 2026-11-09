@@ -67,6 +67,12 @@ export default async function RootLayout({ children }) {
       dir={appConfig.dir}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          src="https://rybbit.uln.me/api/script.js?siteId=80a29ee327e2"
+          defer
+        />
+      </head>
       <body>
         <InitColorSchemeScript
           modeStorageKey={themeConfig.modeStorageKey}
