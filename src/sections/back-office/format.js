@@ -31,3 +31,9 @@ export function fmtJson(value, limit = 2000) {
   const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
   return text.length > limit ? `${text.slice(0, limit)}…` : text;
 }
+
+/** Shorten a long id to its start and end, e.g. 0197f4…6926. */
+export function compactId(value, head = 6, tail = 4) {
+  const text = String(value ?? '');
+  return text.length > head + tail + 1 ? `${text.slice(0, head)}…${text.slice(-tail)}` : text;
+}

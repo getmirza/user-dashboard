@@ -12,7 +12,7 @@ import Typography from '@mui/material/Typography';
 import FormControl from '@mui/material/FormControl';
 import LinearProgress from '@mui/material/LinearProgress';
 
-import { listTasks } from 'src/lib/toolkit/backoffice';
+import { listTasks, getContacts } from 'src/lib/toolkit/backoffice';
 
 import { fmtNumber } from '../format';
 import { TaskTable } from './task-table';
@@ -72,6 +72,15 @@ export function TasksView() {
 
   const { data, error, loading, reload } = useLoad(JSON.stringify(query), () => listTasks(query));
 
+  // Contacts are a separate, audited call. If it fails (e.g. no permission),
+  // the table still shows, with «—» in the contact column.
+  const userIds = (data?.items || []).map((row) => row.user_id).filter(Boolean);
+  const contactsKey = [...new Set(userIds)].sort().join(',');
+  const contactsLoad = useLoad(`contacts:${contactsKey}`, () =>
+    contactsKey ? getContacts(contactsKey.split(',')) : Promise.resolve({})
+  );
+  const contacts = contactsLoad.data || {};
+
   return (
     <BackOfficeShell
       title="تسک‌ها"
@@ -125,7 +134,7 @@ export function TasksView() {
       <ApiErrorAlert error={error} onRetry={reload} />
       {loading && <LinearProgress />}
 
-      {data && <TaskTable rows={data.items} showUser />}
+      {data && <TaskTable rows={data.items} showUser contacts={contacts} />}
 
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
         <Button
