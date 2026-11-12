@@ -1,0 +1,68 @@
+import { toolkitClient } from 'src/lib/http/clients';
+
+import { compactParams, taskListParams } from './backoffice-params';
+
+// ----------------------------------------------------------------------
+// Back-office API of ai-toolkit, mounted at /backoffice. Requests use the
+// cookie session; the server decides who may read or write.
+
+const BASE = '/backoffice';
+
+const seg = (value) => encodeURIComponent(String(value));
+
+export async function getSummary() {
+  const { data } = await toolkitClient.get(`${BASE}/summary`);
+  return data;
+}
+
+/** @param {object} params API names: sort, order, channel, q, period_days, limit, offset */
+export async function listUsers(params) {
+  const { data } = await toolkitClient.get(`${BASE}/users`, {
+    params: compactParams(params),
+  });
+  return data;
+}
+
+export async function getUser(userId, { periodDays } = {}) {
+  const { data } = await toolkitClient.get(`${BASE}/users/${seg(userId)}`, {
+    params: compactParams({ period_days: periodDays }),
+  });
+  return data;
+}
+
+/** Writes an audit row on the server. Call only after the admin confirmed. */
+export async function revealContact(userId) {
+  const { data } = await toolkitClient.post(`${BASE}/users/${seg(userId)}/reveal-contact`);
+  return data;
+}
+
+export async function listTasks(filters) {
+  const { data } = await toolkitClient.get(`${BASE}/tasks`, {
+    params: taskListParams({ limit: 50, ...filters }),
+  });
+  return data;
+}
+
+export async function getTask(type, uid) {
+  const { data } = await toolkitClient.get(`${BASE}/tasks/${seg(type)}/${seg(uid)}`);
+  return data;
+}
+
+export async function addTaskNote(type, uid, { rating, note, tags }) {
+  const { data } = await toolkitClient.post(`${BASE}/tasks/${seg(type)}/${seg(uid)}/notes`, {
+    rating: rating ?? null,
+    note: note || null,
+    tags: tags || [],
+  });
+  return data;
+}
+
+export async function listBenchmarks() {
+  const { data } = await toolkitClient.get(`${BASE}/benchmarks`);
+  return data;
+}
+
+export async function getBenchmark(area, runId) {
+  const { data } = await toolkitClient.get(`${BASE}/benchmarks/${seg(area)}/${seg(runId)}`);
+  return data;
+}
