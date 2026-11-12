@@ -36,6 +36,20 @@ export async function revealContact(userId) {
   return data;
 }
 
+/**
+ * Contact handles (phone / Telegram / Bale) for the users on a task page.
+ * Writes one audit row per user on the server.
+ * @param {string[]} userIds at most 100
+ */
+export async function getContacts(userIds) {
+  const ids = [...new Set(userIds.filter(Boolean))].slice(0, 100);
+  if (!ids.length) return {};
+  const { data } = await toolkitClient.get(`${BASE}/contacts`, {
+    params: { user_ids: ids.join(',') },
+  });
+  return data.items || {};
+}
+
 export async function listTasks(filters) {
   const { data } = await toolkitClient.get(`${BASE}/tasks`, {
     params: taskListParams({ limit: 50, ...filters }),

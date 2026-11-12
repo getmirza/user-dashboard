@@ -16,8 +16,8 @@ import { useRouter } from 'src/routes/hooks';
 
 import { Label } from 'src/components/label';
 
-import { monoLtr, UserLink } from '../components';
 import { fmtNumber, fmtSeconds, fmtDateTime } from '../format';
+import { monoLtr, CopyValue, ContactValue } from '../components';
 import {
   labelOf,
   statusOption,
@@ -41,9 +41,10 @@ function StatusLabel({ status }) {
   );
 }
 
-export function TaskTable({ rows = [], showUser = true }) {
+export function TaskTable({ rows = [], showUser = true, contacts = null }) {
   const router = useRouter();
-  const columnCount = showUser ? 9 : 8;
+  const showContact = showUser && contacts !== null;
+  const columnCount = 8 + (showUser ? 1 : 0) + (showContact ? 1 : 0);
 
   return (
     <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
@@ -54,6 +55,7 @@ export function TaskTable({ rows = [], showUser = true }) {
               <TableCell sx={{ whiteSpace: 'nowrap' }}>زمان</TableCell>
               <TableCell>نوع</TableCell>
               {showUser && <TableCell>کاربر</TableCell>}
+              {showContact && <TableCell>راه ارتباط</TableCell>}
               <TableCell sx={hideOnMobile}>کانال</TableCell>
               <TableCell>وضعیت</TableCell>
               <TableCell sx={hideOnMobile}>مدت</TableCell>
@@ -76,7 +78,12 @@ export function TaskTable({ rows = [], showUser = true }) {
                 </TableCell>
                 {showUser && (
                   <TableCell>
-                    <UserLink userId={row.user_id} />
+                    <CopyValue value={row.user_id} label="شناسهٔ کاربر" />
+                  </TableCell>
+                )}
+                {showContact && (
+                  <TableCell>
+                    <ContactValue contact={contacts[row.user_id]} />
                   </TableCell>
                 )}
                 <TableCell sx={hideOnMobile}>{labelOf(CHANNEL_OPTIONS, row.channel)}</TableCell>

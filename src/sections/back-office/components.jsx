@@ -13,7 +13,9 @@ import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
-import { fmtJson } from './format';
+import { toast } from 'src/components/snackbar';
+
+import { fmtJson, compactId } from './format';
 import { backOfficeErrorMessage } from './errors';
 import { labelOf, CHANNEL_OPTIONS } from './labels';
 
@@ -126,6 +128,57 @@ export function UserLink({ userId }) {
     >
       {userId}
     </Link>
+  );
+}
+
+/** Show a value compactly; a click copies the full value and does not open the row. */
+export function CopyValue({ value, display, label = 'شناسه' }) {
+  if (!value) return '—';
+  const copy = async (event) => {
+    event.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(String(value));
+      toast.success(`${label} کپی شد`);
+    } catch {
+      toast.error('کپی انجام نشد');
+    }
+  };
+  return (
+    <Box
+      component="button"
+      type="button"
+      onClick={copy}
+      title={`${value} — برای کپی بزنید`}
+      sx={{
+        ...monoLtr,
+        border: 0,
+        p: 0,
+        background: 'none',
+        cursor: 'copy',
+        color: 'text.primary',
+        fontSize: 'inherit',
+        whiteSpace: 'nowrap',
+        '&:hover': { textDecoration: 'underline' },
+      }}
+    >
+      {display ?? compactId(value)}
+    </Box>
+  );
+}
+
+const CONTACT_LABELS = { phone: 'شماره', telegram: 'تلگرام', bale: 'بله' };
+
+/** Best way to reach a user (phone, then Telegram, then Bale), copyable. */
+export function ContactValue({ contact }) {
+  const best = contact?.best;
+  if (!best) return '—';
+  return (
+    <Stack direction="row" gap={0.5} alignItems="center" sx={{ whiteSpace: 'nowrap' }}>
+      <Typography variant="caption" color="text.secondary">
+        {CONTACT_LABELS[best.kind] ?? best.kind}
+      </Typography>
+      <CopyValue value={best.value} display={best.value} label={CONTACT_LABELS[best.kind]} />
+    </Stack>
   );
 }
 
