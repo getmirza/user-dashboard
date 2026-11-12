@@ -55,6 +55,13 @@ export const paths = {
   backOffice: {
     root: ROOTS.BACK_OFFICE,
     compareResult: `${ROOTS.BACK_OFFICE}/compare-result`,
+    users: `${ROOTS.BACK_OFFICE}/users`,
+    user: (userId) => `${ROOTS.BACK_OFFICE}/users/${encodeURIComponent(userId)}`,
+    tasks: `${ROOTS.BACK_OFFICE}/tasks`,
+    task: (type, uid) => `${ROOTS.BACK_OFFICE}/tasks/${type}/${encodeURIComponent(uid)}`,
+    benchmarks: `${ROOTS.BACK_OFFICE}/benchmarks`,
+    benchmark: (area, runId) =>
+      `${ROOTS.BACK_OFFICE}/benchmarks/${area}/${encodeURIComponent(runId)}`,
   },
   // Public pricing page
   pricing: '/pricing',
