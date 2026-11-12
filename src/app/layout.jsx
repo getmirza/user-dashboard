@@ -68,10 +68,7 @@ export default async function RootLayout({ children }) {
       suppressHydrationWarning
     >
       <head>
-        <script
-          src="https://rybbit.uln.me/api/script.js?siteId=80a29ee327e2"
-          defer
-        />
+        <script src="https://rybbit.uln.me/api/script.js?siteId=80a29ee327e2" defer />
       </head>
       <body>
         <InitColorSchemeScript
