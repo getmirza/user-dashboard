@@ -1,6 +1,6 @@
 'use client';
 
-import Chip from '@mui/material/Chip';
+import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
 import Stack from '@mui/material/Stack';
@@ -17,7 +17,7 @@ import { useRouter } from 'src/routes/hooks';
 import { Label } from 'src/components/label';
 
 import { fmtNumber, fmtSeconds, fmtDateTime } from '../format';
-import { monoLtr, CopyValue, ContactValue } from '../components';
+import { monoLtr, CopyValue, RefundLabel, ContactValue } from '../components';
 import {
   labelOf,
   statusOption,
@@ -41,7 +41,12 @@ function StatusLabel({ status }) {
   );
 }
 
-export function TaskTable({ rows = [], showUser = true, contacts = null }) {
+export function TaskTable({
+  rows = [],
+  showUser = true,
+  contacts = null,
+  emptyText = 'تسکی با این فیلترها پیدا نشد.',
+}) {
   const router = useRouter();
   const showContact = showUser && contacts !== null;
   const columnCount = 8 + (showUser ? 1 : 0) + (showContact ? 1 : 0);
@@ -93,8 +98,17 @@ export function TaskTable({ rows = [], showUser = true, contacts = null }) {
                 <TableCell sx={hideOnMobile}>{fmtSeconds(row.duration_s)}</TableCell>
                 <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                   {fmtNumber(row.cost)}
-                  {row.refunded && (
-                    <Chip size="small" variant="outlined" label="بازپرداخت" sx={{ ml: 0.5 }} />
+                  {row.refund_state ? (
+                    <Box component="span" sx={{ ml: 0.5 }}>
+                      <RefundLabel state={row.refund_state} error={row.refund_error} />
+                    </Box>
+                  ) : (
+                    // Older server without refund_state: keep the old marker.
+                    row.refunded && (
+                      <Box component="span" sx={{ ml: 0.5 }}>
+                        <RefundLabel state="refunded" />
+                      </Box>
+                    )
                   )}
                 </TableCell>
                 <TableCell sx={{ ...hideOnMobile, maxWidth: 180 }}>
@@ -125,7 +139,7 @@ export function TaskTable({ rows = [], showUser = true, contacts = null }) {
                 <TableCell colSpan={columnCount} align="center">
                   <Stack py={3}>
                     <Typography variant="body2" color="text.secondary">
-                      تسکی با این فیلترها پیدا نشد.
+                      {emptyText}
                     </Typography>
                   </Stack>
                 </TableCell>
