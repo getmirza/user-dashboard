@@ -13,11 +13,13 @@ import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
+import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
 
 import { fmtJson, compactId } from './format';
 import { backOfficeErrorMessage } from './errors';
 import { labelOf, CHANNEL_OPTIONS } from './labels';
+import { refundOption, refundStateText } from './refunds';
 
 // ----------------------------------------------------------------------
 // Small pieces shared by the back-office pages.
@@ -43,9 +45,33 @@ export function ApiErrorAlert({ error, onRetry, writing = false, sx }) {
   );
 }
 
-export function StatCard({ label, value, hint }) {
+/** Refund state of a task or charge, with its error code; nothing when no refund. */
+export function RefundLabel({ state, error }) {
+  if (!state) return null;
   return (
-    <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, minWidth: 0 }}>
+    <Label variant="soft" color={refundOption(state)?.color ?? 'default'} title={error || ''}>
+      {refundStateText(state, error)}
+    </Label>
+  );
+}
+
+/** A number tile. With `href`, the whole tile links to a filtered page. */
+export function StatCard({ label, value, hint, href }) {
+  const link = href ? { component: NextLink, href } : {};
+  return (
+    <Paper
+      variant="outlined"
+      {...link}
+      sx={{
+        p: 2,
+        borderRadius: 2,
+        minWidth: 0,
+        display: 'block',
+        color: 'inherit',
+        textDecoration: 'none',
+        ...(href && { '&:hover': { borderColor: 'primary.main' } }),
+      }}
+    >
       <Typography variant="body2" color="text.secondary" noWrap>
         {label}
       </Typography>

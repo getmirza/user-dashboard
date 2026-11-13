@@ -20,6 +20,7 @@ import { BackOfficeShell } from '../shell';
 import { ApiErrorAlert } from '../components';
 import { useLoad, useDebounced } from '../hooks';
 import { STATUS_OPTIONS, CHANNEL_OPTIONS, TASK_TYPE_OPTIONS } from '../labels';
+import { rowsWithRefund, readRefundFilter, REFUND_FILTER_OPTIONS } from '../refunds';
 
 // ----------------------------------------------------------------------
 // Newest first. Paging uses the cursor the API returns (`next_before`); the
@@ -30,6 +31,7 @@ const EMPTY_FILTERS = {
   status: '',
   channel: '',
   userId: '',
+  refund: '',
   since: '',
   until: '',
 };
@@ -50,8 +52,11 @@ function FilterSelect({ label, value, onChange, options }) {
   );
 }
 
-export function TasksView() {
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+export function TasksView({ initialRefund } = {}) {
+  const [filters, setFilters] = useState(() => ({
+    ...EMPTY_FILTERS,
+    refund: readRefundFilter(initialRefund),
+  }));
   const debouncedUser = useDebounced(filters.userId.trim(), 400);
   const [cursors, setCursors] = useState([]);
 
@@ -65,6 +70,7 @@ export function TasksView() {
     status: filters.status || undefined,
     channel: filters.channel || undefined,
     userId: debouncedUser || undefined,
+    refundState: filters.refund || undefined,
     since: filters.since || undefined,
     until: filters.until || undefined,
     before: cursors[cursors.length - 1],
@@ -80,6 +86,10 @@ export function TasksView() {
     contactsKey ? getContacts(contactsKey.split(',')) : Promise.resolve({})
   );
   const contacts = contactsLoad.data || {};
+
+  // The refund filter is also applied here, so a server that does not know
+  // it yet can never show a task in the wrong refund state.
+  const rows = rowsWithRefund(data?.items, filters.refund);
 
   return (
     <BackOfficeShell
@@ -104,6 +114,12 @@ export function TasksView() {
           value={filters.channel}
           onChange={setFilter('channel')}
           options={CHANNEL_OPTIONS}
+        />
+        <FilterSelect
+          label="بازپرداخت"
+          value={filters.refund}
+          onChange={setFilter('refund')}
+          options={REFUND_FILTER_OPTIONS}
         />
         <TextField
           size="small"
@@ -134,7 +150,18 @@ export function TasksView() {
       <ApiErrorAlert error={error} onRetry={reload} />
       {loading && <LinearProgress />}
 
-      {data && <TaskTable rows={data.items} showUser contacts={contacts} />}
+      {data && (
+        <TaskTable
+          rows={rows}
+          showUser
+          contacts={contacts}
+          emptyText={
+            filters.refund && data.next_before
+              ? 'در این صفحه تسکی با این وضعیت بازپرداخت نیست. صفحهٔ بعد را ببینید.'
+              : undefined
+          }
+        />
+      )}
 
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
         <Button

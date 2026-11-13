@@ -15,7 +15,7 @@ import { Label } from 'src/components/label';
 
 import { labelOf, statusOption, STATUS_OPTIONS } from '../labels';
 import { fmtMs, fmtJson, fmtNumber, fmtSeconds, fmtDateTime } from '../format';
-import { monoLtr, InfoItem, UserLink, JsonBlock, SectionCard } from '../components';
+import { monoLtr, InfoItem, UserLink, JsonBlock, RefundLabel, SectionCard } from '../components';
 
 // ----------------------------------------------------------------------
 // Blocks of the task detail page. Each one takes the matching part of the
@@ -96,7 +96,25 @@ export function OverviewSection({ row }) {
             {row.refunded ? ' (بخشی بازپرداخت شده)' : ''}
           </InfoItem>
         </Grid>
+        {row.refund_state && (
+          <Grid size={{ xs: 12, md: 6 }}>
+            <InfoItem label="وضعیت بازپرداخت">
+              <RefundLabel state={row.refund_state} error={row.refund_error} />
+            </InfoItem>
+          </Grid>
+        )}
       </Grid>
+      {row.refund_state === 'needs_review' && (
+        <Alert severity="warning" sx={{ mt: 2 }}>
+          بازپرداخت این تسک انجام نشد و دوباره تلاش نمی‌شود. سکه‌ها هنوز به کاربر برنگشته‌اند؛ یک
+          نفر باید آن را بررسی کند.
+        </Alert>
+      )}
+      {row.refund_state === 'pending' && (
+        <Alert severity="info" sx={{ mt: 2 }}>
+          بازپرداخت این تسک هنوز پذیرفته نشده است. سرور خودش دوباره تلاش می‌کند.
+        </Alert>
+      )}
       {row.error && (
         <Alert severity="error" sx={{ mt: 2 }}>
           {row.error}
@@ -300,7 +318,15 @@ export function CostSection({ cost }) {
                 <TableRow key={`${charge.created_at}-${index}`}>
                   <TableCell>{charge.service}</TableCell>
                   <TableCell align="right">{fmtNumber(charge.amount)}</TableCell>
-                  <TableCell>{charge.refunded ? 'بله' : 'خیر'}</TableCell>
+                  <TableCell>
+                    {charge.refund_state && charge.refund_state !== 'refunded' ? (
+                      <RefundLabel state={charge.refund_state} error={charge.refund_error} />
+                    ) : charge.refunded ? (
+                      'بله'
+                    ) : (
+                      'خیر'
+                    )}
+                  </TableCell>
                   <TableCell sx={{ whiteSpace: 'nowrap' }}>
                     {fmtDateTime(charge.created_at)}
                   </TableCell>

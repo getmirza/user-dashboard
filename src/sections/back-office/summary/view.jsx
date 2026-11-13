@@ -15,9 +15,12 @@ import Typography from '@mui/material/Typography';
 import TableContainer from '@mui/material/TableContainer';
 import LinearProgress from '@mui/material/LinearProgress';
 
+import { paths } from 'src/routes/paths';
+
 import { getSummary } from 'src/lib/toolkit/backoffice';
 
 import { useLoad } from '../hooks';
+import { refundCounts } from '../refunds';
 import { BackOfficeShell } from '../shell';
 import { fmtNumber, fmtDateTime } from '../format';
 import { labelOf, TASK_TYPE_OPTIONS } from '../labels';
@@ -29,6 +32,8 @@ const sumCounts = (counts = {}) => Object.values(counts).reduce((total, n) => to
 
 export function SummaryView() {
   const { data, error, loading, reload } = useLoad('summary', getSummary);
+
+  const refunds = refundCounts(data);
 
   const rows = useMemo(() => {
     if (!data) return [];
@@ -84,6 +89,26 @@ export function SummaryView() {
             <Grid size={{ xs: 12, md: 4 }}>
               <StatCard label="سکهٔ مصرفی ۳۰ روز" value={fmtNumber(data.cost?.['30d'])} />
             </Grid>
+            {refunds && (
+              <>
+                <Grid size={{ xs: 6, md: 6 }}>
+                  <StatCard
+                    label="بازپرداخت در انتظار"
+                    value={fmtNumber(refunds.pending)}
+                    hint="سرور خودش دوباره تلاش می‌کند. برای دیدن فهرست بزنید."
+                    href={`${paths.backOffice.tasks}?refund=pending`}
+                  />
+                </Grid>
+                <Grid size={{ xs: 6, md: 6 }}>
+                  <StatCard
+                    label="بازپرداخت نیازمند بررسی"
+                    value={fmtNumber(refunds.needs_review)}
+                    hint="تلاش دوباره نمی‌شود؛ یک نفر باید بررسی کند. برای دیدن فهرست بزنید."
+                    href={`${paths.backOffice.tasks}?refund=needs_review`}
+                  />
+                </Grid>
+              </>
+            )}
           </Grid>
 
           <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
