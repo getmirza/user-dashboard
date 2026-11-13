@@ -73,6 +73,8 @@ export const paths = {
   brand: '/brand',
   legal: {
     privacy: '/privacy',
+    keyboardPrivacy: '/privacy/keyboard',
+    keyboardPrivacyEn: '/privacy/keyboard/en',
     terms: '/terms',
   },
   share: {

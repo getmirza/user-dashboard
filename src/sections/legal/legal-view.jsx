@@ -19,19 +19,23 @@ import { ThemeModeToggle } from 'src/layouts/components/theme-mode-toggle';
 import { Logo } from 'src/components/logo';
 
 export function LegalView({ legalDocument }) {
+  const direction = legalDocument.dir || 'rtl';
+  const language = legalDocument.lang || 'fa';
+  const isEnglish = language === 'en';
+
   useEffect(() => {
     const root = document.documentElement;
     const previousDirection = root.dir;
     const previousLanguage = root.lang;
 
-    root.dir = 'rtl';
-    root.lang = 'fa';
+    root.dir = direction;
+    root.lang = language;
 
     return () => {
       root.dir = previousDirection;
       root.lang = previousLanguage;
     };
-  }, []);
+  }, [direction, language]);
 
   return (
     <SimpleLayout
@@ -89,7 +93,7 @@ export function LegalView({ legalDocument }) {
         },
       }}
     >
-      <Box component="main" dir="rtl" lang="fa" sx={{ py: { xs: 6, md: 10 } }}>
+      <Box component="main" dir={direction} lang={language} sx={{ py: { xs: 6, md: 10 } }}>
         <Container maxWidth="md">
           <Stack spacing={{ xs: 5, md: 7 }}>
             <Stack spacing={2} sx={{ maxWidth: 720 }}>
@@ -105,6 +109,21 @@ export function LegalView({ legalDocument }) {
               <Typography variant="caption" color="text.disabled">
                 {legalDocument.updatedAt}
               </Typography>
+              {legalDocument.related && (
+                <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
+                  {legalDocument.related.map((link) => (
+                    <Link
+                      key={link.href}
+                      component={RouterLink}
+                      href={link.href}
+                      variant="subtitle2"
+                      color="primary.main"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </Stack>
+              )}
               <Stack direction="row" spacing={1} sx={{ display: { xs: 'flex', md: 'none' } }}>
                 <Link
                   component={RouterLink}
@@ -147,14 +166,14 @@ export function LegalView({ legalDocument }) {
 
             <Box sx={{ pt: 2, borderTop: (theme) => `1px solid ${theme.vars.palette.divider}` }}>
               <Typography variant="body2" color="text.secondary">
-                پرسشی دارید؟{' '}
+                {isEnglish ? 'Questions? ' : 'پرسشی دارید؟ '}
                 <Link
                   href="mailto:support@getmirza.ir"
                   color="primary.main"
                   dir="ltr"
                   sx={{ unicodeBidi: 'isolate' }}
                 >
-                  با پشتیبانی میرزا تماس بگیرید.
+                  {isEnglish ? 'Contact Mirza support.' : 'با پشتیبانی میرزا تماس بگیرید.'}
                 </Link>
               </Typography>
             </Box>
