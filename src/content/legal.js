@@ -5,6 +5,12 @@ export const legalContent = {
     intro:
       'در میرزا، حفظ حریم خصوصی شما بخشی از تجربه‌ای است که می‌سازیم. این سیاست توضیح می‌دهد چه اطلاعاتی را دریافت می‌کنیم، چرا به آن‌ها نیاز داریم و چگونه از آن‌ها محافظت می‌کنیم.',
     updatedAt: 'آخرین به‌روزرسانی: ۲۴ شهریور ۱۴۰۵',
+    related: [
+      {
+        label: 'سیاست حریم خصوصی برنامهٔ «کیبرد صوتی میرزا»',
+        href: '/privacy/keyboard',
+      },
+    ],
     sections: [
       {
         title: 'اطلاعاتی که دریافت می‌کنیم',
@@ -31,6 +37,214 @@ export const legalContent = {
         title: 'حقوق شما',
         paragraphs: [
           'شما می‌توانید درباره اطلاعات مرتبط با حساب خود درخواست دسترسی، اصلاح یا حذف ثبت کنید. برای این درخواست‌ها با پشتیبانی میرزا تماس بگیرید.',
+        ],
+      },
+    ],
+  },
+  // Voice Keyboard («کیبرد صوتی میرزا», app.getmirza.keyboard). Every claim was checked in the app and
+  // server code on 2026-11-13; change a claim only together with the code it describes.
+  keyboardPrivacy: {
+    lang: 'fa',
+    dir: 'rtl',
+    label: 'حریم خصوصی',
+    title: 'سیاست حفظ حریم خصوصی کیبرد صوتی میرزا',
+    intro:
+      'این صفحه فقط دربارهٔ برنامهٔ «کیبرد صوتی میرزا» است. می‌گوید برنامه چه چیزی از شما می‌گیرد، چرا، به کجا می‌فرستد، تا کی نگه می‌دارد و شما چه کنترلی دارید. چیزهایی را که هنوز مشخص نکرده‌ایم هم صریح نوشته‌ایم.',
+    updatedAt: 'آخرین به‌روزرسانی: ۲۲ آبان ۱۴۰۵',
+    related: [
+      { label: 'سیاست حریم خصوصی کلی میرزا', href: '/privacy' },
+      { label: 'English', href: '/privacy/keyboard/en' },
+    ],
+    sections: [
+      {
+        topic: 'what it does',
+        title: 'برنامه چه کار می‌کند',
+        paragraphs: [
+          'کیبرد صوتی میرزا یک صفحه‌کلید است. شما حرف می‌زنید و برنامه حرفتان را به متن فارسی می‌نویسد. دو روش دارد: «آنلاین» با حساب میرزا و «آفلاین» روی خود گوشی.',
+        ],
+      },
+      {
+        topic: 'what we collect',
+        title: 'چه اطلاعاتی می‌گیریم و چرا',
+        paragraphs: [
+          'صدا: فقط وقتی دیکته را شروع می‌کنید ضبط می‌شود. برای تبدیل حرف شما به متن لازم است.',
+          'متن دیکته: متنی که از صدای شما ساخته می‌شود و نسخهٔ مرتب‌شدهٔ آن. اگر در حساب‌تان واژه‌های شخصی ثبت کرده باشید، آن واژه‌ها هم برای درست‌نوشتن نام‌ها و اصطلاحات استفاده می‌شوند.',
+          'حساب: در حالت آنلاین با حساب میرزا وارد می‌شوید؛ ورود با تلگرام یا گوگل هم ممکن است. حساب میرزا اطلاعاتی را که برای ورود می‌دهید نگه می‌دارد، و شناسهٔ حساب شما همراه درخواست‌ها می‌رود تا اعتبار و نوشته‌هایتان به حساب خودتان برسد.',
+          'گزارش خطا: اگر برنامه به مشکل بخورد، گزارش فنی به سرور خودمان می‌رود. در آن نسخهٔ برنامه، اطلاعات فنی دستگاه مثل نسخهٔ اندروید، نام صفحه‌ای که باز بود و شناسهٔ حساب شما هست. توکن ورود، ایمیل و شمارهٔ موبایل پیش از ارسال از متن گزارش پاک می‌شوند. عکس صفحه، متن دیکته و صدا در گزارش نمی‌رود.',
+          'شمارش استفاده: رویدادهای ساده مثل «برنامه باز شد» یا «دیکته شروع شد»، فقط با نام رویداد، شمارش و مدت. این رویدادها با یک شناسهٔ ناشناس که برای همین نصب ساخته می‌شود فرستاده می‌شوند و اگر وارد شده باشید، شناسهٔ حساب هم کنارشان است. متن و صدا در آن‌ها نیست. برای دیدن این است که کاربران کجا گیر می‌کنند.',
+          'چیزهایی که نمی‌گیریم: برنامه اجازهٔ دسترسی به مخاطبان، مکان، عکس‌ها، فایل‌ها و پیامک را ندارد.',
+        ],
+      },
+      {
+        topic: 'where it goes',
+        title: 'اطلاعات به کجا می‌رود (حالت آنلاین)',
+        paragraphs: [
+          'همهٔ درخواست‌های برنامه به سرورهای میرزا (getmirza.ir) می‌رود.',
+          'تبدیل صدا به متن: با موتور تشخیص گفتار خودمان و یک سرویس تشخیص گفتار بیرونی به نام Soniox انجام می‌شود. صدای شما برای همین کار به آن‌ها فرستاده می‌شود. گاهی هر دو را هم‌زمان به کار می‌گیریم و جوابی را که زودتر برسد برمی‌داریم.',
+          'مرتب‌کردن متن: متن دیکته، و واژه‌های شخصی شما اگر ثبت کرده باشید، به یک سرویس مدل زبانی بیرونی فرستاده می‌شود. چند سرویس از این نوع داریم و بر اساس در دسترس بودن و هزینه یکی را انتخاب می‌کنیم. صدا به این سرویس‌ها نمی‌رسد.',
+          'اطلاعات شما را نمی‌فروشیم و برای تبلیغات به کسی نمی‌دهیم. برنامه تبلیغات ندارد و ردیاب تبلیغاتی در آن نیست.',
+        ],
+      },
+      {
+        topic: 'offline',
+        title: 'حالت آفلاین',
+        paragraphs: [
+          'در حالت آفلاین موتور تشخیص روی خود گوشی کار می‌کند و صدا برای تبدیل به متن از گوشی بیرون نمی‌رود.',
+          'برای روشن‌کردن این حالت، یک بار فایل‌های موتور دانلود می‌شوند. آن‌ها را از سرور میرزا می‌گیریم و اگر نشد، از سایت huggingface.co. هنگام دانلود، آن سرور نشانی اینترنتی (IP) شما را می‌بیند.',
+          'حتی در حالت آفلاین ممکن است گزارش خطا و شمارش ناشناس استفاده فرستاده شود. این‌ها متن و صدا ندارند.',
+        ],
+      },
+      {
+        topic: 'on your phone',
+        title: 'روی گوشی شما',
+        paragraphs: [
+          'هنگام دیکته، صدا موقتاً روی گوشی نگه داشته می‌شود تا اگر برنامه بسته شد یا اینترنت قطع شد، از دست نرود. بعد از تحویل متن پاک می‌شود. اگر کسی سراغش نیامد، بعد از ۷ روز پاک می‌شود.',
+          'توکن ورود روی گوشی می‌ماند تا هر بار مجبور به ورود دوباره نباشید.',
+          'برای گذاشتن متن در بعضی برنامه‌ها، متن دیکته‌شده روی کلیپ‌بورد گوشی کپی می‌شود تا بتوانید خودتان هم بچسبانید.',
+        ],
+      },
+      {
+        topic: 'how long',
+        title: 'چه مدت نگه می‌داریم',
+        paragraphs: [
+          'صدای موقتِ روی گوشی: تا تحویل متن، و حداکثر ۷ روز.',
+          'صدایی که برای تشخیص گفتار به Soniox فرستاده می‌شود: بعد از پایان کار، حذفش را درخواست می‌کنیم.',
+          'صدا و متنِ ذخیره‌شده در سرورهای میرزا: در حساب شما می‌مانند تا خودتان یا ما حذفشان کنیم. هنوز حذف خودکار با زمان مشخص نداریم.',
+          'گزارش‌های خطا: ۳۰ روز.',
+          'شمارش ناشناس استفاده: هنوز مدت نگهداری مشخصی برایش تعیین نکرده‌ایم.',
+        ],
+      },
+      {
+        topic: 'permissions',
+        title: 'اجازه‌هایی که برنامه می‌خواهد',
+        paragraphs: [
+          'میکروفون: برای ضبط حرف شما. فقط وقتی دیکته را شروع می‌کنید.',
+          'اینترنت: برای فرستادن صدا و متن در حالت آنلاین، فرستادن گزارش خطا و دانلود موتور آفلاین.',
+          'نمایش روی برنامه‌های دیگر: فقط برای دکمهٔ میکروفونِ شناور. اختیاری است و پیش‌فرض خاموش است.',
+          'دسترس‌پذیری: فقط برای دکمهٔ شناور. اختیاری است و پیش‌فرض خاموش است. با آن برنامه می‌فهمد روی کدام کادر متن هستید و متن دیکته‌شده را در همان کادر می‌نویسد. برای گذاشتنِ درست متن در جای مکان‌نما، متنی را که از قبل در همان کادر هست فقط روی گوشی می‌خواند. آن را ذخیره یا ارسال نمی‌کند. کادر رمز عبور را نمی‌خواند.',
+          'اعلان‌ها: برای خبردادن وقتی دیکتهٔ قطع‌شده بعداً کامل شد.',
+          'کار در پس‌زمینه و راه‌اندازی بعد از روشن‌شدن گوشی: برای کامل‌کردن دیکته‌های نیمه‌تمام.',
+        ],
+      },
+      {
+        topic: 'your control',
+        title: 'کنترل شما',
+        paragraphs: [
+          'هر وقت بخواهید می‌توانید دکمهٔ شناور و دسترس‌پذیری را در تنظیمات گوشی خاموش کنید. کیبرد بدون آن‌ها هم کار می‌کند.',
+          'اگر نمی‌خواهید صدایتان به سرور برود، از حالت آفلاین استفاده کنید.',
+          'برای دیدن، اصلاح یا حذف حساب و نوشته‌ها و صداهای ذخیره‌شده، به support@getmirza.ir ایمیل بدهید.',
+          'با حذف برنامه، همهٔ داده‌های روی گوشی پاک می‌شود. داده‌های سرور با درخواست حذف پاک می‌شود.',
+        ],
+      },
+      {
+        topic: 'contact',
+        title: 'تماس و تغییرها',
+        paragraphs: [
+          'برای هر پرسش دربارهٔ حریم خصوصی به support@getmirza.ir ایمیل بدهید.',
+          'اگر این سیاست تغییر کند، نسخهٔ تازه در همین نشانی قرار می‌گیرد و تاریخ بالای صفحه عوض می‌شود.',
+        ],
+      },
+    ],
+  },
+  keyboardPrivacyEn: {
+    lang: 'en',
+    dir: 'ltr',
+    label: 'Privacy',
+    title: 'Mirza Voice Keyboard privacy policy',
+    intro:
+      'This page is only about the app “Mirza Voice Keyboard”. It says what the app takes from you, why, where it sends it, how long we keep it, and what control you have. Where we have not decided something yet, we say so.',
+    updatedAt: 'Last updated: 13 November 2026',
+    related: [
+      { label: 'Mirza privacy policy (all services)', href: '/privacy' },
+      { label: 'فارسی', href: '/privacy/keyboard' },
+    ],
+    sections: [
+      {
+        topic: 'what it does',
+        title: 'What the app does',
+        paragraphs: [
+          'Mirza Voice Keyboard is a keyboard. You speak and the app writes your words as Persian text. It has two modes: “online” with a Mirza account, and “offline” on your phone.',
+        ],
+      },
+      {
+        topic: 'what we collect',
+        title: 'What we collect and why',
+        paragraphs: [
+          'Audio: recorded only after you start a dictation. It is needed to turn your speech into text.',
+          'Dictated text: the text made from your speech and its tidied version. If you saved personal words in your account, those words are also used to spell names and terms correctly.',
+          'Account: in online mode you sign in with a Mirza account; sign-in with Telegram or Google is also possible. The Mirza account keeps what you give it to sign in, and your account ID travels with requests so that your credit and your texts reach your own account.',
+          'Error reports: if the app runs into a problem, a technical report goes to our own server. It holds the app version, technical device information such as the Android version, the name of the screen that was open, and your account ID. Sign-in tokens, email addresses and phone numbers are removed from the report text before it is sent. Screenshots, dictated text and audio are not in the report.',
+          'Usage counts: simple events such as “app opened” or “dictation started”, with only the event name, a count and a duration. They are sent with an anonymous ID made for this install, and with your account ID if you are signed in. They contain no text and no audio. We use them to see where users get stuck.',
+          'What we do not take: the app has no permission to read your contacts, location, photos, files or text messages.',
+        ],
+      },
+      {
+        topic: 'where it goes',
+        title: 'Where your data goes (online mode)',
+        paragraphs: [
+          'All app requests go to Mirza servers (getmirza.ir).',
+          'Speech to text: done by our own speech engine and by an outside speech service called Soniox. Your audio is sent to them for this. Sometimes we use both at once and take whichever answer arrives first.',
+          'Text tidying: the dictated text, and your personal words if you saved any, is sent to an outside language-model service. We have several of these and pick one by availability and cost. Audio does not go to these services.',
+          'We do not sell your information and we do not give it to anyone for advertising. The app has no ads and no advertising trackers.',
+        ],
+      },
+      {
+        topic: 'offline',
+        title: 'Offline mode',
+        paragraphs: [
+          'In offline mode the speech engine runs on your phone, and your audio does not leave the phone to be turned into text.',
+          'To turn this mode on, the engine files are downloaded once. We get them from a Mirza server and, if that fails, from huggingface.co. During the download that server can see your IP address.',
+          'Even in offline mode, error reports and anonymous usage counts may still be sent. They contain no text and no audio.',
+        ],
+      },
+      {
+        topic: 'on your phone',
+        title: 'On your phone',
+        paragraphs: [
+          'While you dictate, audio is kept briefly on the phone so that nothing is lost if the app closes or the connection drops. It is deleted after the text is delivered. If nobody comes back for it, it is deleted after 7 days.',
+          'The sign-in token stays on the phone so you do not have to sign in every time.',
+          'To place text into some apps, the dictated text is copied to the phone clipboard so you can also paste it yourself.',
+        ],
+      },
+      {
+        topic: 'how long',
+        title: 'How long we keep it',
+        paragraphs: [
+          'Temporary audio on the phone: until the text is delivered, and 7 days at most.',
+          'Audio sent to Soniox for speech recognition: after the job ends, we ask for it to be deleted.',
+          'Audio and text stored on Mirza servers: they stay in your account until you or we delete them. We do not yet have automatic deletion after a set time.',
+          'Error reports: 30 days.',
+          'Anonymous usage counts: we have not yet set a fixed retention period.',
+        ],
+      },
+      {
+        topic: 'permissions',
+        title: 'Permissions the app asks for',
+        paragraphs: [
+          'Microphone: to record your speech. Only after you start a dictation.',
+          'Internet: to send audio and text in online mode, to send error reports, and to download the offline engine.',
+          'Display over other apps: only for the floating microphone button. Optional, off by default.',
+          'Accessibility: only for the floating button. Optional, off by default. With it the app learns which text box you are in and writes the dictated text there. To put the text at the cursor correctly, it reads the text already in that box, on the phone only. It does not store or send it. It does not read password fields.',
+          'Notifications: to tell you when an interrupted dictation was completed later.',
+          'Background work and start after the phone boots: to finish unfinished dictations.',
+        ],
+      },
+      {
+        topic: 'your control',
+        title: 'Your control',
+        paragraphs: [
+          'You can turn off the floating button and accessibility in the phone settings at any time. The keyboard works without them.',
+          'If you do not want your audio to go to a server, use offline mode.',
+          'To see, correct or delete your account and the stored texts and audio, email support@getmirza.ir.',
+          'Uninstalling the app removes all data on the phone. Data on our servers is removed when you ask us to delete it.',
+        ],
+      },
+      {
+        topic: 'contact',
+        title: 'Contact and changes',
+        paragraphs: [
+          'For any question about privacy, email support@getmirza.ir.',
+          'If this policy changes, the new version is published at this address and the date at the top changes.',
         ],
       },
     ],
