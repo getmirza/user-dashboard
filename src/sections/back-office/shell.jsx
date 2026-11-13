@@ -19,6 +19,7 @@ const TABS = [
   { value: paths.backOffice.users, label: 'کاربران' },
   { value: paths.backOffice.tasks, label: 'تسک‌ها' },
   { value: paths.backOffice.benchmarks, label: 'بنچمارک‌ها' },
+  { value: paths.backOffice.listening, label: 'شنیدن کور' },
 ];
 
 function activeTab(pathname = '') {
