@@ -31,3 +31,23 @@ test('one entry with the four sections as children when allowed', () => {
   // Sections stay highlighted on their sub-pages; the summary only on its own page.
   expect(item.children.map((child) => child.deepMatch)).toEqual([false, true, true, true]);
 });
+
+// A stand-in theme: palette values are plain strings, applyStyles records its input.
+const fakeTheme = {
+  vars: {
+    palette: {
+      grey: { 400: 'grey-400', '500Channel': '145 158 171' },
+      text: { secondary: 'text-secondary' },
+    },
+  },
+  applyStyles: (mode, styles) => ({ [mode]: styles }),
+};
+
+test('dark-theme contrast is set on the back-office entry only', () => {
+  const [item] = backOfficeNavGroups({ allowed: true, t, icon: 'icon' })[0].items;
+  const styles = item.sx(fakeTheme);
+  expect(Object.keys(styles)).toEqual(['dark']);
+  expect(styles.dark['--nav-item-color']).toBe('grey-400');
+  expect(styles.dark['--nav-item-root-open-bg']).toContain('145 158 171');
+  expect(styles.dark['--nav-item-sub-active-bg']).toContain('145 158 171');
+});
