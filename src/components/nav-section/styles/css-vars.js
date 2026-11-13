@@ -29,6 +29,14 @@ function colorVars(theme, variant) {
       '--nav-item-sub-active-bg': palette.action.hover,
       '--nav-subheader-color': palette.text.disabled,
       '--nav-subheader-hover-color': palette.text.primary,
+      // Dark theme: inactive rows and the open/active row were hard to tell
+      // apart from the background. Use the next lighter grey and a stronger
+      // (still design-system) selected tint.
+      ...theme.applyStyles('dark', {
+        '--nav-item-color': palette.grey[400],
+        '--nav-item-root-open-bg': varAlpha(palette.grey['500Channel'], 0.16),
+        '--nav-item-sub-active-bg': varAlpha(palette.grey['500Channel'], 0.16),
+      }),
     }),
   };
 }

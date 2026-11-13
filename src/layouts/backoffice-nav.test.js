@@ -15,6 +15,9 @@ test('no group while the access answer is not a clear yes', () => {
 test('one entry with the four sections as children when allowed', () => {
   const groups = backOfficeNavGroups({ allowed: true, t, icon: 'icon' });
   expect(groups).toHaveLength(1);
+  // One top-level entry, no group title of its own.
+  expect(groups[0].subheader).toBeUndefined();
+  expect(groups[0].items).toHaveLength(1);
   const [item] = groups[0].items;
   expect(item.title).toBe('items.backOffice');
   expect(item.path).toBe(paths.backOffice.root);

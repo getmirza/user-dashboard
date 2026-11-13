@@ -9,7 +9,6 @@ export function backOfficeNavGroups({ allowed, t, icon }) {
 
   return [
     {
-      subheader: t('subheaders.admin'),
       items: [
         {
           title: t('items.backOffice'),

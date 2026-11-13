@@ -61,7 +61,13 @@ export function NavMobile({
         <NavSectionVertical
           data={data}
           checkPermissions={checkPermissions}
-          sx={{ px: 2, flex: '1 1 auto' }}
+          sx={{
+            px: 2,
+            flex: '1 1 auto',
+            // Room under the last row (and the phone's home bar), so every
+            // child can be scrolled fully into view.
+            pb: 'calc(24px + env(safe-area-inset-bottom, 0px))',
+          }}
           {...other}
         />
       </Scrollbar>
