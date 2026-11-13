@@ -2,7 +2,8 @@
   "subheaders": {
     "overview": "Overview",
     "ai": "AI",
-    "account": "Account"
+    "account": "Account",
+    "admin": "Admin"
   },
   "items": {
     "home": "Home",
@@ -17,6 +18,11 @@
     "settings": "Settings",
     "security": "Sign-in & security",
     "apiKeys": "API keys",
-    "profileInfo": "Personal info"
+    "profileInfo": "Personal info",
+    "backOffice": "Back office",
+    "backOfficeSummary": "Summary",
+    "backOfficeUsers": "Users",
+    "backOfficeTasks": "Tasks",
+    "backOfficeBenchmarks": "Benchmarks"
   }
 }

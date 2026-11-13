@@ -5,6 +5,9 @@ import { useTranslate } from 'src/locales';
 
 import { SvgColor } from 'src/components/svg-color';
 
+import { backOfficeNavGroups } from './backoffice-nav';
+import { useBackofficeAccess } from './use-backoffice-access';
+
 // ----------------------------------------------------------------------
 
 const icon = (name) => <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/${name}.svg`} />;
@@ -21,12 +24,14 @@ const ICONS = {
   image: componentIcon('ic-extra-image'),
   booking: icon('ic-booking'),
   chat: icon('ic-chat'),
+  lock: icon('ic-lock'),
 };
 
 // ----------------------------------------------------------------------
 
 export function useNavData() {
   const { t } = useTranslate('navbar');
+  const backOfficeAllowed = useBackofficeAccess();
 
   return [
     {
@@ -96,5 +101,7 @@ export function useNavData() {
         },
       ],
     },
+    // Shown only after the server confirmed back-office access.
+    ...backOfficeNavGroups({ allowed: backOfficeAllowed, t, icon: ICONS.lock }),
   ];
 }
