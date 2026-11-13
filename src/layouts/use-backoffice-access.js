@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { usePathname } from 'src/routes/hooks';
 
 import { getBackofficeAccess } from 'src/lib/toolkit/backoffice';
-import { createAccessStore } from 'src/lib/toolkit/backoffice-access';
+import { createAccessStore, watchAccessExpiry } from 'src/lib/toolkit/backoffice-access';
 
 import { useAuthContext } from 'src/auth/hooks';
 
@@ -25,6 +25,12 @@ export function useBackofficeAccess() {
   useEffect(() => {
     store.sync(userKey || null);
   }, [userKey, pathname]);
+
+  // Staying on one page must not keep an old "yes" past the time limit.
+  useEffect(() => {
+    if (!userKey) return undefined;
+    return watchAccessExpiry(store, () => userKey);
+  }, [userKey]);
 
   return useSyncExternalStore(
     store.subscribe,

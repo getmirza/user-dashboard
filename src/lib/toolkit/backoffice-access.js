@@ -34,10 +34,13 @@ export function createAccessStore({ check, now = Date.now, ttlMs = ACCESS_TTL_MS
   }
 
   function start() {
+    // Remember who this request is for; an answer is used only if that is
+    // still the current user (same generation) when it arrives.
     const ticket = generation;
+    const askedFor = userKey;
     pending = true;
     Promise.resolve()
-      .then(() => check(userKey))
+      .then(() => check(askedFor))
       .then((answer) => answer === true)
       .catch(() => false)
       .then((answer) => {
@@ -69,5 +72,31 @@ export function createAccessStore({ check, now = Date.now, ttlMs = ACCESS_TTL_MS
     },
     /** True only if the answer is a yes for exactly this user. */
     getSnapshot: (key) => Boolean(key) && key === userKey && allowed,
+  };
+}
+
+/**
+ * Re-check after the time limit even when the person stays on one page:
+ * on a timer and when the tab or window comes back. The store only asks the
+ * server again if its answer has expired. Returns a function that stops it.
+ */
+export function watchAccessExpiry(
+  store,
+  getKey,
+  {
+    target = globalThis.window,
+    intervalMs = 60 * 1000,
+    setIntervalFn = setInterval,
+    clearIntervalFn = clearInterval,
+  } = {}
+) {
+  const recheck = () => store.sync(getKey());
+  const timer = setIntervalFn(recheck, intervalMs);
+  target?.addEventListener?.('focus', recheck);
+  target?.addEventListener?.('visibilitychange', recheck);
+  return () => {
+    clearIntervalFn(timer);
+    target?.removeEventListener?.('focus', recheck);
+    target?.removeEventListener?.('visibilitychange', recheck);
   };
 }

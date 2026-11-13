@@ -1,6 +1,6 @@
 import { test, expect, describe } from 'bun:test';
 
-import { createAccessStore } from './backoffice-access';
+import { createAccessStore, watchAccessExpiry } from './backoffice-access';
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -103,17 +103,36 @@ describe('back-office access store', () => {
   });
 
   test('a late answer for the previous user is ignored', async () => {
-    const first = deferred();
-    const second = deferred();
-    const gates = { u1: first, u2: second };
-    const { store } = setup((key) => gates[key].promise);
+    // The check is started for u1, the user changes to u2 before u1's answer
+    // arrives. u1's late "yes" must not show the entry for u2.
+    const gates = { u1: deferred(), u2: deferred() };
+    const asked = [];
+    const { store } = setup((key) => {
+      asked.push(key);
+      return gates[key].promise;
+    });
     store.sync('u1');
+    await tick(); // u1's request is on its way
     store.sync('u2');
-    second.resolve(false);
     await tick();
-    first.resolve(true);
+    expect(asked).toEqual(['u1', 'u2']);
+    gates.u2.resolve(false);
+    await tick();
+    gates.u1.resolve(true); // late
     await tick();
     expect(store.getSnapshot('u1')).toBe(false);
+    expect(store.getSnapshot('u2')).toBe(false);
+  });
+
+  test('a late yes for the previous user is ignored even if it comes first', async () => {
+    const gates = { u1: deferred(), u2: deferred() };
+    const { store } = setup((key) => gates[key].promise);
+    store.sync('u1');
+    await tick();
+    store.sync('u2');
+    await tick();
+    gates.u1.resolve(true); // while u2 is still being checked
+    await tick();
     expect(store.getSnapshot('u2')).toBe(false);
   });
 
@@ -179,5 +198,80 @@ describe('back-office access store', () => {
     const before = notified;
     store.sync(null);
     expect(notified).toBe(before);
+  });
+});
+
+describe('re-check after the time limit', () => {
+  function fakeEnv() {
+    const handlers = {};
+    const target = {
+      addEventListener: (name, fn) => {
+        handlers[name] = fn;
+      },
+      removeEventListener: (name) => {
+        delete handlers[name];
+      },
+    };
+    let tickFn = null;
+    let cleared = false;
+    return {
+      target,
+      handlers,
+      setIntervalFn: (fn) => {
+        tickFn = fn;
+        return 1;
+      },
+      clearIntervalFn: () => {
+        cleared = true;
+      },
+      tickTimer: () => tickFn(),
+      wasCleared: () => cleared,
+    };
+  }
+
+  test('a timer re-checks a person who stays on one page', async () => {
+    let calls = 0;
+    const { store, advance } = setup(async () => {
+      calls += 1;
+      return true;
+    });
+    const env = fakeEnv();
+    store.sync('u1');
+    await tick();
+    const stop = watchAccessExpiry(store, () => 'u1', env);
+    advance(61_000);
+    env.tickTimer();
+    await tick();
+    expect(calls).toBe(2);
+    stop();
+    expect(env.wasCleared()).toBe(true);
+  });
+
+  test('coming back to the tab or focusing the window re-checks', async () => {
+    let calls = 0;
+    const { store, advance } = setup(async () => {
+      calls += 1;
+      return false;
+    });
+    const env = fakeEnv();
+    store.sync('u1');
+    await tick();
+    watchAccessExpiry(store, () => 'u1', env);
+    advance(61_000);
+    env.handlers.focus();
+    await tick();
+    expect(calls).toBe(2);
+    advance(61_000);
+    env.handlers.visibilitychange();
+    await tick();
+    expect(calls).toBe(3);
+  });
+
+  test('stopping removes the listeners', () => {
+    const { store } = setup(async () => true);
+    const env = fakeEnv();
+    const stop = watchAccessExpiry(store, () => 'u1', env);
+    stop();
+    expect(Object.keys(env.handlers)).toEqual([]);
   });
 });

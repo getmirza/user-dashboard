@@ -55,7 +55,9 @@ export function createClient({ baseURL, loginUrl } = {}) {
       const status = error?.response?.status;
       const config = error?.config;
 
-      if (status === 401 && typeof window !== 'undefined') {
+      // A call marked `skipAuthRedirect` (background checks) never refreshes or
+      // sends the person to sign-in; the caller handles the error.
+      if (status === 401 && typeof window !== 'undefined' && !config?.skipAuthRedirect) {
         if (config && !config._retry) {
           config._retry = true;
           const refreshed = await refreshAccessTokenOnce();

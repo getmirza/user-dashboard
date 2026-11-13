@@ -15,8 +15,12 @@ const seg = (value) => encodeURIComponent(String(value));
  * shows; the server checks every request anyway. True only for a clear yes.
  */
 export async function getBackofficeAccess() {
-  const { data } = await toolkitClient.get(`${BASE}/access`);
-  return data?.allowed === true;
+  try {
+    const { data } = await toolkitClient.get(`${BASE}/access`, { skipAuthRedirect: true });
+    return data?.allowed === true;
+  } catch {
+    return false; // 401, 403, network: no
+  }
 }
 
 export async function getSummary() {
