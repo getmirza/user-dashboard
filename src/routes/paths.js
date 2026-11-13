@@ -62,6 +62,8 @@ export const paths = {
     benchmarks: `${ROOTS.BACK_OFFICE}/benchmarks`,
     benchmark: (area, runId) =>
       `${ROOTS.BACK_OFFICE}/benchmarks/${area}/${encodeURIComponent(runId)}`,
+    listening: `${ROOTS.BACK_OFFICE}/listening`,
+    listeningRun: (runId) => `${ROOTS.BACK_OFFICE}/listening/${encodeURIComponent(runId)}`,
   },
   // Public pricing page
   pricing: '/pricing',
