@@ -182,7 +182,7 @@ function RunBody({ runId, samples }) {
           p: 2,
           borderRadius: 2,
           position: 'sticky',
-          top: { xs: 8, md: 80 },
+          top: { xs: 72, md: 80 },
           zIndex: 5,
         }}
       >
