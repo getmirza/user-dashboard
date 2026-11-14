@@ -10,7 +10,7 @@ import ListItemButton from '@mui/material/ListItemButton';
 
 import { Iconify } from 'src/components/iconify';
 
-import { faNumber, langLabel, familyLabel } from './labels';
+import { kindOf, faNumber, langLabel, familyLabel } from './labels';
 
 // ----------------------------------------------------------------------
 
@@ -57,7 +57,11 @@ export function TextList({ detail, onBack, onPick, onFinish, onResults }) {
                   {t.sid}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  {familyLabel(t.family)} · {langLabel(t.lang)} · {faNumber(t.words)} کلمه
+                  {familyLabel(t.family)}
+                  {t.lang && t.lang !== '?' ? ` · ${langLabel(t.lang)}` : ''}
+                  {kindOf(detail.kind) === 'ocr'
+                    ? ` · ${faNumber(t.n_images)} صفحه`
+                    : ` · ${faNumber(t.words)} کلمه`}
                 </Typography>
               </Box>
               <Chip

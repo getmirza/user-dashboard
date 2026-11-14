@@ -328,9 +328,13 @@ export function CompareResultView() {
     <DashboardContent maxWidth="xl">
       <Stack spacing={3}>
         <Stack spacing={0.5}>
-          <Typography variant="h4">داوری کور لب مطلب</Typography>
+          <Typography variant="h4">
+            {detail?.kind === 'ocr' ? 'داوری کور بازشناسی متن' : 'داوری کور لب مطلب'}
+          </Typography>
           <Typography variant="body2" color="text.secondary">
-            بک‌آفیس · مقایسهٔ جفتی روش‌های تولید لب مطلب بدون دیدن نام سیستم‌ها
+            {detail?.kind === 'ocr'
+              ? 'بک‌آفیس · مقایسهٔ جفتی روش‌ها و مدل‌های OCR روی صفحه‌های واقعی بدون دیدن نام سیستم‌ها'
+              : 'بک‌آفیس · مقایسهٔ جفتی روش‌های تولید لب مطلب بدون دیدن نام سیستم‌ها'}
           </Typography>
         </Stack>
         {content}
