@@ -19,6 +19,24 @@ import { Logo } from 'src/components/logo';
 
 // ----------------------------------------------------------------------
 
+// Every page of the deck fills one screen, like a slide. On a small phone a long slide may grow.
+const SCREEN = {
+  xs: 'calc(100svh - var(--layout-header-mobile-height, 64px))',
+  md: 'calc(100svh - var(--layout-header-desktop-height, 72px))',
+};
+
+const screenSx = {
+  minHeight: SCREEN,
+  display: 'flex',
+  flexDirection: 'column',
+  scrollSnapAlign: 'start',
+  scrollMarginTop: {
+    xs: 'var(--layout-header-mobile-height, 64px)',
+    md: 'var(--layout-header-desktop-height, 72px)',
+  },
+  py: { xs: 1.5, md: 2.5 },
+};
+
 const toPersianDigits = (value) => String(value).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[digit]);
 
 function StatusTag({ tag }) {
@@ -39,7 +57,7 @@ function Card({ item, number }) {
   return (
     <Box
       sx={{
-        p: 2,
+        p: { xs: 2, md: 3 },
         borderRadius: 1.5,
         border: '1px solid',
         borderColor: item.accent ? 'primary.main' : 'divider',
@@ -56,7 +74,11 @@ function Card({ item, number }) {
           <StatusTag tag={item.tag} />
         </Stack>
       ) : null}
-      <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 2 }}>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ lineHeight: 2, fontSize: { md: 16 } }}
+      >
         {item.text}
       </Typography>
     </Box>
@@ -68,7 +90,7 @@ function Grid({ columns, children }) {
     <Box
       sx={{
         display: 'grid',
-        gap: 1.5,
+        gap: { xs: 1.5, md: 2 },
         gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: `repeat(${columns}, 1fr)` },
       }}
     >
@@ -97,97 +119,101 @@ function BulletList({ items }) {
 
 function Slide({ slide, page, total }) {
   return (
-    <Box
-      component="section"
-      sx={{
-        p: { xs: 2.5, md: 4 },
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Stack direction="row" justifyContent="space-between" sx={{ mb: 1.5 }}>
-        <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
-          {slide.label}
-        </Typography>
-        <Typography variant="caption" color="text.disabled">
-          {toPersianDigits(page)} از {toPersianDigits(total)}
-        </Typography>
-      </Stack>
-
-      <Stack spacing={2}>
-        <Typography component="h2" variant="h3" sx={{ lineHeight: 1.6 }}>
-          {slide.title}
-        </Typography>
-
-        {slide.lead ? (
-          <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 2 }}>
-            {slide.lead}
+    <Box component="section" data-slide={page} sx={screenSx}>
+      <Box
+        sx={{
+          flex: '1 1 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          p: { xs: 2.5, md: 6 },
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
+          bgcolor: 'background.paper',
+        }}
+      >
+        <Stack direction="row" justifyContent="space-between" sx={{ mb: 1.5 }}>
+          <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
+            {slide.label}
           </Typography>
-        ) : null}
+          <Typography variant="caption" color="text.disabled">
+            {toPersianDigits(page)} از {toPersianDigits(total)}
+          </Typography>
+        </Stack>
 
-        {slide.bullets ? <BulletList items={slide.bullets} /> : null}
+        <Stack spacing={{ xs: 2, md: 3 }} sx={{ flex: '1 1 auto', justifyContent: 'center' }}>
+          <Typography component="h2" variant="h3" sx={{ lineHeight: 1.6, fontSize: { md: 36 } }}>
+            {slide.title}
+          </Typography>
 
-        {slide.cards ? (
-          <Grid columns={slide.columns ?? slide.cards.length}>
-            {slide.cards.map((item) => (
-              <Card key={item.title} item={item} />
-            ))}
-          </Grid>
-        ) : null}
-
-        {slide.steps ? (
-          <Grid columns={slide.steps.length}>
-            {slide.steps.map((item, index) => (
-              <Card key={item.text} item={item} number={index + 1} />
-            ))}
-          </Grid>
-        ) : null}
-
-        {slide.lists ? (
-          <Grid columns={slide.lists.length}>
-            {slide.lists.map((list) => (
-              <Box
-                key={list.tag}
-                sx={{ p: 2, borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}
-              >
-                <Box sx={{ mb: 1 }}>
-                  <StatusTag tag={list.tag} />
-                </Box>
-                <BulletList items={list.items} />
-              </Box>
-            ))}
-          </Grid>
-        ) : null}
-
-        {slide.risks ? (
-          <Stack spacing={1}>
-            {slide.risks.map((risk) => (
-              <Typography
-                key={risk.title}
-                variant="body2"
-                color="text.secondary"
-                sx={{ lineHeight: 2 }}
-              >
-                <Box component="strong" sx={{ color: 'text.primary' }}>
-                  {risk.title}:
-                </Box>{' '}
-                {risk.text}
-              </Typography>
-            ))}
-          </Stack>
-        ) : null}
-
-        {slide.foot ? (
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-            <Typography variant="body2" sx={{ lineHeight: 2 }}>
-              {slide.foot}
+          {slide.lead ? (
+            <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 2 }}>
+              {slide.lead}
             </Typography>
-            <StatusTag tag={slide.footTag} />
-          </Stack>
-        ) : null}
-      </Stack>
+          ) : null}
+
+          {slide.bullets ? <BulletList items={slide.bullets} /> : null}
+
+          {slide.cards ? (
+            <Grid columns={slide.columns ?? slide.cards.length}>
+              {slide.cards.map((item) => (
+                <Card key={item.title} item={item} />
+              ))}
+            </Grid>
+          ) : null}
+
+          {slide.steps ? (
+            <Grid columns={slide.steps.length}>
+              {slide.steps.map((item, index) => (
+                <Card key={item.text} item={item} number={index + 1} />
+              ))}
+            </Grid>
+          ) : null}
+
+          {slide.lists ? (
+            <Grid columns={slide.lists.length}>
+              {slide.lists.map((list) => (
+                <Box
+                  key={list.tag}
+                  sx={{ p: 2, borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}
+                >
+                  <Box sx={{ mb: 1 }}>
+                    <StatusTag tag={list.tag} />
+                  </Box>
+                  <BulletList items={list.items} />
+                </Box>
+              ))}
+            </Grid>
+          ) : null}
+
+          {slide.risks ? (
+            <Stack spacing={1}>
+              {slide.risks.map((risk) => (
+                <Typography
+                  key={risk.title}
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ lineHeight: 2 }}
+                >
+                  <Box component="strong" sx={{ color: 'text.primary' }}>
+                    {risk.title}:
+                  </Box>{' '}
+                  {risk.text}
+                </Typography>
+              ))}
+            </Stack>
+          ) : null}
+
+          {slide.foot ? (
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Typography variant="body2" sx={{ lineHeight: 2 }}>
+                {slide.foot}
+              </Typography>
+              <StatusTag tag={slide.footTag} />
+            </Stack>
+          ) : null}
+        </Stack>
+      </Box>
     </Box>
   );
 }
@@ -201,12 +227,17 @@ export function MetafeedPitchView() {
     const previousDirection = root.dir;
     const previousLanguage = root.lang;
 
+    const previousSnap = root.style.scrollSnapType;
+
     root.dir = 'rtl';
     root.lang = 'fa';
+    // Scrolling settles on a whole slide when it stops near one.
+    root.style.scrollSnapType = 'y proximity';
 
     return () => {
       root.dir = previousDirection;
       root.lang = previousLanguage;
+      root.style.scrollSnapType = previousSnap;
     };
   }, []);
 
@@ -237,10 +268,14 @@ export function MetafeedPitchView() {
         },
       }}
     >
-      <Box component="main" dir="rtl" lang="fa" sx={{ py: { xs: 5, md: 8 } }}>
-        <Container maxWidth="md">
-          <Stack spacing={{ xs: 2, md: 3 }}>
-            <Box component="section" sx={{ py: { xs: 6, md: 10 }, textAlign: 'center' }}>
+      <Box component="main" dir="rtl" lang="fa">
+        <Container maxWidth="lg">
+          <Stack>
+            <Box
+              component="section"
+              data-slide={1}
+              sx={{ ...screenSx, justifyContent: 'center', textAlign: 'center' }}
+            >
               <Typography component="h1" variant="h1" color="primary.main">
                 {metafeedPitch.name}
               </Typography>
