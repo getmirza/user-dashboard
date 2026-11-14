@@ -32,9 +32,10 @@ test('every status tag is a known one', () => {
   });
 });
 
-test('the core message, selection and prioritisation, is on the page', () => {
+test('the core thesis and the way forward are on the page', () => {
   const titles = metafeedPitch.slides.map((slide) => slide.title).join(' ');
-  expect(titles).toContain('انتخاب می‌کنیم و اولویت می‌دهیم');
+  expect(titles).toContain('کسی که فید را می‌چیند، ارزش‌هایش را تبلیغ می‌کند');
+  expect(titles).toContain('انتخاب می‌کنیم، اولویت می‌دهیم و بازآفرینی می‌کنیم');
 });
 
 test('no placeholder or draft marker is published', () => {
