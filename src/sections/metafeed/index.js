@@ -1,0 +1,1 @@
+export { MetafeedPitchView } from './view';
