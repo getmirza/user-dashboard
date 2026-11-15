@@ -26,7 +26,11 @@ export function PageImages({ images, label, maxHeight }) {
         {images.map((src, i) => (
           <Box key={i}>
             {images.length > 1 && (
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: 'block', mb: 0.5 }}
+              >
                 صفحهٔ {faNumber(i + 1)} از {faNumber(images.length)}
               </Typography>
             )}

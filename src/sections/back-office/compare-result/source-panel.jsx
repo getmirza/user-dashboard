@@ -52,7 +52,11 @@ export function SourcePanel({ source, confirmed, onConfirm }) {
 
   const body = (
     <Stack spacing={2}>
-      <PageImages images={source.images} label="صفحهٔ اصلی" maxHeight={confirmed ? 520 : undefined} />
+      <PageImages
+        images={source.images}
+        label="صفحهٔ اصلی"
+        maxHeight={confirmed ? 520 : undefined}
+      />
 
       {hasText && (
         <Box

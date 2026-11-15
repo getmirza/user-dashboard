@@ -90,15 +90,15 @@ function CandidateBox({ side, text, images, kind }) {
       ) : (
         <>
           <Box
-        dir="auto"
-        sx={{
-          whiteSpace: 'pre-wrap',
-          wordBreak: 'break-word',
-          lineHeight: 1.9,
-          fontSize: 15,
-          textAlign: 'start',
-        }}
-      >
+            dir="auto"
+            sx={{
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              lineHeight: 1.9,
+              fontSize: 15,
+              textAlign: 'start',
+            }}
+          >
             {text}
           </Box>
           <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1.5 }}>
