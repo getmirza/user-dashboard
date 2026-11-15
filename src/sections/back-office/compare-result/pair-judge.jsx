@@ -20,8 +20,19 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { saveJudgment } from 'src/lib/toolkit/gist-judge';
 
 import { Iconify } from 'src/components/iconify';
+import { MarkdownRenderer } from 'src/components/markdown';
 
-import { VERDICTS, faNumber, DIMENSIONS, SCORE_AXES } from './labels';
+import { PageImages } from './page-images';
+import {
+  kindOf,
+  VERDICTS,
+  faNumber,
+  verdictHint,
+  scoreAxesFor,
+  dimensionsFor,
+  reasonLabelFor,
+  verdictQuestion,
+} from './labels';
 
 // ----------------------------------------------------------------------
 
@@ -36,27 +47,65 @@ function fromJudgment(j) {
   };
 }
 
-function CandidateBox({ side, text }) {
+const OCR_TEXT_MAX_HEIGHT = 520;
+
+// OCR candidate: the rebuilt page picture, then the Markdown text it came with.
+// Raw HTML in the text is not rendered: it is untrusted engine output.
+function OcrCandidateBody({ text, images }) {
+  const hasText = Boolean(text?.trim());
+  return (
+    <Stack spacing={2}>
+      <PageImages images={images} label="نسخهٔ بازسازی‌شده" />
+      {hasText ? (
+        <Box
+          dir="auto"
+          sx={{
+            p: 1.5,
+            bgcolor: 'background.neutral',
+            borderRadius: 1.5,
+            maxHeight: OCR_TEXT_MAX_HEIGHT,
+            overflowY: 'auto',
+          }}
+        >
+          <MarkdownRenderer content={text} allowHtml={false} sx={{ fontSize: 14 }} />
+        </Box>
+      ) : (
+        <Typography variant="body2" color="text.disabled">
+          این نسخه متنی ندارد.
+        </Typography>
+      )}
+    </Stack>
+  );
+}
+
+function CandidateBox({ side, text, images, kind }) {
+  const isOcr = kind === 'ocr';
   return (
     <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, flex: 1, minWidth: 0 }}>
       <Typography variant="h5" sx={{ mb: 1 }} dir="ltr" align="left">
         {side}
       </Typography>
-      <Box
-        dir="auto"
-        sx={{
-          whiteSpace: 'pre-wrap',
-          wordBreak: 'break-word',
-          lineHeight: 1.9,
-          fontSize: 15,
-          textAlign: 'start',
-        }}
-      >
-        {text}
-      </Box>
-      <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1.5 }}>
-        {faNumber(text.trim().split(/\s+/).filter(Boolean).length)} کلمه
-      </Typography>
+      {isOcr ? (
+        <OcrCandidateBody text={text} images={images} />
+      ) : (
+        <>
+          <Box
+            dir="auto"
+            sx={{
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              lineHeight: 1.9,
+              fontSize: 15,
+              textAlign: 'start',
+            }}
+          >
+            {text}
+          </Box>
+          <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1.5 }}>
+            {faNumber(text.trim().split(/\s+/).filter(Boolean).length)} کلمه
+          </Typography>
+        </>
+      )}
     </Paper>
   );
 }
@@ -64,7 +113,7 @@ function CandidateBox({ side, text }) {
 function ScoreRow({ label, value, onChange }) {
   return (
     <Stack direction="row" alignItems="center" spacing={2}>
-      <Typography variant="body2" sx={{ width: 96 }}>
+      <Typography variant="body2" sx={{ width: 120 }}>
         {label}
       </Typography>
       <Rating value={value || 0} onChange={(_, v) => onChange(v)} max={5} dir="ltr" />
@@ -89,6 +138,7 @@ export function PairJudge({
 }) {
   const [form, setForm] = useState(() => fromJudgment(pair.judgment));
   const [saving, setSaving] = useState(false);
+  const kind = kindOf(pair.kind);
 
   useEffect(() => {
     setForm(fromJudgment(pair.judgment));
@@ -146,19 +196,18 @@ export function PairJudge({
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-        <CandidateBox side="A" text={pair.A} />
-        <CandidateBox side="B" text={pair.B} />
+        <CandidateBox side="A" text={pair.A} images={pair.A_images} kind={kind} />
+        <CandidateBox side="B" text={pair.B} images={pair.B_images} kind={kind} />
       </Stack>
 
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
         <Stack spacing={3}>
           <Box>
             <Typography variant="subtitle2" sx={{ mb: 1 }}>
-              کدام نسخه حرف تعیین‌کنندهٔ متن را بهتر منتقل می‌کند و برداشت غلط نمی‌سازد؟
+              {verdictQuestion(kind)}
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-              ترتیب قضاوت: ۱) صحت ۲) پوشش ضروری ۳) ایجاز. نسخهٔ بلندتر یا خوش‌نثرتر خودبه‌خود برنده
-              نیست.
+              {verdictHint(kind)}
             </Typography>
             <ToggleButtonGroup
               exclusive
@@ -186,7 +235,7 @@ export function PairJudge({
               onChange={(_, v) => setForm((f) => ({ ...f, dimension: v }))}
               sx={{ flexWrap: 'wrap' }}
             >
-              {DIMENSIONS.map((d) => (
+              {dimensionsFor(kind).map((d) => (
                 <ToggleButton key={d.value} value={d.value} sx={{ px: 2 }}>
                   {d.label}
                 </ToggleButton>
@@ -195,7 +244,7 @@ export function PairJudge({
           </Box>
 
           <TextField
-            label="دلیل (یک جمله با شاهد: کدام جمله غلط یا جاافتاده بود)"
+            label={reasonLabelFor(kind)}
             multiline
             minRows={2}
             value={form.reason}
@@ -217,7 +266,7 @@ export function PairJudge({
                     <Typography variant="subtitle2" dir="ltr" align="left">
                       {side}
                     </Typography>
-                    {SCORE_AXES.map((ax) => (
+                    {scoreAxesFor(kind).map((ax) => (
                       <ScoreRow
                         key={ax.key}
                         label={ax.label}

@@ -15,7 +15,7 @@ import { importBatch } from 'src/lib/toolkit/gist-judge';
 
 import { Iconify } from 'src/components/iconify';
 
-import { faNumber } from './labels';
+import { faNumber, kindLabel } from './labels';
 
 // ----------------------------------------------------------------------
 
@@ -100,8 +100,8 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
       {batches.length === 0 && (
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
           <Typography color="text.secondary">
-            هنوز دسته‌ای وارد نشده است. فایل bundle.json را از پوشهٔ lab (خروجی export_batch.py)
-            وارد کنید.
+            هنوز دسته‌ای وارد نشده است. فایل bundle.json را وارد کنید: برای لب مطلب خروجی
+            export_batch.py در پوشهٔ lab، برای OCR خروجی export_judge_batch.py.
           </Typography>
         </Paper>
       )}
@@ -118,6 +118,9 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
                   <Typography variant="subtitle1">{b.batch}</Typography>
+                  {b.kind === 'ocr' && (
+                    <Chip size="small" variant="outlined" label={kindLabel(b.kind)} />
+                  )}
                   {b.revealed && <Chip size="small" color="warning" label="نام سیستم‌ها باز شده" />}
                   {b.complete && !b.revealed && <Chip size="small" color="success" label="کامل" />}
                 </Stack>

@@ -8,18 +8,64 @@ export const VERDICTS = [
   { value: 'insufficient', label: 'قابل قضاوت نیست' },
 ];
 
-export const DIMENSIONS = [
-  { value: 'faithfulness', label: 'صحت' },
-  { value: 'coverage', label: 'پوشش ضروری' },
-  { value: 'coherence', label: 'انسجام' },
-  { value: 'concision', label: 'ایجاز' },
-];
+// Batch kinds: "gist" is the original (summaries as text); "ocr" compares page
+// readings (source = page picture, candidates = Markdown + rebuilt page picture).
+const KINDS = {
+  gist: {
+    label: 'لب مطلب',
+    sourceTitle: 'متن منبع',
+    dimensions: [
+      { value: 'faithfulness', label: 'صحت' },
+      { value: 'coverage', label: 'پوشش ضروری' },
+      { value: 'coherence', label: 'انسجام' },
+      { value: 'concision', label: 'ایجاز' },
+    ],
+    scoreAxes: [
+      { key: 'faithfulness', label: 'صحت' },
+      { key: 'coverage', label: 'پوشش ضروری' },
+      { key: 'concision', label: 'ایجاز' },
+    ],
+    question: 'کدام نسخه حرف تعیین‌کنندهٔ متن را بهتر منتقل می‌کند و برداشت غلط نمی‌سازد؟',
+    hint: 'ترتیب قضاوت: ۱) صحت ۲) پوشش ضروری ۳) ایجاز. نسخهٔ بلندتر یا خوش‌نثرتر خودبه‌خود برنده نیست.',
+    reasonLabel: 'دلیل (یک جمله با شاهد: کدام جمله غلط یا جاافتاده بود)',
+  },
+  ocr: {
+    label: 'بازشناسی متن (OCR)',
+    sourceTitle: 'تصویر صفحهٔ اصلی',
+    dimensions: [
+      { value: 'text_accuracy', label: 'دقت متن' },
+      { value: 'tables', label: 'جدول‌ها' },
+      { value: 'structure', label: 'ساختار و ترتیب خواندن' },
+      { value: 'completeness', label: 'کامل بودن' },
+    ],
+    scoreAxes: [
+      { key: 'text_accuracy', label: 'دقت متن' },
+      { key: 'tables', label: 'جدول‌ها' },
+      { key: 'structure', label: 'ساختار و ترتیب' },
+      { key: 'completeness', label: 'کامل بودن' },
+    ],
+    question: 'کدام نسخه صفحهٔ اصلی را درست‌تر و کامل‌تر بازسازی کرده است؟',
+    hint: 'صفحهٔ اصلی را کنار هر نسخه بسنجید: ۱) دقت کلمه‌ها و عددها ۲) جدول‌ها ۳) ساختار و ترتیب خواندن ۴) چیزی جا نیفتاده یا اضافه نشده باشد. نسخهٔ پرزرق‌وبرق‌تر خودبه‌خود برنده نیست.',
+    reasonLabel: 'دلیل (یک جمله با شاهد: کدام قسمت صفحه غلط، جاافتاده یا اضافه بود)',
+  },
+};
 
-export const SCORE_AXES = [
-  { key: 'faithfulness', label: 'صحت' },
-  { key: 'coverage', label: 'پوشش ضروری' },
-  { key: 'concision', label: 'ایجاز' },
-];
+/** Unknown or missing kinds are gist: batches stored before kinds existed. */
+export function kindOf(kind) {
+  return kind === 'ocr' ? 'ocr' : 'gist';
+}
+
+export const kindLabel = (kind) => KINDS[kindOf(kind)].label;
+export const sourceTitleFor = (kind) => KINDS[kindOf(kind)].sourceTitle;
+export const dimensionsFor = (kind) => KINDS[kindOf(kind)].dimensions;
+export const scoreAxesFor = (kind) => KINDS[kindOf(kind)].scoreAxes;
+export const verdictQuestion = (kind) => KINDS[kindOf(kind)].question;
+export const verdictHint = (kind) => KINDS[kindOf(kind)].hint;
+export const reasonLabelFor = (kind) => KINDS[kindOf(kind)].reasonLabel;
+
+// Kept for callers written before kinds existed (gist).
+export const DIMENSIONS = KINDS.gist.dimensions;
+export const SCORE_AXES = KINDS.gist.scoreAxes;
 
 const FAMILIES = {
   narrative: 'روایی',
@@ -46,7 +92,8 @@ export function verdictLabel(value) {
 }
 
 export function dimensionLabel(value) {
-  return DIMENSIONS.find((d) => d.value === value)?.label || value || '—';
+  const all = [...KINDS.gist.dimensions, ...KINDS.ocr.dimensions];
+  return all.find((d) => d.value === value)?.label || value || '—';
 }
 
 export function faNumber(n) {

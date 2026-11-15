@@ -11,7 +11,8 @@ import AccordionSummary from '@mui/material/AccordionSummary';
 
 import { Iconify } from 'src/components/iconify';
 
-import { faNumber, langLabel, familyLabel } from './labels';
+import { PageImages } from './page-images';
+import { kindOf, faNumber, langLabel, familyLabel, sourceTitleFor } from './labels';
 
 // ----------------------------------------------------------------------
 
@@ -24,37 +25,54 @@ const textSx = {
 };
 
 /**
- * The source text, read before any candidate is shown. `confirmed` collapses
- * it into an accordion the judge can reopen at any time.
+ * The source, read before any candidate is shown: the text (gist) or the
+ * original page pictures (ocr). `confirmed` collapses it into an accordion the
+ * judge can reopen at any time; for ocr it stays open so the page is next to
+ * the candidates.
  */
 export function SourcePanel({ source, confirmed, onConfirm }) {
+  const kind = kindOf(source.kind);
+  const isOcr = kind === 'ocr';
+  const hasText = Boolean(source.text?.trim());
+  const pages = source.images?.length || 0;
+
   const header = (
     <Stack direction="row" spacing={1} alignItems="baseline" flexWrap="wrap">
-      <Typography variant="subtitle1">متن منبع</Typography>
+      <Typography variant="subtitle1">{sourceTitleFor(kind)}</Typography>
       <Typography variant="body2" color="text.secondary" dir="ltr">
         {source.sid}
       </Typography>
       <Typography variant="body2" color="text.secondary">
-        {familyLabel(source.family)} · {langLabel(source.lang)} · {faNumber(source.words)} کلمه
+        {familyLabel(source.family)}
+        {source.lang && source.lang !== '?' ? ` · ${langLabel(source.lang)}` : ''}
+        {isOcr ? ` · ${faNumber(pages)} صفحه` : ` · ${faNumber(source.words)} کلمه`}
       </Typography>
     </Stack>
   );
 
   const body = (
     <Stack spacing={2}>
-      <Box
-        dir="auto"
-        sx={{
-          ...textSx,
-          maxHeight: confirmed ? 420 : '70vh',
-          overflowY: 'auto',
-          p: 2,
-          bgcolor: 'background.neutral',
-          borderRadius: 1.5,
-        }}
-      >
-        {source.text}
-      </Box>
+      <PageImages
+        images={source.images}
+        label="صفحهٔ اصلی"
+        maxHeight={confirmed ? 520 : undefined}
+      />
+
+      {hasText && (
+        <Box
+          dir="auto"
+          sx={{
+            ...textSx,
+            maxHeight: confirmed ? 420 : '70vh',
+            overflowY: 'auto',
+            p: 2,
+            bgcolor: 'background.neutral',
+            borderRadius: 1.5,
+          }}
+        >
+          {source.text}
+        </Box>
+      )}
 
       {source.reference_summaries?.length > 0 && (
         <Accordion variant="outlined" disableGutters sx={{ borderRadius: 1.5 }}>
@@ -83,12 +101,14 @@ export function SourcePanel({ source, confirmed, onConfirm }) {
         <Stack spacing={2}>
           {header}
           <Typography variant="body2" color="text.secondary">
-            اول متن را کامل بخوانید. نسخه‌های لب مطلب بعد از تأیید نشان داده می‌شوند.
+            {isOcr
+              ? 'اول صفحهٔ اصلی را ببینید. نسخه‌های بازسازی‌شده بعد از تأیید نشان داده می‌شوند.'
+              : 'اول متن را کامل بخوانید. نسخه‌های لب مطلب بعد از تأیید نشان داده می‌شوند.'}
           </Typography>
           {body}
           <Box sx={{ textAlign: 'end' }}>
             <Button variant="contained" size="large" onClick={onConfirm}>
-              متن را خواندم، جفت‌ها را نشان بده
+              {isOcr ? 'صفحه را دیدم، جفت‌ها را نشان بده' : 'متن را خواندم، جفت‌ها را نشان بده'}
             </Button>
           </Box>
         </Stack>
@@ -100,6 +120,7 @@ export function SourcePanel({ source, confirmed, onConfirm }) {
     <Accordion
       variant="outlined"
       disableGutters
+      defaultExpanded={isOcr}
       sx={{ borderRadius: 2, '&:before': { display: 'none' } }}
     >
       <AccordionSummary expandIcon={<Iconify icon="eva:arrow-ios-downward-fill" />}>

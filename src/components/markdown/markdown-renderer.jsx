@@ -57,7 +57,8 @@ function DirectionalHeading({ level, node, children, ...props }) {
 
 // ----------------------------------------------------------------------
 
-export function MarkdownRenderer({ content, baseUrl, sx }) {
+// `allowHtml={false}` drops raw HTML in the text (untrusted OCR output, for example).
+export function MarkdownRenderer({ content, baseUrl, sx, allowHtml = true }) {
   const components = {
     p: DirectionalParagraph,
     h1: (props) => <DirectionalHeading level={1} {...props} />,
@@ -166,7 +167,7 @@ export function MarkdownRenderer({ content, baseUrl, sx }) {
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw, rehypeHighlight]}
+        rehypePlugins={allowHtml ? [rehypeRaw, rehypeHighlight] : [rehypeHighlight]}
         components={components}
       >
         {content}
