@@ -118,7 +118,9 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
                   <Typography variant="subtitle1">{b.batch}</Typography>
-                  {b.kind === 'ocr' && <Chip size="small" variant="outlined" label={kindLabel(b.kind)} />}
+                  {b.kind === 'ocr' && (
+                    <Chip size="small" variant="outlined" label={kindLabel(b.kind)} />
+                  )}
                   {b.revealed && <Chip size="small" color="warning" label="نام سیستم‌ها باز شده" />}
                   {b.complete && !b.revealed && <Chip size="small" color="success" label="کامل" />}
                 </Stack>
