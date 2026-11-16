@@ -13,7 +13,9 @@
 const OWN_API_PREFIXES = ['/api/proxy', '/api/usso'];
 
 function isOwnApi(pathname) {
-  return OWN_API_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return OWN_API_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
 }
 
 function looksLikeFile(pathname) {

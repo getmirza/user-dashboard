@@ -17,9 +17,12 @@ export function proxy(request) {
   }
 
   if (decision.action === 'redirect') {
-    const url = request.nextUrl.clone();
-    url.pathname = decision.pathname;
-    return NextResponse.redirect(url, 308);
+    // A relative Location, built by hand: NextURL drops the trailing slash
+    // when it formats, which would redirect a page to itself forever.
+    return new NextResponse(null, {
+      status: 308,
+      headers: { Location: `${decision.pathname}${request.nextUrl.search}` },
+    });
   }
 
   return NextResponse.next();
