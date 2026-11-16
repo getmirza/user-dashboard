@@ -26,13 +26,13 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { listUsers } from 'src/lib/toolkit/backoffice';
+import { listUsers, getContacts } from 'src/lib/toolkit/backoffice';
 
 import { BackOfficeShell } from '../shell';
 import { financeErrorMessage } from '../errors';
 import { useLoad, useDebounced } from '../hooks';
 import { fmtNumber, fmtDateTime } from '../format';
-import { UserLink, ChannelChips, ApiErrorAlert } from '../components';
+import { ChannelChips, ApiErrorAlert, UserContactCell } from '../components';
 import { SORT_OPTIONS, PERIOD_OPTIONS, CHANNEL_OPTIONS } from '../labels';
 
 // ----------------------------------------------------------------------
@@ -76,6 +76,16 @@ export function UsersView() {
   const { data, error, loading, reload } = useLoad(JSON.stringify(params), () => listUsers(params));
 
   const rows = data?.items || [];
+
+  // Contacts are a separate, audited call (same as the task list). If it fails,
+  // the table still shows, with «—» instead of the contact.
+  const contactsKey = [...new Set(rows.map((row) => row.user_id).filter(Boolean))]
+    .sort()
+    .join(',');
+  const contactsLoad = useLoad(`contacts:${contactsKey}`, () =>
+    contactsKey ? getContacts(contactsKey.split(',')) : Promise.resolve({})
+  );
+  const contacts = contactsLoad.data || {};
 
   return (
     <BackOfficeShell
@@ -169,7 +179,7 @@ export function UsersView() {
                   sx={{ cursor: 'pointer' }}
                 >
                   <TableCell>
-                    <UserLink userId={row.user_id} />
+                    <UserContactCell userId={row.user_id} contact={contacts[row.user_id]} />
                   </TableCell>
                   <TableCell sx={hideOnMobile}>
                     <ChannelChips channels={row.channels} />
