@@ -15,6 +15,9 @@ const isStaticExport = false;
 
 const nextConfig = {
   trailingSlash: true,
+  // The page slash redirect is done in src/proxy.js, which never sends a
+  // permanent redirect for another service's /api/ address.
+  skipTrailingSlashRedirect: true,
   // standalone for Docker; static export when BUILD_STATIC_EXPORT=true
   output: isStaticExport ? 'export' : 'standalone',
   env: {

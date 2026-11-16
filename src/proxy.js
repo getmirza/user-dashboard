@@ -1,0 +1,26 @@
+import { NextResponse } from 'next/server';
+
+import { slashPolicy } from 'src/lib/routing/slash-policy';
+
+// Runs before every request (Next 16 "proxy", formerly middleware).
+// Replaces Next's built-in trailing-slash redirect (turned off with
+// skipTrailingSlashRedirect in next.config.mjs); see slash-policy.js for why.
+
+export function proxy(request) {
+  const decision = slashPolicy(request.nextUrl.pathname);
+
+  if (decision.action === 'unavailable') {
+    return NextResponse.json(
+      { error: 'service_unavailable', detail: 'This service is restarting. Try again shortly.' },
+      { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '5' } }
+    );
+  }
+
+  if (decision.action === 'redirect') {
+    const url = request.nextUrl.clone();
+    url.pathname = decision.pathname;
+    return NextResponse.redirect(url, 308);
+  }
+
+  return NextResponse.next();
+}
