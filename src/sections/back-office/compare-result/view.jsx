@@ -29,9 +29,9 @@ import {
 import { TextList } from './text-list';
 import { BatchList } from './batch-list';
 import { PairJudge } from './pair-judge';
+import { BackOfficeShell } from '../shell';
 import { ResultsView } from './results-view';
 import { SourcePanel } from './source-panel';
-import { BackOfficeShell } from '../shell';
 import { kindOf, shuffle, faNumber, headingFor } from './labels';
 
 // ----------------------------------------------------------------------
@@ -111,7 +111,8 @@ export function CompareResultView({ kind = 'gist' }) {
   // A batch of the other test (old link, or the old shared address) moves to its own tab.
   useEffect(() => {
     if (!detail || kindOf(detail.kind) === kind) return;
-    const other = kindOf(detail.kind) === 'ocr' ? paths.backOffice.judgeOcr : paths.backOffice.judgeGist;
+    const other =
+      kindOf(detail.kind) === 'ocr' ? paths.backOffice.judgeOcr : paths.backOffice.judgeGist;
     router.replace(`${other}/?${searchParams.toString()}`);
   }, [detail, kind, router, searchParams]);
 

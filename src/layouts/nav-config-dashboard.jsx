@@ -5,10 +5,10 @@ import { useTranslate } from 'src/locales';
 
 import { SvgColor } from 'src/components/svg-color';
 
+import { BACK_OFFICE_SECTIONS } from 'src/sections/back-office/sections';
+
 import { useAuthContext } from 'src/auth/hooks';
 import { canSeeBackOffice } from 'src/auth/utils/back-office-access';
-
-import { BACK_OFFICE_SECTIONS } from 'src/sections/back-office/sections';
 
 // ----------------------------------------------------------------------
 

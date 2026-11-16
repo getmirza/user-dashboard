@@ -1,6 +1,6 @@
-import { join } from 'node:path';
+import { join } from 'path';
 import { test, expect } from 'bun:test';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'fs';
 
 import { paths } from 'src/routes/paths';
 
