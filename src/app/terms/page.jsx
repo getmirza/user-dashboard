@@ -5,7 +5,7 @@ import { LegalView } from 'src/sections/legal';
 export const metadata = {
   title: 'شرایط استفاده از سرویس | میرزا',
   description: 'شرایط استفاده از سرویس میرزا.',
-  alternates: { canonical: 'https://getmirza.ir/terms' },
+  alternates: { canonical: 'https://getmirza.ir/terms/' },
 };
 
 export default function TermsPage() {

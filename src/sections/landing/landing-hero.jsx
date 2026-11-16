@@ -90,7 +90,11 @@ export function LandingHero({ primaryHref, primaryLabel }) {
               </Label>
             </m.div>
             <m.div variants={varFade('inUp')}>
-              <Typography variant="h2" sx={{ ...headingSx, mb: 2, lineHeight: 1.15 }}>
+              <Typography
+                component="h1"
+                variant="h2"
+                sx={{ ...headingSx, mb: 2, lineHeight: 1.15 }}
+              >
                 {t('landing.hero.title')}
               </Typography>
             </m.div>

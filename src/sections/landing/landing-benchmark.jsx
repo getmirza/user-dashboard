@@ -57,7 +57,7 @@ export function LandingBenchmark() {
               <Typography variant="overline" sx={{ color: 'text.disabled' }}>
                 {t('landing.benchmark.overline')}
               </Typography>
-              <Typography variant="h3" sx={{ ...headingSx, mt: 1, mb: 1.5 }}>
+              <Typography component="h2" variant="h3" sx={{ ...headingSx, mt: 1, mb: 1.5 }}>
                 {t('landing.benchmark.title')}
               </Typography>
               <Typography sx={{ color: 'text.secondary' }}>

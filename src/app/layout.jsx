@@ -30,8 +30,16 @@ export const viewport = {
 
 export const metadata = {
   metadataBase: new URL('https://getmirza.ir'),
-  title: 'Mirza',
-  description: 'Mirza turns spoken content into useful documents.',
+  title: 'میرزا',
+  description: 'میرزا صوت، ویدئو و فایل را به متن، جزوه و صورت‌جلسهٔ ساختاریافته تبدیل می‌کند.',
+  // Shared preview for every page that does not set its own (Telegram, X, LinkedIn).
+  openGraph: {
+    siteName: 'میرزا',
+    locale: 'fa_IR',
+    type: 'website',
+    images: [{ url: '/brand/mirza-mark-512.png', width: 512, height: 512, alt: 'نشان میرزا' }],
+  },
+  twitter: { card: 'summary', images: ['/brand/mirza-mark-512.png'] },
   icons: [
     { rel: 'icon', url: '/favicon.ico', sizes: 'any' },
     { rel: 'icon', url: '/brand/mirza-mark.svg', type: 'image/svg+xml' },

@@ -9,22 +9,18 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { UI_CONFIG } from '../global-config';
 
 function ScreenSize({ children }) {
+  // Starts false on the server and on the first browser render (same markup, no
+  // hydration mismatch); measured after mount. The page itself is always
+  // rendered on the server so search engines and link previews see its text.
   const [isDesktopSize, setIsDesktopSize] = useState(false);
-  const [hasMounted, setHasMounted] = useState(false);
 
   // todo: remove this for revert desktop size
   useEffect(() => {
-    setHasMounted(true);
     if (typeof document !== 'undefined' && document.querySelector) {
       const bodySize = document.querySelector('body')?.getBoundingClientRect();
       setIsDesktopSize(bodySize?.width > 600);
     }
   }, []);
-
-  if (!hasMounted) {
-    // Avoid rendering layout differences until after hydration
-    return null;
-  }
 
   return (
     <Box
