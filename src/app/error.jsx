@@ -2,14 +2,16 @@
 
 import { useEffect } from 'react';
 
-import { View500 } from 'src/sections/error';
+import { PlainErrorPage } from 'src/components/error/plain-error-page';
 
 // ----------------------------------------------------------------------
+// The error stays in the browser console for debugging; the user only sees
+// the plain page (tests/error-page.test.jsx).
 
-export default function Error({ error, reset }) {
+export default function Error({ error }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
-  return <View500 onReset={reset} />;
+  return <PlainErrorPage />;
 }
