@@ -37,3 +37,15 @@ export function compactId(value, head = 6, tail = 4) {
   const text = String(value ?? '');
   return text.length > head + tail + 1 ? `${text.slice(0, head)}…${text.slice(-tail)}` : text;
 }
+
+/** Every known way to reach a user, in order: phone, Telegram, Bale. */
+export function contactWays(contact) {
+  if (!contact) return [];
+  return [
+    ['phone', contact.phone],
+    ['telegram', contact.telegram_user_id],
+    ['bale', contact.bale_user_id],
+  ]
+    .filter(([, value]) => value !== null && value !== undefined && value !== '')
+    .map(([kind, value]) => ({ kind, value: String(value) }));
+}
