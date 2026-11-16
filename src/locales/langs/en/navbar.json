@@ -24,7 +24,7 @@
     "backOfficeUsers": "Users",
     "backOfficeTasks": "Tasks",
     "backOfficeBenchmarks": "Benchmarks",
-    "backOfficeCompare": "Blind judging",
-    "backOfficeListening": "Blind listening"
+    "backOfficeCompare": "Manual judging",
+    "backOfficeListening": "Listening judging"
   }
 }

@@ -30,9 +30,9 @@ import {
 import { TextList } from './text-list';
 import { BatchList } from './batch-list';
 import { PairJudge } from './pair-judge';
-import { shuffle, faNumber, headingFor } from './labels';
 import { ResultsView } from './results-view';
 import { SourcePanel } from './source-panel';
+import { shuffle, faNumber, headingFor } from './labels';
 
 // ----------------------------------------------------------------------
 // /back-office/compare-result

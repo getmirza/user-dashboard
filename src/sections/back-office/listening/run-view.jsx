@@ -38,7 +38,7 @@ export function ListeningRunView({ runId }) {
 
   return (
     <BackOfficeShell
-      title="شنیدن کور"
+      title="داوری شنیداری"
       subtitle={
         <Typography component="span" sx={monoLtr}>
           {runId}
