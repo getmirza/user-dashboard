@@ -5,6 +5,9 @@ import { useTranslate } from 'src/locales';
 
 import { SvgColor } from 'src/components/svg-color';
 
+import { useAuthContext } from 'src/auth/hooks';
+import { canSeeBackOffice } from 'src/auth/utils/back-office-access';
+
 // ----------------------------------------------------------------------
 
 const icon = (name) => <SvgColor src={`${CONFIG.assetsDir}/assets/icons/navbar/${name}.svg`} />;
@@ -27,6 +30,32 @@ const ICONS = {
 
 export function useNavData() {
   const { t } = useTranslate('navbar');
+  const { user } = useAuthContext();
+
+  // Admins only: the back-office pages, one item each.
+  const backOffice = canSeeBackOffice(user)
+    ? [
+        {
+          subheader: t('subheaders.backOffice'),
+          items: [
+            {
+              title: t('items.backOffice'),
+              path: paths.backOffice.root,
+              icon: ICONS.dashboard,
+              deepMatch: true,
+              children: [
+                { title: t('items.backOfficeSummary'), path: paths.backOffice.root },
+                { title: t('items.backOfficeUsers'), path: paths.backOffice.users },
+                { title: t('items.backOfficeTasks'), path: paths.backOffice.tasks },
+                { title: t('items.backOfficeBenchmarks'), path: paths.backOffice.benchmarks },
+                { title: t('items.backOfficeCompare'), path: paths.backOffice.compareResult },
+                { title: t('items.backOfficeListening'), path: paths.backOffice.listening },
+              ],
+            },
+          ],
+        },
+      ]
+    : [];
 
   return [
     {
@@ -96,5 +125,6 @@ export function useNavData() {
         },
       ],
     },
+    ...backOffice,
   ];
 }
