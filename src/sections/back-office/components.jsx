@@ -15,9 +15,9 @@ import { paths } from 'src/routes/paths';
 
 import { toast } from 'src/components/snackbar';
 
-import { fmtJson, compactId, contactWays } from './format';
 import { backOfficeErrorMessage } from './errors';
 import { labelOf, CHANNEL_OPTIONS } from './labels';
+import { fmtJson, compactId, contactWays } from './format';
 
 // ----------------------------------------------------------------------
 // Small pieces shared by the back-office pages.

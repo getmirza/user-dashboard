@@ -32,8 +32,8 @@ import { BackOfficeShell } from '../shell';
 import { financeErrorMessage } from '../errors';
 import { useLoad, useDebounced } from '../hooks';
 import { fmtNumber, fmtDateTime } from '../format';
-import { ChannelChips, ApiErrorAlert, UserContactCell } from '../components';
 import { SORT_OPTIONS, PERIOD_OPTIONS, CHANNEL_OPTIONS } from '../labels';
+import { ChannelChips, ApiErrorAlert, UserContactCell } from '../components';
 
 // ----------------------------------------------------------------------
 
@@ -79,9 +79,7 @@ export function UsersView() {
 
   // Contacts are a separate, audited call (same as the task list). If it fails,
   // the table still shows, with «—» instead of the contact.
-  const contactsKey = [...new Set(rows.map((row) => row.user_id).filter(Boolean))]
-    .sort()
-    .join(',');
+  const contactsKey = [...new Set(rows.map((row) => row.user_id).filter(Boolean))].sort().join(',');
   const contactsLoad = useLoad(`contacts:${contactsKey}`, () =>
     contactsKey ? getContacts(contactsKey.split(',')) : Promise.resolve({})
   );
