@@ -8,6 +8,8 @@ import Paper from '@mui/material/Paper';
 import Dialog from '@mui/material/Dialog';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { faNumber } from './labels';
 
@@ -77,6 +79,8 @@ function PageRow({ pages, index, onOpen, large }) {
 
 export function LayoutCompare({ sourceImages = [], aImages = [], bImages = [] }) {
   const [open, setOpen] = useState(false);
+  // Full screen: null = the three side by side; 'source' | 'A' | 'B' = one at full size.
+  const [single, setSingle] = useState(null);
   const pages = { source: sourceImages, A: aImages, B: bImages };
   const count = Math.max(sourceImages.length, aImages.length, bImages.length);
 
@@ -117,13 +121,56 @@ export function LayoutCompare({ sourceImages = [], aImages = [], bImages = [] })
 
       <Dialog fullScreen open={open} onClose={() => setOpen(false)}>
         <Stack spacing={2} sx={{ p: { xs: 1.5, md: 3 } }}>
-          <Stack direction="row" alignItems="center" justifyContent="space-between">
-            <Typography variant="h6">چیدمان صفحه: اصل کنار دو نسخه</Typography>
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            flexWrap="wrap"
+            gap={1}
+          >
+            <Typography variant="h6">چیدمان صفحه</Typography>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={single || 'all'}
+              onChange={(_, v) => v && setSingle(v === 'all' ? null : v)}
+            >
+              <ToggleButton value="all">کنار هم</ToggleButton>
+              {COLUMNS.map((col) => (
+                <ToggleButton key={col.key} value={col.key}>
+                  {col.label}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
             <Button variant="contained" onClick={() => setOpen(false)}>
               بستن
             </Button>
           </Stack>
-          {rows(true)}
+          {single && (
+            <Typography variant="body2" color="text.secondary">
+              یک نسخه در اندازهٔ کامل. با دکمه‌های بالا بین اصل، A و B جابه‌جا شوید تا تفاوت جای
+              بخش‌ها دیده شود.
+            </Typography>
+          )}
+          {single
+            ? Array.from({ length: count }, (_, i) =>
+                pages[single][i] ? (
+                  <Box
+                    key={i}
+                    component="img"
+                    src={pages[single][i]}
+                    alt={`${single} — صفحهٔ ${i + 1}`}
+                    sx={{
+                      display: 'block',
+                      width: '100%',
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      bgcolor: 'common.white',
+                    }}
+                  />
+                ) : null
+              )
+            : rows(true)}
         </Stack>
       </Dialog>
     </Paper>
