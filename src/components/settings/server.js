@@ -19,7 +19,10 @@ export async function detectSettings(storageKey = SETTINGS_STORAGE_KEY) {
   }
 
   const headerStore = await headers();
-  const { lang, direction } = detectFromAcceptLanguage(headerStore.get('accept-language'));
+  const { lang, direction } = detectFromAcceptLanguage(
+    headerStore.get('accept-language'),
+    headerStore.get('user-agent')
+  );
 
   return {
     ...defaultSettings,

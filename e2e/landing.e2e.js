@@ -17,6 +17,20 @@ test.describe('landing page', () => {
     await expect(page.locator('h1, h2').first()).toBeVisible();
   });
 
+  test('search engines see Persian text, a main heading and structured data', async ({
+    request,
+  }) => {
+    // Raw HTML as a robot receives it, before any script runs.
+    const res = await request.get('/', {
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' },
+    });
+    const html = await res.text();
+    expect(html).toMatch(/<html[^>]*lang="fa"[^>]*dir="rtl"|<html[^>]*dir="rtl"[^>]*lang="fa"/);
+    expect(html).toMatch(/<h1[\s>]/);
+    expect(html).toContain('application/ld+json');
+    expect(html).toContain('og:image');
+  });
+
   test('every Telegram link opens the Mirza bot', async ({ page }) => {
     // The page draws its links in the browser; wait for them, then reach the footer.
     await expect(page.getByRole('link', { name: 'شروع با ربات تلگرام' }).first()).toBeVisible();

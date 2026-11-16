@@ -5,7 +5,8 @@ export default function robots() {
       allow: '/',
       disallow: ['/auth/', '/dashboard/', '/api/'],
     },
-    sitemap: 'https://getmirza.ir/sitemap.xml',
+    // Site pages, then every blog post (served by the blog service).
+    sitemap: ['https://getmirza.ir/sitemap.xml', 'https://getmirza.ir/blog/sitemap-posts.xml'],
     host: 'https://getmirza.ir',
   };
 }

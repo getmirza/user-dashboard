@@ -47,7 +47,7 @@ function SectionHeader({ overline, title, subtitle }) {
       <Typography variant="overline" sx={{ color: 'text.disabled' }}>
         {overline}
       </Typography>
-      <Typography variant="h3" sx={{ ...headingSx, mt: 1, mb: 1.5 }}>
+      <Typography component="h2" variant="h3" sx={{ ...headingSx, mt: 1, mb: 1.5 }}>
         {title}
       </Typography>
       {subtitle ? <Typography sx={{ color: 'text.secondary' }}>{subtitle}</Typography> : null}
@@ -612,7 +612,7 @@ export function LandingCta({ primaryHref, primaryLabel }) {
                 background: `linear-gradient(135deg, ${theme.vars.palette.primary.dark} 0%, ${theme.vars.palette.primary.main} 100%)`,
               }}
             >
-              <Typography variant="h3" sx={{ ...headingSx, mb: 2 }}>
+              <Typography component="h2" variant="h3" sx={{ ...headingSx, mb: 2 }}>
                 {t('landing.ctaBanner.title')}
               </Typography>
               <Typography sx={{ opacity: 0.88, mb: 4, maxWidth: 520, mx: 'auto' }}>

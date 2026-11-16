@@ -53,6 +53,16 @@ function currentTimeZone() {
   }
 }
 
+// Search-engine and link-preview robots. The public pages are written in
+// Persian, so robots get the Persian, right-to-left page whatever their own
+// language or time zone says (Googlebot reports en-US and a US time zone).
+const CRAWLER_UA =
+  /bot\b|bot\/|crawl|spider|slurp|google-inspectiontool|bingpreview|yandex|duckduck|baidu|facebookexternalhit|embedly|lighthouse/i;
+
+export function isCrawler(userAgent) {
+  return typeof userAgent === 'string' && CRAWLER_UA.test(userAgent);
+}
+
 /**
  * Map a BCP-47 tag (e.g. fa-IR, en-US) to app locale.
  */
@@ -82,7 +92,12 @@ export function localeFromTag(tag) {
  * only when no explicit language preference cookie exists yet — callers
  * still prefer an explicit stored choice.
  */
-export function detectFromAcceptLanguage(header) {
+export function detectFromAcceptLanguage(header, userAgent) {
+  // Robots, and clients that send no language at all, get the Persian page.
+  if (!header || isCrawler(userAgent)) {
+    return APP_LOCALES.fa;
+  }
+
   if (
     looksLikeIran({
       acceptLanguage: header,
@@ -130,6 +145,8 @@ export function detectFromNavigator(nav = typeof navigator !== 'undefined' ? nav
   }
 
   if (!nav) return FALLBACK_LOCALE;
+
+  if (isCrawler(nav.userAgent)) return APP_LOCALES.fa;
 
   for (const tag of languages) {
     const match = localeFromTag(tag);
