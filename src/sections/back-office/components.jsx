@@ -22,7 +22,13 @@ import { fmtJson, compactId, contactWays } from './format';
 // ----------------------------------------------------------------------
 // Small pieces shared by the back-office pages.
 
-export const monoLtr = { fontFamily: 'monospace', direction: 'ltr', textAlign: 'left' };
+// `isolate` keeps a value like +98912… in order inside right-to-left text.
+export const monoLtr = {
+  fontFamily: 'monospace',
+  direction: 'ltr',
+  unicodeBidi: 'isolate',
+  textAlign: 'left',
+};
 
 export function ApiErrorAlert({ error, onRetry, writing = false, sx }) {
   if (!error) return null;
