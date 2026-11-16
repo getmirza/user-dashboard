@@ -13,6 +13,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { CONFIG } from 'src/global-config';
 import { useTranslate } from 'src/locales';
+import { SEO_PAGES } from 'src/content/seo-pages';
 import { SimpleLayout } from 'src/layouts/simple';
 import { DirectionToggle } from 'src/layouts/components/direction-toggle';
 import { ThemeModeToggle } from 'src/layouts/components/theme-mode-toggle';
@@ -221,6 +222,17 @@ export function LandingView() {
               <Link component={RouterLink} href="/blog/" variant="body2" color="inherit">
                 بلاگ
               </Link>
+              {SEO_PAGES.map((page) => (
+                <Link
+                  key={page.slug}
+                  component={RouterLink}
+                  href={`/${page.slug}/`}
+                  variant="body2"
+                  color="inherit"
+                >
+                  {page.label}
+                </Link>
+              ))}
               <Link component={RouterLink} href={paths.developers} variant="body2" color="inherit">
                 API برای توسعه‌دهندگان
               </Link>
