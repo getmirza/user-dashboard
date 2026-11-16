@@ -30,7 +30,7 @@ import {
 import { TextList } from './text-list';
 import { BatchList } from './batch-list';
 import { PairJudge } from './pair-judge';
-import { shuffle, faNumber } from './labels';
+import { shuffle, faNumber, headingFor } from './labels';
 import { ResultsView } from './results-view';
 import { SourcePanel } from './source-panel';
 
@@ -328,13 +328,9 @@ export function CompareResultView() {
     <DashboardContent maxWidth="xl">
       <Stack spacing={3}>
         <Stack spacing={0.5}>
-          <Typography variant="h4">
-            {detail?.kind === 'ocr' ? 'داوری کور بازشناسی متن' : 'داوری کور لب مطلب'}
-          </Typography>
+          <Typography variant="h4">{headingFor(detail).title}</Typography>
           <Typography variant="body2" color="text.secondary">
-            {detail?.kind === 'ocr'
-              ? 'بک‌آفیس · مقایسهٔ جفتی روش‌ها و مدل‌های OCR روی صفحه‌های واقعی بدون دیدن نام سیستم‌ها'
-              : 'بک‌آفیس · مقایسهٔ جفتی روش‌های تولید لب مطلب بدون دیدن نام سیستم‌ها'}
+            {headingFor(detail).subtitle}
           </Typography>
         </Stack>
         {content}

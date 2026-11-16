@@ -4,7 +4,7 @@ import { CONFIG } from 'src/global-config';
 
 import { CompareResultView } from 'src/sections/back-office/compare-result/view';
 
-export const metadata = { title: `داوری کور لب مطلب — ${CONFIG.appName}` };
+export const metadata = { title: `داوری کور — ${CONFIG.appName}` };
 
 export default function Page() {
   return (
