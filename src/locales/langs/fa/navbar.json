@@ -24,7 +24,8 @@
     "backOfficeUsers": "کاربران",
     "backOfficeTasks": "تسک‌ها",
     "backOfficeBenchmarks": "بنچمارک‌ها",
-    "backOfficeCompare": "داوری منوال",
+    "backOfficeJudgeGist": "داوری لب مطلب",
+    "backOfficeJudgeOcr": "داوری بازشناسی متن",
     "backOfficeListening": "داوری شنیداری"
   }
 }

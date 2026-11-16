@@ -5,6 +5,8 @@ import { useTranslate } from 'src/locales';
 
 import { SvgColor } from 'src/components/svg-color';
 
+import { BACK_OFFICE_SECTIONS } from 'src/sections/back-office/sections';
+
 import { useAuthContext } from 'src/auth/hooks';
 import { canSeeBackOffice } from 'src/auth/utils/back-office-access';
 
@@ -43,14 +45,11 @@ export function useNavData() {
               path: paths.backOffice.root,
               icon: ICONS.dashboard,
               deepMatch: true,
-              children: [
-                { title: t('items.backOfficeSummary'), path: paths.backOffice.root },
-                { title: t('items.backOfficeUsers'), path: paths.backOffice.users },
-                { title: t('items.backOfficeTasks'), path: paths.backOffice.tasks },
-                { title: t('items.backOfficeBenchmarks'), path: paths.backOffice.benchmarks },
-                { title: t('items.backOfficeCompare'), path: paths.backOffice.compareResult },
-                { title: t('items.backOfficeListening'), path: paths.backOffice.listening },
-              ],
+              // Same list as the tabs at the top of each back-office page.
+              children: BACK_OFFICE_SECTIONS.map((s) => ({
+                title: t(`items.${s.navKey}`),
+                path: s.path,
+              })),
             },
           ],
         },

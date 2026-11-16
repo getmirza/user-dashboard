@@ -5,39 +5,23 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
-import { paths } from 'src/routes/paths';
 import { useRouter, usePathname } from 'src/routes/hooks';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 
 import { CustomTabs } from 'src/components/custom-tabs';
 
+import { activeSection, BACK_OFFICE_SECTIONS } from './sections';
+
 // ----------------------------------------------------------------------
 
-const TABS = [
-  { value: paths.backOffice.root, label: 'خلاصه' },
-  { value: paths.backOffice.users, label: 'کاربران' },
-  { value: paths.backOffice.tasks, label: 'تسک‌ها' },
-  { value: paths.backOffice.benchmarks, label: 'بنچمارک‌ها' },
-  { value: paths.backOffice.compareResult, label: 'داوری منوال' },
-  { value: paths.backOffice.listening, label: 'داوری شنیداری' },
-];
-
-function activeTab(pathname = '') {
-  const clean = pathname.replace(/\/+$/, '');
-  const match = TABS.find(
-    (tab) => tab.value !== paths.backOffice.root && clean.startsWith(tab.value)
-  );
-  return match ? match.value : paths.backOffice.root;
-}
-
 /** Page frame for every back-office view: heading, section tabs, content. */
-export function BackOfficeShell({ title, subtitle, actions, children }) {
+export function BackOfficeShell({ title, subtitle, actions, children, maxWidth = 'lg' }) {
   const router = useRouter();
   const pathname = usePathname();
 
   return (
-    <DashboardContent maxWidth="lg">
+    <DashboardContent maxWidth={maxWidth}>
       <Stack spacing={2.5} sx={{ minWidth: 0, width: 1 }}>
         <Stack
           direction="row"
@@ -58,13 +42,13 @@ export function BackOfficeShell({ title, subtitle, actions, children }) {
         </Stack>
 
         <CustomTabs
-          value={activeTab(pathname)}
+          value={activeSection(pathname)}
           onChange={(_, value) => router.push(value)}
           variant="scrollable"
           scrollButtons={false}
         >
-          {TABS.map((tab) => (
-            <Tab key={tab.value} value={tab.value} label={tab.label} />
+          {BACK_OFFICE_SECTIONS.map((s) => (
+            <Tab key={s.path} value={s.path} label={s.label} />
           ))}
         </CustomTabs>
 
