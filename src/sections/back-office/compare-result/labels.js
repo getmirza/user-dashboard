@@ -120,3 +120,23 @@ export function downloadJson(filename, data) {
   a.click();
   URL.revokeObjectURL(href);
 }
+
+/** Page heading: neutral on the batch list, named after the kind inside a batch. */
+export function headingFor(detail) {
+  if (!detail) {
+    return {
+      title: 'داوری منوال',
+      subtitle: 'بک‌آفیس · مقایسهٔ جفتی بدون دیدن نام سیستم‌ها: لب مطلب و بازشناسی متن (OCR)',
+    };
+  }
+  return kindOf(detail.kind) === 'ocr'
+    ? {
+        title: 'داوری منوال بازشناسی متن',
+        subtitle:
+          'بک‌آفیس · مقایسهٔ جفتی روش‌ها و مدل‌های OCR روی صفحه‌های واقعی بدون دیدن نام سیستم‌ها',
+      }
+    : {
+        title: 'داوری منوال لب مطلب',
+        subtitle: 'بک‌آفیس · مقایسهٔ جفتی روش‌های تولید لب مطلب بدون دیدن نام سیستم‌ها',
+      };
+}

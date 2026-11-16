@@ -3,6 +3,7 @@ import { test, expect } from 'bun:test';
 import {
   kindOf,
   kindLabel,
+  headingFor,
   verdictHint,
   scoreAxesFor,
   dimensionsFor,
@@ -53,4 +54,11 @@ test('the question and hints follow the kind', () => {
   expect(sourceTitleFor('gist')).toBe('متن منبع');
   expect(kindLabel('ocr')).toBe('بازشناسی متن (OCR)');
   expect(kindLabel('gist')).toBe('لب مطلب');
+});
+
+test('the batch list has a neutral heading; an open batch names its kind', () => {
+  expect(headingFor(null).title).toBe('داوری منوال');
+  expect(headingFor({ kind: 'ocr' }).title).toBe('داوری منوال بازشناسی متن');
+  expect(headingFor({ kind: 'gist' }).title).toBe('داوری منوال لب مطلب');
+  expect(headingFor({}).title).toBe('داوری منوال لب مطلب');
 });

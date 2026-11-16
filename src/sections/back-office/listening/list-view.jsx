@@ -24,7 +24,7 @@ export function ListeningListView() {
 
   return (
     <BackOfficeShell
-      title="شنیدن کور"
+      title="داوری شنیداری"
       subtitle="هر صدا را با هدفون بشنوید و دو نمره بدهید. نام موتورها پنهان است. نمره‌ها خودکار ذخیره می‌شوند و فقط برای خود شما دیده می‌شوند."
     >
       <ApiErrorAlert error={error} onRetry={reload} />

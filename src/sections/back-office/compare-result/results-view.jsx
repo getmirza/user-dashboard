@@ -75,7 +75,7 @@ export function ResultsView({ results, onBack }) {
           برگشت
         </Button>
         <Typography variant="h6" sx={{ flex: 1 }}>
-          نتایج مقایسهٔ کور: {results.batch}
+          نتایج داوری منوال: {results.batch}
         </Typography>
         <Button
           variant="outlined"
