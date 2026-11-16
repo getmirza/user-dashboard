@@ -27,8 +27,8 @@ const textSx = {
 /**
  * The source, read before any candidate is shown: the text (gist) or the
  * original page pictures (ocr). `confirmed` collapses it into an accordion the
- * judge can reopen at any time; for ocr it stays open so the page is next to
- * the candidates.
+ * judge can reopen at any time. For ocr the page is shown again next to the
+ * two rebuilt pages (LayoutCompare), so the accordion starts closed.
  */
 export function SourcePanel({ source, confirmed, onConfirm }) {
   const kind = kindOf(source.kind);
@@ -120,7 +120,6 @@ export function SourcePanel({ source, confirmed, onConfirm }) {
     <Accordion
       variant="outlined"
       disableGutters
-      defaultExpanded={isOcr}
       sx={{ borderRadius: 2, '&:before': { display: 'none' } }}
     >
       <AccordionSummary expandIcon={<Iconify icon="eva:arrow-ios-downward-fill" />}>

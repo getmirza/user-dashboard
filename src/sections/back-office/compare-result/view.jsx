@@ -285,6 +285,7 @@ export function CompareResultView({ kind = 'gist' }) {
               onPrev={() => setPairIndex((i) => Math.max(0, i - 1))}
               onNext={() => setPairIndex((i) => Math.min(pairOrder.length - 1, i + 1))}
               onSaved={handleSaved}
+              sourceImages={source.images}
             />
           )}
 

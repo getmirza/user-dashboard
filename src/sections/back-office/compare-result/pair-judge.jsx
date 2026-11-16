@@ -23,6 +23,7 @@ import { Iconify } from 'src/components/iconify';
 import { MarkdownRenderer } from 'src/components/markdown';
 
 import { PageImages } from './page-images';
+import { LayoutCompare } from './layout-compare';
 import {
   kindOf,
   VERDICTS,
@@ -49,13 +50,18 @@ function fromJudgment(j) {
 
 const OCR_TEXT_MAX_HEIGHT = 520;
 
-// OCR candidate: the rebuilt page picture, then the Markdown text it came with.
+// OCR candidate: the extracted text, for checking words and numbers. The rebuilt
+// page picture is above, next to the original (LayoutCompare); it falls back
+// here only when the original page has no picture.
 // Raw HTML in the text is not rendered: it is untrusted engine output.
-function OcrCandidateBody({ text, images }) {
+function OcrCandidateBody({ text, images, showImages }) {
   const hasText = Boolean(text?.trim());
   return (
-    <Stack spacing={2}>
-      <PageImages images={images} label="نسخهٔ بازسازی‌شده" />
+    <Stack spacing={1.5}>
+      {showImages && <PageImages images={images} label="نسخهٔ بازسازی‌شده" />}
+      <Typography variant="subtitle2" color="text.secondary">
+        متن استخراج‌شده (برای سنجش دقت کلمه‌ها و عددها)
+      </Typography>
       {hasText ? (
         <Box
           dir="auto"
@@ -78,7 +84,7 @@ function OcrCandidateBody({ text, images }) {
   );
 }
 
-function CandidateBox({ side, text, images, kind }) {
+function CandidateBox({ side, text, images, kind, showImages }) {
   const isOcr = kind === 'ocr';
   return (
     <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, flex: 1, minWidth: 0 }}>
@@ -86,7 +92,7 @@ function CandidateBox({ side, text, images, kind }) {
         {side}
       </Typography>
       {isOcr ? (
-        <OcrCandidateBody text={text} images={images} />
+        <OcrCandidateBody text={text} images={images} showImages={showImages} />
       ) : (
         <>
           <Box
@@ -135,6 +141,7 @@ export function PairJudge({
   onNext,
   hasPrev,
   hasNext,
+  sourceImages,
 }) {
   const [form, setForm] = useState(() => fromJudgment(pair.judgment));
   const [saving, setSaving] = useState(false);
@@ -195,9 +202,29 @@ export function PairJudge({
         </Button>
       </Stack>
 
+      {kind === 'ocr' && (
+        <LayoutCompare
+          sourceImages={sourceImages}
+          aImages={pair.A_images}
+          bImages={pair.B_images}
+        />
+      )}
+
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
-        <CandidateBox side="A" text={pair.A} images={pair.A_images} kind={kind} />
-        <CandidateBox side="B" text={pair.B} images={pair.B_images} kind={kind} />
+        <CandidateBox
+          side="A"
+          text={pair.A}
+          images={pair.A_images}
+          kind={kind}
+          showImages={!sourceImages?.length}
+        />
+        <CandidateBox
+          side="B"
+          text={pair.B}
+          images={pair.B_images}
+          kind={kind}
+          showImages={!sourceImages?.length}
+        />
       </Stack>
 
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
