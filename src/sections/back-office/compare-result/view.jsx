@@ -16,7 +16,6 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { paths } from 'src/routes/paths';
 import { useRouter, useSearchParams } from 'src/routes/hooks';
 
-import { DashboardContent } from 'src/layouts/dashboard';
 import {
   getMe,
   getPair,
@@ -32,14 +31,18 @@ import { BatchList } from './batch-list';
 import { PairJudge } from './pair-judge';
 import { ResultsView } from './results-view';
 import { SourcePanel } from './source-panel';
-import { shuffle, faNumber, headingFor } from './labels';
+import { BackOfficeShell } from '../shell';
+import { kindOf, shuffle, faNumber, headingFor } from './labels';
 
 // ----------------------------------------------------------------------
-// /back-office/compare-result
+// /back-office/compare-result/summary and /back-office/compare-result/ocr: one tab
+// per judging test. Each tab lists only its own batches; a batch opened under the
+// wrong tab (old links) moves to the right one.
 // State lives in the URL (?batch=&sid=&view=results) so a reload keeps the place.
 // Pair order inside a text is shuffled once per visit; A/B come from the key.
 
-export function CompareResultView() {
+export function CompareResultView({ kind = 'gist' }) {
+  const base = kind === 'ocr' ? paths.backOffice.judgeOcr : paths.backOffice.judgeGist;
   const router = useRouter();
   const searchParams = useSearchParams();
   const batch = searchParams.get('batch') || '';
@@ -64,9 +67,9 @@ export function CompareResultView() {
       const q = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => v && q.set(k, v));
       const qs = q.toString();
-      router.push(qs ? `${paths.backOffice.compareResult}?${qs}` : paths.backOffice.compareResult);
+      router.push(qs ? `${base}/?${qs}` : `${base}/`);
     },
-    [router]
+    [router, base]
   );
 
   const loadBatches = useCallback(async () => {
@@ -104,6 +107,18 @@ export function CompareResultView() {
   useEffect(() => {
     if (me?.allowed) loadDetail();
   }, [me, loadDetail]);
+
+  // A batch of the other test (old link, or the old shared address) moves to its own tab.
+  useEffect(() => {
+    if (!detail || kindOf(detail.kind) === kind) return;
+    const other = kindOf(detail.kind) === 'ocr' ? paths.backOffice.judgeOcr : paths.backOffice.judgeGist;
+    router.replace(`${other}/?${searchParams.toString()}`);
+  }, [detail, kind, router, searchParams]);
+
+  const ownBatches = useMemo(
+    () => batches && batches.filter((b) => kindOf(b.kind) === kind),
+    [batches, kind]
+  );
 
   // Results view
   useEffect(() => {
@@ -312,11 +327,11 @@ export function CompareResultView() {
     );
   } else {
     content =
-      batches === null ? (
+      ownBatches === null ? (
         <LinearProgress />
       ) : (
         <BatchList
-          batches={batches}
+          batches={ownBatches}
           onOpen={(b) => go({ batch: b })}
           onResults={(b) => go({ batch: b, view: 'results' })}
           onImported={loadBatches}
@@ -324,17 +339,11 @@ export function CompareResultView() {
       );
   }
 
+  const heading = headingFor(detail || { kind });
+
   return (
-    <DashboardContent maxWidth="xl">
-      <Stack spacing={3}>
-        <Stack spacing={0.5}>
-          <Typography variant="h4">{headingFor(detail).title}</Typography>
-          <Typography variant="body2" color="text.secondary">
-            {headingFor(detail).subtitle}
-          </Typography>
-        </Stack>
-        {content}
-      </Stack>
+    <BackOfficeShell title={heading.title} subtitle={heading.subtitle} maxWidth="xl">
+      {content}
 
       <Dialog open={confirmFinish} onClose={() => !busy && setConfirmFinish(false)}>
         <DialogTitle>پایان داوری و نمایش نتایج</DialogTitle>
@@ -354,6 +363,6 @@ export function CompareResultView() {
           </Button>
         </DialogActions>
       </Dialog>
-    </DashboardContent>
+    </BackOfficeShell>
   );
 }

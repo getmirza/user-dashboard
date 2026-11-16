@@ -54,7 +54,10 @@ export const paths = {
   // Back-office (admin-only tools)
   backOffice: {
     root: ROOTS.BACK_OFFICE,
+    // Old address of manual judging; it forwards to judgeGist or judgeOcr.
     compareResult: `${ROOTS.BACK_OFFICE}/compare-result`,
+    judgeGist: `${ROOTS.BACK_OFFICE}/compare-result/summary`,
+    judgeOcr: `${ROOTS.BACK_OFFICE}/compare-result/ocr`,
     users: `${ROOTS.BACK_OFFICE}/users`,
     user: (userId) => `${ROOTS.BACK_OFFICE}/users/${encodeURIComponent(userId)}`,
     tasks: `${ROOTS.BACK_OFFICE}/tasks`,
