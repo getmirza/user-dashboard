@@ -17,6 +17,11 @@
     "settings": "تنظیمات",
     "security": "ورود و امنیت",
     "apiKeys": "کلیدهای API",
-    "profileInfo": "اطلاعات شخصی"
+    "profileInfo": "اطلاعات شخصی",
+    "backOffice": "بک‌آفیس",
+    "backOfficeSummary": "خلاصه",
+    "backOfficeUsers": "کاربران",
+    "backOfficeTasks": "تسک‌ها",
+    "backOfficeBenchmarks": "بنچمارک‌ها"
   }
 }

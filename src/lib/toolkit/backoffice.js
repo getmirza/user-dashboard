@@ -10,6 +10,19 @@ const BASE = '/backoffice';
 
 const seg = (value) => encodeURIComponent(String(value));
 
+/**
+ * May this person use the back-office? Only decides whether the menu entry
+ * shows; the server checks every request anyway. True only for a clear yes.
+ */
+export async function getBackofficeAccess() {
+  try {
+    const { data } = await toolkitClient.get(`${BASE}/access`, { skipAuthRedirect: true });
+    return data?.allowed === true;
+  } catch {
+    return false; // 401, 403, network: no
+  }
+}
+
 export async function getSummary() {
   const { data } = await toolkitClient.get(`${BASE}/summary`);
   return data;

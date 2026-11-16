@@ -99,13 +99,16 @@ export function NavList({ data, depth, render, slotProps, checkPermissions, enab
   return (
     <NavLi
       disabled={data.disabled}
-      sx={{
-        ...(!!data.children && {
+      sx={[
+        !!data.children && {
           [`& .${navSectionClasses.li}`]: {
             '&:first-of-type': { mt: 'var(--nav-item-gap)' },
           },
-        }),
-      }}
+        },
+        // Optional per-entry styles (e.g. colour variables for this entry and
+        // its children only). Other entries are not affected.
+        ...(Array.isArray(data.sx) ? data.sx : [data.sx]),
+      ]}
     >
       {renderNavItem()}
       {renderCollapse()}
