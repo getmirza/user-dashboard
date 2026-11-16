@@ -17,11 +17,14 @@ export function proxy(request) {
   }
 
   if (decision.action === 'redirect') {
-    // A relative Location, built by hand: NextURL drops the trailing slash
-    // when it formats, which would redirect a page to itself forever.
+    // Built by hand: NextURL drops the trailing slash when it formats, which
+    // would redirect a page to itself forever. Scheme and host come from
+    // Traefik's headers so the redirect stays on https://getmirza.ir.
+    const proto = request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '');
+    const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
     return new NextResponse(null, {
       status: 308,
-      headers: { Location: `${decision.pathname}${request.nextUrl.search}` },
+      headers: { Location: `${proto}://${host}${decision.pathname}${request.nextUrl.search}` },
     });
   }
 
