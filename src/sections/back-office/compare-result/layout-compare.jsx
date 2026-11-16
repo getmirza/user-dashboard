@@ -90,7 +90,12 @@ export function LayoutCompare({ sourceImages = [], aImages = [], bImages = [] })
             صفحهٔ {faNumber(i + 1)} از {faNumber(count)}
           </Typography>
         )}
-        <PageRow pages={pages} index={i} large={large} onOpen={large ? null : () => setOpen(true)} />
+        <PageRow
+          pages={pages}
+          index={i}
+          large={large}
+          onOpen={large ? null : () => setOpen(true)}
+        />
       </Box>
     ));
 
