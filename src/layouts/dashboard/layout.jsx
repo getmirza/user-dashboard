@@ -27,6 +27,7 @@ import { BalanceChip } from '../components/balance-chip';
 import { ProfilePopover } from '../components/profile-popover';
 import { LanguagePopover } from '../components/language-popover';
 import { NotificationBell } from '../components/notification-bell';
+import { ThemeModeToggle } from '../components/theme-mode-toggle';
 import { WorkspacesPopover } from '../components/workspaces-popover';
 import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
 import { MainSection, layoutClasses, HeaderSection, LayoutSection } from '../core';
@@ -130,10 +131,23 @@ function DashboardLayoutShell({ sx, cssVars, children, slotProps, layoutQuery = 
         </>
       ),
       rightArea: (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 } }}>
+        // Only the balance may shrink (its text cuts off with «…»); every
+        // button keeps its size, so nothing is pushed off a phone screen.
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: { xs: 0.5, sm: 1 },
+            minWidth: 0,
+            '& > *:not([data-shrink])': { flexShrink: 0 },
+          }}
+        >
           <Searchbar data={navData} />
           <LanguagePopover data={langPopoverData} />
-          <BalanceChip />
+          <ThemeModeToggle sx={{ width: 40, height: 40, border: 'none' }} />
+          <Box data-shrink sx={{ display: 'flex', minWidth: 0, flexShrink: 1 }}>
+            <BalanceChip />
+          </Box>
           <NotificationBell />
           <ProfilePopover />
         </Box>
