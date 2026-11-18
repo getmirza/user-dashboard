@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-unresolved -- bun's built-in test runner
 import { test, expect } from 'bun:test';
 
 import { isQuietError } from './quiet-errors';
