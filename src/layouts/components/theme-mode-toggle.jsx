@@ -60,10 +60,10 @@ export function ThemeModeToggle({ sx, ...other }) {
       >
         {/* Our standard light/dark icons, the same as appearat's ThemeToggle:
             lucide's outline sun and moon, showing the mode the page is in now.
-            The tooltip says what a click does. */}
+            The tooltip says what a click does. SvgIcon's own style fills the
+            shape, so `fill: none` goes in sx to keep it an outline. */}
         <SvgIcon
-          sx={{ width: 20, height: 20 }}
-          fill="none"
+          sx={{ width: 20, height: 20, fill: 'none' }}
           stroke="currentColor"
           strokeWidth={2}
           strokeLinecap="round"
