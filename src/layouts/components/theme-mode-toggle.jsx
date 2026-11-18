@@ -8,6 +8,7 @@ import IconButton from '@mui/material/IconButton';
 import { useColorScheme } from '@mui/material/styles';
 
 import { useSettingsContext } from 'src/components/settings';
+import { settingIcons } from 'src/components/settings/drawer/icons';
 
 // ----------------------------------------------------------------------
 
@@ -39,6 +40,7 @@ export function ThemeModeToggle({ sx, ...other }) {
         size="small"
         onClick={handleToggle}
         aria-label="Toggle light/dark mode"
+        aria-pressed={isDark}
         sx={[
           {
             width: 36,
@@ -46,7 +48,7 @@ export function ThemeModeToggle({ sx, ...other }) {
             border: '1px solid',
             borderColor: 'divider',
             borderRadius: 1,
-            color: isDark ? 'warning.main' : 'text.secondary',
+            color: 'text.secondary',
             transition: (theme) => theme.transitions.create(['color', 'border-color']),
             '&:hover': {
               color: 'text.primary',
@@ -57,24 +59,10 @@ export function ThemeModeToggle({ sx, ...other }) {
         ]}
         {...other}
       >
-        <SvgIcon sx={{ width: 20, height: 20 }}>
-          {isDark ? (
-            /* Clean Sun Icon */
-            <g>
-              <circle cx="12" cy="12" r="4" fill="currentColor" />
-              <path
-                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                fill="none"
-              />
-            </g>
-          ) : (
-            /* Clean Moon Icon */
-            <path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          )}
-        </SvgIcon>
+        {/* The standard light/dark icon of all our dashboards (cloud and moon,
+            same as the settings drawer and the ice apps' ColorSchemeButton).
+            It stays the same in both modes; the tooltip says what a click does. */}
+        <SvgIcon sx={{ width: 22, height: 22 }}>{settingIcons.moon}</SvgIcon>
       </IconButton>
     </Tooltip>
   );
