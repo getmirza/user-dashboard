@@ -55,8 +55,12 @@ export async function revealBatch(batch) {
   return data;
 }
 
+// 409 = judging not finished yet; the page shows its own note and buttons,
+// so no red error toast for it.
 export async function getResults(batch) {
-  const { data } = await toolkitClient.get(`${BASE}/batches/${encodeURIComponent(batch)}/results`);
+  const { data } = await toolkitClient.get(`${BASE}/batches/${encodeURIComponent(batch)}/results`, {
+    quietStatuses: [409],
+  });
   return data;
 }
 

@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Alert from '@mui/material/Alert';
 import Snackbar from '@mui/material/Snackbar';
 
+import { isQuietError } from 'src/lib/http/quiet-errors';
 import { mediaClient, toolkitClient } from 'src/lib/http/clients';
 
 // ----------------------------------------------------------------------
@@ -58,6 +59,7 @@ function attachErrorInterceptor(client, showError) {
   return client.interceptors.response.use(
     (response) => response,
     (error) => {
+      if (isQuietError(error)) return Promise.reject(error);
       const message = friendlyApiError(error);
       if (message) showError(message);
       return Promise.reject(error);
