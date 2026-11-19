@@ -23,6 +23,11 @@ const nextConfig = {
   env: {
     BUILD_STATIC_EXPORT: JSON.stringify(isStaticExport),
   },
+  // /contact has no page and no link in this app. The support address is in the
+  // home page footer, so the old URL goes there.
+  async redirects() {
+    return [{ source: '/contact{/}?', destination: '/', permanent: true }];
+  },
   async headers() {
     return [
       {
