@@ -84,12 +84,12 @@ export function LandingHero({ primaryHref, primaryLabel }) {
           }}
         >
           <MotionViewport>
-            <m.div variants={varFade('inUp')}>
+            <m.div initial={false} variants={varFade('inUp')}>
               <Label color="primary" variant="soft" sx={{ mb: 2 }}>
                 {t('landing.hero.badge')}
               </Label>
             </m.div>
-            <m.div variants={varFade('inUp')}>
+            <m.div initial={false} variants={varFade('inUp')}>
               <Typography
                 component="h1"
                 variant="h2"
@@ -98,12 +98,12 @@ export function LandingHero({ primaryHref, primaryLabel }) {
                 {t('landing.hero.title')}
               </Typography>
             </m.div>
-            <m.div variants={varFade('inUp')}>
+            <m.div initial={false} variants={varFade('inUp')}>
               <Typography sx={{ color: 'text.secondary', mb: 3, maxWidth: 560, fontSize: 18 }}>
                 {t('landing.hero.subtitle')}
               </Typography>
             </m.div>
-            <m.div variants={varFade('inUp')}>
+            <m.div initial={false} variants={varFade('inUp')}>
               <Stack direction="row" spacing={1.5} flexWrap="wrap" useFlexGap sx={{ mb: 4 }}>
                 <Button component={RouterLink} href={primaryHref} size="large" variant="contained">
                   {primaryLabel}
@@ -125,7 +125,7 @@ export function LandingHero({ primaryHref, primaryLabel }) {
                 </Button>
               </Stack>
             </m.div>
-            <m.div variants={varFade('inUp')}>
+            <m.div initial={false} variants={varFade('inUp')}>
               <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
                 {[
                   { icon: 'solar:shield-check-bold', key: 'landing.hero.trust.account' },
@@ -144,7 +144,7 @@ export function LandingHero({ primaryHref, primaryLabel }) {
           </MotionViewport>
 
           <MotionViewport>
-            <m.div variants={varFade('inUp')}>
+            <m.div initial={false} variants={varFade('inUp')}>
               <Card
                 sx={{
                   p: 3,
@@ -193,7 +193,7 @@ export function LandingHero({ primaryHref, primaryLabel }) {
                       border: `1px dashed ${varAlpha(theme.vars.palette.primary.mainChannel, 0.24)}`,
                     }}
                   >
-                    <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                    <Typography component="p" variant="subtitle2" sx={{ mb: 0.5 }}>
                       {t('landing.hero.preview.input')}
                     </Typography>
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
@@ -221,7 +221,7 @@ export function LandingHero({ primaryHref, primaryLabel }) {
                       border: `1px solid ${theme.vars.palette.divider}`,
                     }}
                   >
-                    <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+                    <Typography component="p" variant="subtitle2" sx={{ mb: 0.5 }}>
                       {t('landing.hero.preview.output')}
                     </Typography>
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>

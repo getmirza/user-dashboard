@@ -1,6 +1,5 @@
 import { varAlpha } from 'minimal-shared/utils';
 
-import { gridClasses } from '@mui/x-data-grid';
 import { listClasses } from '@mui/material/List';
 import { paperClasses } from '@mui/material/Paper';
 import { iconButtonClasses } from '@mui/material/IconButton';
@@ -8,6 +7,16 @@ import SvgIcon, { svgIconClasses } from '@mui/material/SvgIcon';
 import { listItemIconClasses } from '@mui/material/ListItemIcon';
 import { linearProgressClasses } from '@mui/material/LinearProgress';
 import { circularProgressClasses } from '@mui/material/CircularProgress';
+
+// Class names of MUI X DataGrid (the same strings as its gridClasses). Importing
+// the package here loaded all of DataGrid into every page's bundle.
+const gridClasses = {
+  selectedRowCount: 'MuiDataGrid-selectedRowCount',
+  'columnHeader--sorted': 'MuiDataGrid-columnHeader--sorted',
+  sortIcon: 'MuiDataGrid-sortIcon',
+  'cell--editing': 'MuiDataGrid-cell--editing',
+  paper: 'MuiDataGrid-paper',
+};
 
 // ----------------------------------------------------------------------
 

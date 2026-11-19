@@ -13,6 +13,7 @@ const publicPages = [
   })),
 ];
 
+// No lastModified: a per-request date claims every page changed on every crawl.
 export default function sitemap() {
-  return publicPages.map((page) => ({ ...page, lastModified: new Date() }));
+  return publicPages;
 }
