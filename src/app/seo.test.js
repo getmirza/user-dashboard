@@ -1,4 +1,3 @@
- 
 import { test, expect } from 'bun:test';
 
 import sitemap from './sitemap';
