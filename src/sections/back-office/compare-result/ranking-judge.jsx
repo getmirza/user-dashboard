@@ -15,6 +15,8 @@ import LinearProgress from '@mui/material/LinearProgress';
 
 import { getRanking, saveRanking } from 'src/lib/toolkit/gist-judge';
 
+import { MarkdownRenderer } from 'src/components/markdown';
+
 import { TextDiff } from './text-diff';
 import { PageImages } from './page-images';
 import { shuffle, faNumber, verdictHint } from './labels';
@@ -113,7 +115,11 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
                 </TextField>
                 <PageImages images={c.images} label={c.label} maxHeight={300} />
                 <Box dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 440, overflowY: 'auto' }}>
-                  {c.text || 'این نسخه متنی ندارد.'}
+                  {kind === 'ocr' && c.text ? (
+                    <MarkdownRenderer content={c.text} allowHtml={false} sx={{ fontSize: 14 }} />
+                  ) : (
+                    c.text || 'این نسخه متنی ندارد.'
+                  )}
                 </Box>
               </Stack>
             </Paper>

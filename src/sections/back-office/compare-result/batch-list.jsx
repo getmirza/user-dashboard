@@ -51,7 +51,7 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
       } catch (err) {
         if (err?.response?.status !== 409) throw err;
         const ok = window.confirm(
-          `دستهٔ «${bundle.batch}» قبلاً وارد شده است. متن‌ها و جفت‌ها جایگزین شوند؟ (داوری‌های ثبت‌شده می‌مانند)`
+          `دستهٔ «${bundle.batch}» قبلاً وارد شده است. متن‌ها و جفت‌ها جایگزین شوند؟ (رتبه‌بندی‌ها باید دوباره ثبت شوند)`
         );
         if (!ok) return;
         result = await importBatch(bundle, { replace: true });
@@ -100,7 +100,7 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
       {batches.length === 0 && (
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
           <Typography color="text.secondary">
-            هنوز دسته‌ای وارد نشده است. فایل bundle.json را وارد کنید: برای لب مطلب خروجی
+            هنوز پرونده‌ای وارد نشده است. فایل bundle.json را وارد کنید: برای لب مطلب خروجی
             export_batch.py در پوشهٔ lab، برای OCR خروجی export_judge_batch.py.
           </Typography>
         </Paper>

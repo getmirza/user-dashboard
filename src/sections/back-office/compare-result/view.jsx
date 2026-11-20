@@ -127,7 +127,7 @@ export function CompareResultView({ kind = 'gist' }) {
     setResults(null);
     setResultsError(null);
     if (!me?.allowed || view !== 'results' || !batch || detail?.batch !== batch || !detail.revealed) {
-      return;
+      return undefined;
     }
     let active = true;
     getResults(batch)
@@ -151,7 +151,7 @@ export function CompareResultView({ kind = 'gist' }) {
     setPairIndex(0);
     setPairCache({});
     setSource(null);
-    if (!me?.allowed || !batch || !sid) return;
+    if (!me?.allowed || !batch || !sid) return undefined;
     let active = true;
     getSource(batch, sid)
       .then((result) => {
