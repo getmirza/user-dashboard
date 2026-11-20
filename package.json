@@ -1,7 +1,7 @@
 {
   "name": "@ai-platform/user-dashboard",
   "author": "Minimals",
-  "version": "7.3.63",
+  "version": "7.3.64",
   "description": "Next Starter & JavaScript",
   "private": true,
   "scripts": {
@@ -43,6 +43,7 @@
     "autosuggest-highlight": "^3.3.4",
     "axios": "1.13.2",
     "dayjs": "^1.11.13",
+    "diff": "^8",
     "es-toolkit": "^1.39.3",
     "framer-motion": "^12.18.1",
     "franc-min": "^6.2.0",

@@ -51,7 +51,7 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
       } catch (err) {
         if (err?.response?.status !== 409) throw err;
         const ok = window.confirm(
-          `دستهٔ «${bundle.batch}» قبلاً وارد شده است. متن‌ها و جفت‌ها جایگزین شوند؟ (داوری‌های ثبت‌شده می‌مانند)`
+          `دستهٔ «${bundle.batch}» قبلاً وارد شده است. متن‌ها و جفت‌ها جایگزین شوند؟ (رتبه‌بندی‌ها باید دوباره ثبت شوند)`
         );
         if (!ok) return;
         result = await importBatch(bundle, { replace: true });
@@ -76,7 +76,7 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
         flexWrap="wrap"
         gap={1}
       >
-        <Typography variant="h6">دسته‌ها</Typography>
+        <Typography variant="h6">پرونده‌ها</Typography>
         <Button
           variant="outlined"
           size="small"
@@ -100,14 +100,15 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
       {batches.length === 0 && (
         <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
           <Typography color="text.secondary">
-            هنوز دسته‌ای وارد نشده است. فایل bundle.json را وارد کنید: برای لب مطلب خروجی
+            هنوز پرونده‌ای وارد نشده است. فایل bundle.json را وارد کنید: برای لب مطلب خروجی
             export_batch.py در پوشهٔ lab، برای OCR خروجی export_judge_batch.py.
           </Typography>
         </Paper>
       )}
 
       {batches.map((b) => {
-        const pct = b.n_pairs ? Math.round((100 * b.judged) / b.n_pairs) : 0;
+        const done = b.n_judged_texts || 0;
+        const pct = b.n_texts ? Math.round((100 * done) / b.n_texts) : 0;
         return (
           <Paper key={b.batch} variant="outlined" sx={{ p: 2.5, borderRadius: 2 }}>
             <Stack
@@ -121,12 +122,13 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
                   {b.kind === 'ocr' && (
                     <Chip size="small" variant="outlined" label={kindLabel(b.kind)} />
                   )}
-                  {b.revealed && <Chip size="small" color="warning" label="نام سیستم‌ها باز شده" />}
-                  {b.complete && !b.revealed && <Chip size="small" color="success" label="کامل" />}
+                  {b.revealed && <Chip size="small" color="warning" label="ارسال‌شده" />}
+                  {b.complete && !b.revealed && (
+                    <Chip size="small" color="success" label="آمادهٔ ارسال" />
+                  )}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                  {faNumber(b.n_texts)} متن · {faNumber(b.n_pairs)} جفت · داوری‌شده{' '}
-                  {faNumber(b.judged)} از {faNumber(b.n_pairs)}
+                  داوری‌شده {faNumber(done)} از {faNumber(b.n_texts)} نمونه
                   {b.created ? ` · ساخت ${b.created}` : ''}
                 </Typography>
                 <LinearProgress
@@ -140,13 +142,11 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
                 <Button variant="contained" onClick={() => onOpen(b.batch)}>
                   {b.judged === 0 ? 'شروع داوری' : b.complete ? 'مرور داوری‌ها' : 'ادامهٔ داوری'}
                 </Button>
-                <Button
-                  variant="outlined"
-                  color={b.revealed || b.complete ? 'primary' : 'inherit'}
-                  onClick={() => onResults(b.batch)}
-                >
-                  نتایج
-                </Button>
+                {b.revealed && (
+                  <Button variant="outlined" onClick={() => onResults(b.batch)}>
+                    نتایج
+                  </Button>
+                )}
               </Stack>
             </Stack>
           </Paper>

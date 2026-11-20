@@ -15,8 +15,8 @@ import { kindOf, faNumber, langLabel, familyLabel } from './labels';
 // ----------------------------------------------------------------------
 
 export function TextList({ detail, onBack, onPick, onFinish, onResults }) {
-  const total = detail.texts.reduce((n, t) => n + t.pairs.length, 0);
-  const judged = detail.texts.reduce((n, t) => n + t.judged.length, 0);
+  const total = detail.texts.length;
+  const judged = detail.texts.filter((t) => t.judged.length === t.pairs.length).length;
 
   return (
     <Stack spacing={2}>
@@ -27,13 +27,13 @@ export function TextList({ detail, onBack, onPick, onFinish, onResults }) {
           onClick={onBack}
           startIcon={<Iconify icon="eva:arrow-ios-forward-fill" />}
         >
-          دسته‌ها
+          پرونده‌ها
         </Button>
         <Typography variant="h6" sx={{ flex: 1 }}>
           {detail.batch}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          داوری‌شده {faNumber(judged)} از {faNumber(total)} جفت
+          داوری‌شده {faNumber(judged)} از {faNumber(total)} نمونه
         </Typography>
       </Stack>
 
@@ -68,7 +68,7 @@ export function TextList({ detail, onBack, onPick, onFinish, onResults }) {
                 size="small"
                 variant={done ? 'filled' : 'outlined'}
                 color={done ? 'success' : t.judged.length ? 'warning' : 'default'}
-                label={`${faNumber(t.judged.length)} / ${faNumber(t.pairs.length)}`}
+                label={done ? 'داوری‌شده' : 'داوری‌نشده'}
               />
             </ListItemButton>
           );
@@ -76,20 +76,19 @@ export function TextList({ detail, onBack, onPick, onFinish, onResults }) {
       </Paper>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} justifyContent="flex-end">
-        {detail.revealed || detail.complete ? (
+        {detail.revealed ? (
           <Button variant="contained" onClick={onResults}>
             نمایش نتایج
           </Button>
         ) : (
-          <Button variant="outlined" color="warning" onClick={onFinish} disabled={judged === 0}>
-            پایان داوری و نمایش نتایج
+          <Button variant="contained" onClick={onFinish} disabled={!detail.complete}>
+            ارسال برای ارزیابی
           </Button>
         )}
       </Stack>
       {!detail.revealed && !detail.complete && (
         <Typography variant="caption" color="text.secondary">
-          با «پایان داوری» نام سیستم‌ها باز می‌شود و برگشت‌پذیر نیست. تا آن وقت می‌توانید هر داوری
-          را تغییر دهید.
+          بعد از داوری همهٔ نمونه‌ها می‌توانید پرونده را برای ارزیابی بفرستید.
         </Typography>
       )}
     </Stack>
