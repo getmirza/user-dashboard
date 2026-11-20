@@ -220,6 +220,11 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
           )}
         </>
       )}
+      {visible.length !== candidates.length && (
+        <Typography variant="body2" color="text.secondary">
+          برای ذخیرهٔ رتبه‌بندی، موارد مردود را هم باز کنید و به همه رتبه بدهید.
+        </Typography>
+      )}
       <Stack direction="row" spacing={1} justifyContent="flex-end" flexWrap="wrap">
         {onLegacy && !Object.keys(data.ranks).length && (
           <Button disabled={saving} onClick={onLegacy}>

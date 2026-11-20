@@ -17,6 +17,12 @@ const VERDICT = {
   uncertain: 'نامطمئن',
 };
 
+// The server explains in Persian why a proposal is unavailable (no page image, busy, …).
+function reason(err, fallback) {
+  const detail = err?.response?.data?.detail;
+  return typeof detail === 'string' ? detail : fallback;
+}
+
 export function Prejudgment({ path, labels, autoGenerate = false, onProposal }) {
   const [draft, setDraft] = useState(null);
   const [note, setNote] = useState('');
@@ -41,8 +47,8 @@ export function Prejudgment({ path, labels, autoGenerate = false, onProposal }) 
         setNote(data?.review?.note || '');
         onProposal?.(data?.proposal);
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setError('پیشنهاد دستیار آماده نشد.');
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(reason(err, 'پیشنهاد دستیار آماده نشد.'));
       })
       .finally(() => {
         if (!controller.signal.aborted) setBusy(false);
@@ -59,7 +65,7 @@ export function Prejudgment({ path, labels, autoGenerate = false, onProposal }) 
       setNote(data?.review?.note || '');
       onProposal?.(data?.proposal);
     } catch (err) {
-      setError(err.friendlyMessage || 'پیشنهاد دستیار آماده نشد.');
+      setError(reason(err, 'پیشنهاد دستیار آماده نشد.'));
     } finally {
       setBusy(false);
     }
@@ -77,7 +83,7 @@ export function Prejudgment({ path, labels, autoGenerate = false, onProposal }) 
       setNote(data.note);
       setEditing(false);
     } catch (err) {
-      setError(err.friendlyMessage || 'بازبینی ذخیره نشد.');
+      setError(reason(err, 'بازبینی ذخیره نشد.'));
     } finally {
       setBusy(false);
     }
