@@ -97,12 +97,16 @@ export function Prejudgment({ path, labels, autoGenerate = false, onProposal }) 
                   {labels?.get(finding.id) || 'نمونه'} · {VERDICT[finding.verdict]}
                 </Typography>
                 <Typography variant="body2">{finding.evidence}</Typography>
-                <Typography variant="body2" color="text.secondary">{finding.improvement}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {finding.improvement}
+                </Typography>
               </Stack>
             ))}
             {draft.review && (
               <Alert severity="success">
-                {draft.review.decision === 'confirmed' ? 'پیشنهاد را تأیید کردید.' : 'اصلاح شما ثبت شد.'}
+                {draft.review.decision === 'confirmed'
+                  ? 'پیشنهاد را تأیید کردید.'
+                  : 'اصلاح شما ثبت شد.'}
                 {draft.review.note && <Typography variant="body2">{draft.review.note}</Typography>}
               </Alert>
             )}
@@ -116,9 +120,20 @@ export function Prejudgment({ path, labels, autoGenerate = false, onProposal }) 
             </Stack>
             {editing && (
               <>
-                <TextField label="اصلاح یا شاهد تکمیلی" value={note} onChange={(e) => setNote(e.target.value)}
-                  multiline minRows={2} slotProps={{ htmlInput: { maxLength: 4000 } }} />
-                <Button size="small" variant="contained" disabled={busy || !note.trim()} onClick={() => review('revised')}>
+                <TextField
+                  label="اصلاح یا شاهد تکمیلی"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  multiline
+                  minRows={2}
+                  slotProps={{ htmlInput: { maxLength: 4000 } }}
+                />
+                <Button
+                  size="small"
+                  variant="contained"
+                  disabled={busy || !note.trim()}
+                  onClick={() => review('revised')}
+                >
                   ذخیرهٔ اصلاح
                 </Button>
               </>

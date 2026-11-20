@@ -14,9 +14,9 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { getListeningAudio } from 'src/lib/toolkit/backoffice-listening';
 
-import { Prejudgment } from '../prejudgment';
 import { fmtNumber } from '../format';
 import { monoLtr } from '../components';
+import { Prejudgment } from '../prejudgment';
 import { isDone, NOTE_MAX, nextScore } from './logic';
 
 // ----------------------------------------------------------------------

@@ -15,6 +15,16 @@ test('judge an OCR sample and submit its completed case', async ({ page, baseURL
   const pairs = ['P1', 'P2', 'P3'];
   let ranks = {};
   let revealed = false;
+  const proposal = {
+    summary: 'نظر اولیه دربارهٔ ساختار و دقت متن',
+    findings: candidates.map(({ id }) => ({
+      id,
+      verdict: 'acceptable',
+      evidence: 'ساختار خوانا است.',
+      improvement: 'عدد را با تصویر اصلی تطبیق دهید.',
+    })),
+  };
+  let review = null;
   const complete = () => Object.keys(ranks).length === candidates.length;
   const summary = () => ({
     batch: 'ocr-review',
@@ -57,6 +67,13 @@ test('judge an OCR sample and submit its completed case', async ({ page, baseURL
         if (request.method() === 'PUT') ranks = request.postDataJSON().ranks;
         json = { candidate_set: 'sample-v1', candidates, ranks };
         break;
+      case '/batches/ocr-review/sources/invoice-1/prejudgment':
+        json = { version: 'draft-v1', proposal, review };
+        break;
+      case '/batches/ocr-review/sources/invoice-1/prejudgment/draft-v1':
+        review = request.postDataJSON();
+        json = review;
+        break;
       case '/batches/ocr-review/reveal':
         expect(complete()).toBe(true);
         revealed = true;
@@ -90,6 +107,15 @@ test('judge an OCR sample and submit its completed case', async ({ page, baseURL
   ).toBeDisabled();
   await page.getByText('invoice-1').click();
   await page.getByRole('button', { name: 'صفحه را دیدم، نسخه‌ها را نشان بده' }).click();
+  await expect(page.getByText(proposal.summary)).toBeVisible();
+  await page.getByRole('button', { name: 'تأیید پیش‌داوری' }).click();
+  await expect(page.getByText('پیشنهاد را تأیید کردید.')).toBeVisible();
+  await page.getByRole('button', { name: 'اصلاح یا تکمیل' }).click();
+  await page.getByLabel('اصلاح یا شاهد تکمیلی').fill('عدد باید ۱۲۵ باشد.');
+  await page.getByRole('button', { name: 'ذخیرهٔ اصلاح' }).click();
+  await expect(page.getByText('اصلاح شما ثبت شد.')).toBeVisible();
+  expect(review).toEqual({ decision: 'revised', note: 'عدد باید ۱۲۵ باشد.' });
+  expect(ranks).toEqual({});
   await page.getByRole('button', { name: 'نمایش اختلاف متن‌ها' }).click();
   await expect(page.locator('mark')).toHaveText([/^[۰-۹]{3}$/, /^[۰-۹]{3}$/]);
   await expect(page.getByRole('button', { name: 'ذخیرهٔ رتبه‌بندی نمونه' })).toBeDisabled();
