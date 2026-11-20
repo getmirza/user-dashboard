@@ -30,6 +30,9 @@ test('judge an OCR sample and submit its completed case', async ({ page, baseURL
   await page.route('**/auth/me', (route) =>
     route.fulfill({ headers, json: { uid: 'test-judge', name: 'داور آزمون' } })
   );
+  await page.route('**/workspaces/mine**', (route) =>
+    route.fulfill({ headers, json: { items: [] } })
+  );
   await page.route('**/backoffice/compare/**', async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.split('/backoffice/compare')[1];
@@ -88,7 +91,7 @@ test('judge an OCR sample and submit its completed case', async ({ page, baseURL
   await page.getByText('invoice-1').click();
   await page.getByRole('button', { name: 'صفحه را دیدم، نسخه‌ها را نشان بده' }).click();
   await page.getByRole('button', { name: 'نمایش اختلاف متن‌ها' }).click();
-  await expect(page.locator('mark')).toHaveCount(2);
+  await expect(page.locator('mark')).toHaveText([/^[۰-۹]{3}$/, /^[۰-۹]{3}$/]);
   await expect(page.getByRole('button', { name: 'ذخیرهٔ رتبه‌بندی نمونه' })).toBeDisabled();
 
   for (const [i, rank] of ['۱', '۲', '۲'].entries()) {

@@ -1,12 +1,17 @@
 'use client';
 
-import { diffWordsWithSpace } from 'diff';
+import { diffArrays } from 'diff';
 import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+
+// Keep Persian words (including half-spaces) and whole numbers together.
+function tokens(text) {
+  return text.match(/[\p{L}\p{M}\p{N}\u200c\u200d]+|[^\S\r\n]+|\r\n|./gsu) || [];
+}
 
 function DiffColumn({ changes, label, opposite, original }) {
   return (
@@ -32,10 +37,10 @@ function DiffColumn({ changes, label, opposite, original }) {
                   component="mark"
                   sx={{ bgcolor: 'warning.light', color: 'grey.900' }}
                 >
-                  {part.value}
+                  {part.value.join('')}
                 </Box>
               ) : (
-                <span key={index}>{part.value}</span>
+                <span key={index}>{part.value.join('')}</span>
               );
             })
           : original}
@@ -50,7 +55,7 @@ function DiffResult({ left, right }) {
 
   useEffect(() => {
     let active = true;
-    diffWordsWithSpace(left.text, right.text, {
+    diffArrays(tokens(left.text), tokens(right.text), {
       timeout: 350,
       callback: (result) => {
         if (active) {
