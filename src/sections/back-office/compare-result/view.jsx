@@ -30,9 +30,10 @@ import { TextList } from './text-list';
 import { BatchList } from './batch-list';
 import { PairJudge } from './pair-judge';
 import { BackOfficeShell } from '../shell';
+import { RankingJudge } from './ranking-judge';
 import { ResultsView } from './results-view';
 import { SourcePanel } from './source-panel';
-import { kindOf, shuffle, faNumber, headingFor } from './labels';
+import { kindOf, shuffle, headingFor } from './labels';
 
 // ----------------------------------------------------------------------
 // /back-office/compare-result/summary and /back-office/compare-result/ocr: one tab
@@ -55,6 +56,7 @@ export function CompareResultView({ kind = 'gist' }) {
   const [results, setResults] = useState(null);
   const [resultsError, setResultsError] = useState(null);
   const [source, setSource] = useState(null);
+  const [legacy, setLegacy] = useState(false);
   const [readConfirmed, setReadConfirmed] = useState(false);
   const [pairOrder, setPairOrder] = useState([]);
   const [pairIndex, setPairIndex] = useState(0);
@@ -106,7 +108,7 @@ export function CompareResultView({ kind = 'gist' }) {
 
   useEffect(() => {
     if (me?.allowed) loadDetail();
-  }, [me, loadDetail]);
+  }, [me, loadDetail, sid]);
 
   // A batch of the other test (old link, or the old shared address) moves to its own tab.
   useEffect(() => {
@@ -121,38 +123,46 @@ export function CompareResultView({ kind = 'gist' }) {
     [batches, kind]
   );
 
-  // Results view
   useEffect(() => {
-    if (!me?.allowed || view !== 'results' || !batch) {
-      setResults(null);
-      setResultsError(null);
+    setResults(null);
+    setResultsError(null);
+    if (!me?.allowed || view !== 'results' || !batch || detail?.batch !== batch || !detail.revealed) {
       return;
     }
+    let active = true;
     getResults(batch)
-      .then((r) => {
-        setResults(r);
-        setResultsError(null);
+      .then((value) => {
+        if (active) setResults(value);
       })
       .catch((err) => {
-        setResults(null);
-        setResultsError(
-          err?.response?.status === 409 ? 'still_blind' : err.friendlyMessage || 'نتایج خوانده نشد'
-        );
+        if (active) setResultsError(err.friendlyMessage || 'نتایج خوانده نشد');
       });
-  }, [me, view, batch]);
+    return () => {
+      active = false;
+    };
+  }, [me, view, batch, detail]);
 
   // Text view: source, pair order
   const text = useMemo(() => detail?.texts.find((t) => t.sid === sid) || null, [detail, sid]);
 
   useEffect(() => {
+    setLegacy(false);
     setReadConfirmed(false);
     setPairIndex(0);
     setPairCache({});
     setSource(null);
     if (!me?.allowed || !batch || !sid) return;
+    let active = true;
     getSource(batch, sid)
-      .then(setSource)
-      .catch((err) => toast.error(err.friendlyMessage || 'متن منبع خوانده نشد'));
+      .then((result) => {
+        if (active) setSource(result);
+      })
+      .catch((err) => {
+        if (active) toast.error(err.friendlyMessage || 'متن منبع خوانده نشد');
+      });
+    return () => {
+      active = false;
+    };
   }, [me, batch, sid]);
 
   // Shuffle the text's pairs once per visit; the list itself never changes for a sid.
@@ -164,11 +174,11 @@ export function CompareResultView({ kind = 'gist' }) {
 
   const currentPairId = pairOrder[pairIndex];
   useEffect(() => {
-    if (!readConfirmed || !currentPairId || pairCache[currentPairId]) return;
+    if (!legacy || !readConfirmed || !currentPairId || pairCache[currentPairId]) return;
     getPair(batch, currentPairId)
       .then((p) => setPairCache((c) => ({ ...c, [p.pair]: p })))
       .catch((err) => toast.error(err.friendlyMessage || 'جفت خوانده نشد'));
-  }, [readConfirmed, currentPairId, pairCache, batch]);
+  }, [legacy, readConfirmed, currentPairId, pairCache, batch]);
 
   const handleSaved = (judgment) => {
     setPairCache((c) => ({ ...c, [judgment.pair]: { ...c[judgment.pair], judgment } }));
@@ -192,11 +202,12 @@ export function CompareResultView({ kind = 'gist' }) {
   }, [detail, sid]);
 
   const handleFinish = async () => {
+    if (!detail?.complete || detail.batch !== batch) return;
     setBusy(true);
     try {
       await revealBatch(batch);
       setConfirmFinish(false);
-      await loadDetail();
+      await Promise.all([loadDetail(), loadBatches()]);
       go({ batch, view: 'results' });
     } catch (err) {
       toast.error(err.friendlyMessage || 'انجام نشد');
@@ -222,47 +233,33 @@ export function CompareResultView({ kind = 'gist' }) {
       </Alert>
     );
   } else if (view === 'results' && batch) {
-    if (results) {
-      content = <ResultsView results={results} onBack={() => go({ batch })} />;
-    } else if (resultsError === 'still_blind') {
+    if (detail?.batch === batch && !detail.revealed) {
       content = (
-        <Stack spacing={2}>
-          <Alert severity="info">
-            نتایج فقط بعد از «پایان داوری و نمایش نتایج» یا کامل شدن همهٔ جفت‌ها نشان داده می‌شود
-            {detail &&
-              `. داوری‌شده: ${faNumber(detail.texts.reduce((n, t) => n + t.judged.length, 0))} از ${faNumber(detail.texts.reduce((n, t) => n + t.pairs.length, 0))}`}
-            .
-          </Alert>
-          <Stack direction="row" spacing={1}>
-            <Button variant="contained" onClick={() => go({ batch })}>
-              ادامهٔ داوری
-            </Button>
-            <Button variant="outlined" color="warning" onClick={() => setConfirmFinish(true)}>
-              پایان داوری و نمایش نتایج
-            </Button>
-          </Stack>
-        </Stack>
+        <Alert severity="info" action={<Button onClick={() => go({ batch })}>بازگشت به پرونده</Button>}>
+          نتیجه پس از تکمیل همهٔ نمونه‌ها و ارسال پرونده برای ارزیابی نمایش داده می‌شود.
+        </Alert>
       );
+    } else if (results) {
+      content = <ResultsView results={results} onBack={() => go({ batch })} />;
     } else if (resultsError) {
       content = <Alert severity="error">{resultsError}</Alert>;
     } else {
       content = <LinearProgress />;
     }
   } else if (batch && sid) {
-    if (!detail || !source) {
+    if (!detail || detail.batch !== batch || source?.sid !== sid) {
       content = <LinearProgress />;
     } else {
       const pair = currentPairId ? pairCache[currentPairId] : null;
-      const allDone = text && text.judged.length >= text.pairs.length;
+      const allDone = text && text.judged.length === text.pairs.length;
       content = (
         <Stack spacing={2}>
           <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
             <Button size="small" color="inherit" onClick={() => go({ batch })}>
-              فهرست متن‌ها
+              فهرست نمونه‌ها
             </Button>
             <Typography variant="body2" color="text.secondary">
-              {detail.batch} · داوری‌شده {faNumber(text?.judged.length || 0)} از{' '}
-              {faNumber(text?.pairs.length || 0)} جفت این متن
+              {detail.batch} · {allDone ? 'داوری‌شده' : 'داوری‌نشده'}
             </Typography>
           </Stack>
 
@@ -272,8 +269,36 @@ export function CompareResultView({ kind = 'gist' }) {
             onConfirm={() => setReadConfirmed(true)}
           />
 
-          {readConfirmed && !pair && <LinearProgress />}
-          {readConfirmed && pair && (
+          {readConfirmed && text && !legacy && (
+            <RankingJudge
+              key={JSON.stringify([batch, sid])}
+              batch={batch}
+              sid={sid}
+              kind={kind}
+              onSaved={() => {
+                setDetail((current) =>
+                  current?.batch === batch
+                    ? {
+                        ...current,
+                        texts: current.texts.map((sample) =>
+                          sample.sid === sid ? { ...sample, judged: sample.pairs } : sample
+                        ),
+                        complete: current.texts.every(
+                          (sample) => sample.sid === sid || sample.judged.length === sample.pairs.length
+                        ),
+                      }
+                    : current
+                );
+                loadBatches();
+              }}
+              onLegacy={text.judged.length ? () => setLegacy(true) : undefined}
+            />
+          )}
+          {readConfirmed && legacy && (
+            <Button onClick={() => setLegacy(false)}>بازگشت به رتبه‌بندی</Button>
+          )}
+          {readConfirmed && legacy && !pair && <LinearProgress />}
+          {readConfirmed && legacy && pair && (
             <PairJudge
               key={pair.pair}
               batch={batch}
@@ -300,23 +325,23 @@ export function CompareResultView({ kind = 'gist' }) {
                       size="small"
                       onClick={() => go({ batch, sid: nextTextSid })}
                     >
-                      متن بعدی
+                      نمونهٔ بعدی
                     </Button>
                   )}
                   <Button color="inherit" size="small" onClick={() => go({ batch })}>
-                    فهرست متن‌ها
+                    فهرست نمونه‌ها
                   </Button>
                 </Stack>
               }
             >
-              همهٔ جفت‌های این متن داوری شده‌اند. می‌توانید با «قبلی/بعدی» هر رأی را تغییر دهید.
+              داوری این نمونه کامل است.
             </Alert>
           )}
         </Stack>
       );
     }
   } else if (batch) {
-    content = detail ? (
+    content = detail?.batch === batch ? (
       <TextList
         detail={detail}
         onBack={() => go({})}
@@ -348,12 +373,10 @@ export function CompareResultView({ kind = 'gist' }) {
       {content}
 
       <Dialog open={confirmFinish} onClose={() => !busy && setConfirmFinish(false)}>
-        <DialogTitle>پایان داوری و نمایش نتایج</DialogTitle>
+        <DialogTitle>ارسال پرونده برای ارزیابی</DialogTitle>
         <DialogContent>
           <Typography>
-            با تأیید، نام سیستم‌های دستهٔ «{batch}» باز می‌شود و از این به بعد نتایج و خروجی JSON
-            نام سیستم‌ها را نشان می‌دهند. این کار برگشت‌پذیر نیست. جفت‌های داوری‌نشده به‌عنوان
-            «داوری‌نشده» ثبت می‌شوند.
+            با ارسال پروندهٔ «{batch}»، نتیجهٔ ارزیابی و نام سیستم‌ها نمایش داده می‌شود.
           </Typography>
         </DialogContent>
         <DialogActions>
@@ -361,7 +384,7 @@ export function CompareResultView({ kind = 'gist' }) {
             انصراف
           </Button>
           <Button variant="contained" color="warning" disabled={busy} onClick={handleFinish}>
-            باز کردن نام سیستم‌ها
+            ارسال برای ارزیابی
           </Button>
         </DialogActions>
       </Dialog>

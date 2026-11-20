@@ -64,3 +64,16 @@ export async function exportJudgments(batch) {
   const { data } = await toolkitClient.get(`${BASE}/batches/${encodeURIComponent(batch)}/export`);
   return data;
 }
+
+function rankingUrl(batch, sid) {
+  return `${BASE}/batches/${encodeURIComponent(batch)}/sources/${encodeURIComponent(sid)}/ranking`;
+}
+
+export async function getRanking(batch, sid) {
+  const { data } = await toolkitClient.get(rankingUrl(batch, sid));
+  return data;
+}
+
+export async function saveRanking(batch, sid, ranking) {
+  await toolkitClient.put(rankingUrl(batch, sid), ranking);
+}

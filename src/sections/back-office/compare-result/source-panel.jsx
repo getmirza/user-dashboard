@@ -108,7 +108,7 @@ export function SourcePanel({ source, confirmed, onConfirm }) {
           {body}
           <Box sx={{ textAlign: 'end' }}>
             <Button variant="contained" size="large" onClick={onConfirm}>
-              {isOcr ? 'صفحه را دیدم، جفت‌ها را نشان بده' : 'متن را خواندم، جفت‌ها را نشان بده'}
+              {isOcr ? 'صفحه را دیدم، نسخه‌ها را نشان بده' : 'متن را خواندم، نسخه‌ها را نشان بده'}
             </Button>
           </Box>
         </Stack>

@@ -22,6 +22,7 @@ import { saveJudgment } from 'src/lib/toolkit/gist-judge';
 import { Iconify } from 'src/components/iconify';
 import { MarkdownRenderer } from 'src/components/markdown';
 
+import { TextDiff } from './text-diff';
 import { PageImages } from './page-images';
 import { LayoutCompare } from './layout-compare';
 import {
@@ -226,6 +227,10 @@ export function PairJudge({
           showImages={!sourceImages?.length}
         />
       </Stack>
+
+      {kind === 'ocr' && (
+        <TextDiff left={{ label: 'A', text: pair.A }} right={{ label: 'B', text: pair.B }} />
+      )}
 
       <Paper variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
         <Stack spacing={3}>
