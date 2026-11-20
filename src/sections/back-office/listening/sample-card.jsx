@@ -14,6 +14,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { getListeningAudio } from 'src/lib/toolkit/backoffice-listening';
 
+import { Prejudgment } from '../prejudgment';
 import { fmtNumber } from '../format';
 import { monoLtr } from '../components';
 import { isDone, NOTE_MAX, nextScore } from './logic';
@@ -71,6 +72,7 @@ export function SampleCard({ runId, sample, rating, onChange, onNoteChange, onNo
   const rootRef = useRef(null);
   const { url, status, retry } = useLazyAudio(runId, sample.sample_id, rootRef);
   const done = isDone(rating);
+  const [showPrejudgment, setShowPrejudgment] = useState(false);
 
   return (
     <Paper
@@ -113,6 +115,16 @@ export function SampleCard({ runId, sample, rating, onChange, onNoteChange, onNo
         </Box>
 
         <Typography variant="body1">{sample.text}</Typography>
+        {showPrejudgment ? (
+          <Prejudgment
+            path={`/backoffice/listening/${encodeURIComponent(runId)}/prejudgment/${encodeURIComponent(sample.sample_id)}`}
+            autoGenerate
+          />
+        ) : (
+          <Button size="small" onClick={() => setShowPrejudgment(true)}>
+            دریافت پیش‌داوری دستیار
+          </Button>
+        )}
 
         {SCALES.map(({ field, label, low, high }) => (
           <Stack key={field} spacing={0.5}>

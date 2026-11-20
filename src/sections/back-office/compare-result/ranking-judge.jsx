@@ -17,6 +17,7 @@ import { getRanking, saveRanking } from 'src/lib/toolkit/gist-judge';
 
 import { MarkdownRenderer } from 'src/components/markdown';
 
+import { Prejudgment } from '../prejudgment';
 import { TextDiff } from './text-diff';
 import { PageImages } from './page-images';
 import { shuffle, faNumber, verdictHint } from './labels';
@@ -29,6 +30,8 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
   const [saving, setSaving] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState(false);
+  const [proposal, setProposal] = useState(null);
+  const [showRejected, setShowRejected] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -75,9 +78,13 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
   if (!data) return <LinearProgress />;
 
   const { candidates } = data;
+  const rejected = new Set(
+    proposal?.findings.filter((finding) => finding.verdict === 'reject').map((finding) => finding.id)
+  );
+  const visible = showRejected ? candidates : candidates.filter((candidate) => !rejected.has(candidate.id));
   const complete = candidates.every((c) => ranks[c.id]);
-  const leftCandidate = candidates.find((c) => c.id === left);
-  const rightCandidate = candidates.find((c) => c.id === right);
+  const leftCandidate = visible.find((c) => c.id === left);
+  const rightCandidate = visible.find((c) => c.id === right);
 
   async function save() {
     setSaving(true);
@@ -95,13 +102,35 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
 
   return (
     <Stack spacing={2}>
+      <Prejudgment
+        path={`/backoffice/compare/batches/${encodeURIComponent(batch)}/sources/${encodeURIComponent(sid)}/prejudgment`}
+        labels={new Map(candidates.map((candidate) => [candidate.id, candidate.label]))}
+        autoGenerate
+        onProposal={setProposal}
+      />
+      {rejected.size > 0 && (
+        <Alert
+          severity="warning"
+          action={
+            <Button color="inherit" size="small" onClick={() => setShowRejected(!showRejected)}>
+              {showRejected ? 'بستن موارد مردود' : 'باز کردن برای عیب‌یابی'}
+            </Button>
+          }
+        >
+          {rejected.size === candidates.length
+            ? 'پیشنهاد دستیار: هیچ خروجی قابل قبول نیست.'
+            : 'خروجی‌های مردود پیشنهادی از نمای اصلی کنار گذاشته شده‌اند.'}
+        </Alert>
+      )}
+      {visible.length > 0 && (
+      <>
       <Typography variant="body2">{verdictHint(kind)}</Typography>
       <Typography variant="body2">
         رتبهٔ ۱ بهترین است. به نسخه‌های هم‌ارز رتبهٔ یکسان بدهید.
       </Typography>
       <Box sx={{ overflowX: 'auto' }}>
         <Stack direction="row" spacing={2}>
-          {candidates.map((c) => (
+          {visible.map((c) => (
             <Paper key={c.id} variant="outlined" sx={{ p: 2, flex: 1, minWidth: 245 }}>
               <Stack spacing={1.5}>
                 <Typography variant="subtitle1">{c.label}</Typography>
@@ -140,7 +169,7 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
           ))}
         </Stack>
       </Box>
-      {kind === 'ocr' && candidates.length > 1 && (
+      {kind === 'ocr' && visible.length > 1 && (
         <Paper variant="outlined" sx={{ p: 2 }}>
           <Stack spacing={2}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -151,7 +180,7 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
                 value={right}
                 onChange={(e) => setRight(e.target.value)}
               >
-                {candidates.map((c) => (
+                {visible.map((c) => (
                   <MenuItem key={c.id} value={c.id}>
                     {c.label}
                   </MenuItem>
@@ -164,7 +193,7 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
                 value={left}
                 onChange={(e) => setLeft(e.target.value)}
               >
-                {candidates.map((c) => (
+                {visible.map((c) => (
                   <MenuItem key={c.id} value={c.id}>
                     {c.label}
                   </MenuItem>
@@ -179,13 +208,15 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
           </Stack>
         </Paper>
       )}
+      </>
+      )}
       <Stack direction="row" spacing={1} justifyContent="flex-end" flexWrap="wrap">
         {onLegacy && !Object.keys(data.ranks).length && (
           <Button disabled={saving} onClick={onLegacy}>
             مرور داوری جفتی
           </Button>
         )}
-        <Button variant="contained" disabled={!complete || saving} onClick={save}>
+        <Button variant="contained" disabled={!complete || saving || visible.length !== candidates.length} onClick={save}>
           ذخیرهٔ رتبه‌بندی نمونه
         </Button>
       </Stack>
