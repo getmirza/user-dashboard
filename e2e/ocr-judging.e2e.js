@@ -82,7 +82,9 @@ test('judge an OCR sample and submit its completed case', async ({ page, baseURL
 
   await page.goto('/back-office/compare-result/ocr/');
   await page.getByRole('button', { name: 'شروع داوری' }).click();
-  await expect(page.getByRole('button', { name: 'ارسال برای ارزیابی', exact: true })).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'ارسال برای ارزیابی', exact: true })
+  ).toBeDisabled();
   await page.getByText('invoice-1').click();
   await page.getByRole('button', { name: 'صفحه را دیدم، نسخه‌ها را نشان بده' }).click();
   await page.getByRole('button', { name: 'نمایش اختلاف متن‌ها' }).click();
@@ -90,7 +92,10 @@ test('judge an OCR sample and submit its completed case', async ({ page, baseURL
   await expect(page.getByRole('button', { name: 'ذخیرهٔ رتبه‌بندی نمونه' })).toBeDisabled();
 
   for (const [i, rank] of ['۱', '۲', '۲'].entries()) {
-    await page.getByRole('combobox', { name: /رتبهٔ نسخهٔ/ }).nth(i).click();
+    await page
+      .getByRole('combobox', { name: /رتبهٔ نسخهٔ/ })
+      .nth(i)
+      .click();
     await page.getByRole('option', { name: rank, exact: true }).click();
   }
   await page.getByRole('button', { name: 'ذخیرهٔ رتبه‌بندی نمونه' }).click();

@@ -123,7 +123,9 @@ export function BatchList({ batches, onOpen, onResults, onImported }) {
                     <Chip size="small" variant="outlined" label={kindLabel(b.kind)} />
                   )}
                   {b.revealed && <Chip size="small" color="warning" label="ارسال‌شده" />}
-                  {b.complete && !b.revealed && <Chip size="small" color="success" label="آمادهٔ ارسال" />}
+                  {b.complete && !b.revealed && (
+                    <Chip size="small" color="success" label="آمادهٔ ارسال" />
+                  )}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                   داوری‌شده {faNumber(done)} از {faNumber(b.n_texts)} نمونه

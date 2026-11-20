@@ -1,7 +1,7 @@
 'use client';
 
 import { diffWordsWithSpace } from 'diff';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -77,7 +77,12 @@ function DiffResult({ left, right }) {
       </Typography>
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
         <DiffColumn changes={changes} label={left.label} opposite="added" original={left.text} />
-        <DiffColumn changes={changes} label={right.label} opposite="removed" original={right.text} />
+        <DiffColumn
+          changes={changes}
+          label={right.label}
+          opposite="removed"
+          original={right.text}
+        />
       </Stack>
     </Stack>
   );
@@ -92,7 +97,9 @@ export function TextDiff({ left, right }) {
           {open ? 'بستن اختلاف متن‌ها' : 'نمایش اختلاف متن‌ها'}
         </Button>
       </Box>
-      {open && <DiffResult key={JSON.stringify([left.label, right.label])} left={left} right={right} />}
+      {open && (
+        <DiffResult key={JSON.stringify([left.label, right.label])} left={left} right={right} />
+      )}
     </Stack>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -57,10 +57,12 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
       <Alert
         severity="error"
         action={
-          <Button onClick={() => {
-            setError(false);
-            setAttempt((value) => value + 1);
-          }}>
+          <Button
+            onClick={() => {
+              setError(false);
+              setAttempt((value) => value + 1);
+            }}
+          >
             تلاش دوباره
           </Button>
         }
@@ -94,7 +96,9 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
   return (
     <Stack spacing={2}>
       <Typography variant="body2">{verdictHint(kind)}</Typography>
-      <Typography variant="body2">رتبهٔ ۱ بهترین است. به نسخه‌های هم‌ارز رتبهٔ یکسان بدهید.</Typography>
+      <Typography variant="body2">
+        رتبهٔ ۱ بهترین است. به نسخه‌های هم‌ارز رتبهٔ یکسان بدهید.
+      </Typography>
       <Box sx={{ overflowX: 'auto' }}>
         <Stack direction="row" spacing={2}>
           {candidates.map((c) => (
@@ -110,11 +114,21 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
                   onChange={(e) => setRanks((current) => ({ ...current, [c.id]: e.target.value }))}
                 >
                   {candidates.map((_, i) => (
-                    <MenuItem key={i} value={i + 1}>{faNumber(i + 1)}</MenuItem>
+                    <MenuItem key={i} value={i + 1}>
+                      {faNumber(i + 1)}
+                    </MenuItem>
                   ))}
                 </TextField>
                 <PageImages images={c.images} label={c.label} maxHeight={300} />
-                <Box dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 440, overflowY: 'auto' }}>
+                <Box
+                  dir="auto"
+                  sx={{
+                    whiteSpace: 'pre-wrap',
+                    overflowWrap: 'anywhere',
+                    maxHeight: 440,
+                    overflowY: 'auto',
+                  }}
+                >
                   {kind === 'ocr' && c.text ? (
                     <MarkdownRenderer content={c.text} allowHtml={false} sx={{ fontSize: 14 }} />
                   ) : (
@@ -130,11 +144,31 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
         <Paper variant="outlined" sx={{ p: 2 }}>
           <Stack spacing={2}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-              <TextField select label="نسخهٔ اول" size="small" value={right} onChange={(e) => setRight(e.target.value)}>
-                {candidates.map((c) => <MenuItem key={c.id} value={c.id}>{c.label}</MenuItem>)}
+              <TextField
+                select
+                label="نسخهٔ اول"
+                size="small"
+                value={right}
+                onChange={(e) => setRight(e.target.value)}
+              >
+                {candidates.map((c) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.label}
+                  </MenuItem>
+                ))}
               </TextField>
-              <TextField select label="نسخهٔ دوم" size="small" value={left} onChange={(e) => setLeft(e.target.value)}>
-                {candidates.map((c) => <MenuItem key={c.id} value={c.id}>{c.label}</MenuItem>)}
+              <TextField
+                select
+                label="نسخهٔ دوم"
+                size="small"
+                value={left}
+                onChange={(e) => setLeft(e.target.value)}
+              >
+                {candidates.map((c) => (
+                  <MenuItem key={c.id} value={c.id}>
+                    {c.label}
+                  </MenuItem>
+                ))}
               </TextField>
             </Stack>
             {leftCandidate && rightCandidate && left !== right ? (
@@ -147,7 +181,9 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
       )}
       <Stack direction="row" spacing={1} justifyContent="flex-end" flexWrap="wrap">
         {onLegacy && !Object.keys(data.ranks).length && (
-          <Button disabled={saving} onClick={onLegacy}>مرور داوری جفتی</Button>
+          <Button disabled={saving} onClick={onLegacy}>
+            مرور داوری جفتی
+          </Button>
         )}
         <Button variant="contained" disabled={!complete || saving} onClick={save}>
           ذخیرهٔ رتبه‌بندی نمونه

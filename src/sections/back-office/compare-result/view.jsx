@@ -30,9 +30,9 @@ import { TextList } from './text-list';
 import { BatchList } from './batch-list';
 import { PairJudge } from './pair-judge';
 import { BackOfficeShell } from '../shell';
-import { RankingJudge } from './ranking-judge';
 import { ResultsView } from './results-view';
 import { SourcePanel } from './source-panel';
+import { RankingJudge } from './ranking-judge';
 import { kindOf, shuffle, headingFor } from './labels';
 
 // ----------------------------------------------------------------------
@@ -126,7 +126,13 @@ export function CompareResultView({ kind = 'gist' }) {
   useEffect(() => {
     setResults(null);
     setResultsError(null);
-    if (!me?.allowed || view !== 'results' || !batch || detail?.batch !== batch || !detail.revealed) {
+    if (
+      !me?.allowed ||
+      view !== 'results' ||
+      !batch ||
+      detail?.batch !== batch ||
+      !detail.revealed
+    ) {
       return undefined;
     }
     let active = true;
@@ -235,7 +241,10 @@ export function CompareResultView({ kind = 'gist' }) {
   } else if (view === 'results' && batch) {
     if (detail?.batch === batch && !detail.revealed) {
       content = (
-        <Alert severity="info" action={<Button onClick={() => go({ batch })}>بازگشت به پرونده</Button>}>
+        <Alert
+          severity="info"
+          action={<Button onClick={() => go({ batch })}>بازگشت به پرونده</Button>}
+        >
           نتیجه پس از تکمیل همهٔ نمونه‌ها و ارسال پرونده برای ارزیابی نمایش داده می‌شود.
         </Alert>
       );
@@ -284,7 +293,8 @@ export function CompareResultView({ kind = 'gist' }) {
                           sample.sid === sid ? { ...sample, judged: sample.pairs } : sample
                         ),
                         complete: current.texts.every(
-                          (sample) => sample.sid === sid || sample.judged.length === sample.pairs.length
+                          (sample) =>
+                            sample.sid === sid || sample.judged.length === sample.pairs.length
                         ),
                       }
                     : current
@@ -341,17 +351,18 @@ export function CompareResultView({ kind = 'gist' }) {
       );
     }
   } else if (batch) {
-    content = detail?.batch === batch ? (
-      <TextList
-        detail={detail}
-        onBack={() => go({})}
-        onPick={(s) => go({ batch, sid: s })}
-        onFinish={() => setConfirmFinish(true)}
-        onResults={() => go({ batch, view: 'results' })}
-      />
-    ) : (
-      <LinearProgress />
-    );
+    content =
+      detail?.batch === batch ? (
+        <TextList
+          detail={detail}
+          onBack={() => go({})}
+          onPick={(s) => go({ batch, sid: s })}
+          onFinish={() => setConfirmFinish(true)}
+          onResults={() => go({ batch, view: 'results' })}
+        />
+      ) : (
+        <LinearProgress />
+      );
   } else {
     content =
       ownBatches === null ? (
