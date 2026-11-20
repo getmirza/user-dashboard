@@ -1,5 +1,9 @@
 import 'src/global.css';
 
+import { preload } from 'react-dom';
+import estedadLatinFont from '@fontsource-variable/estedad/files/estedad-latin-wght-normal.woff2';
+import estedadArabicFont from '@fontsource-variable/estedad/files/estedad-arabic-wght-normal.woff2';
+
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 
@@ -68,6 +72,12 @@ async function getAppConfig() {
 
 export default async function RootLayout({ children }) {
   const appConfig = await getAppConfig();
+
+  // Start the Estedad files with the page, not after the font stylesheet loads.
+  // The Arabic-script file is only needed on right-to-left (Persian) pages.
+  const fontOptions = { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' };
+  if (appConfig.dir === 'rtl') preload(estedadArabicFont, fontOptions);
+  preload(estedadLatinFont, fontOptions);
 
   return (
     <html
