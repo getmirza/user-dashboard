@@ -90,13 +90,21 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
   const leftCandidate = visible.find((c) => c.id === left);
   const rightCandidate = visible.find((c) => c.id === right);
 
-  async function save() {
+  async function save(noneAcceptable = false) {
+    // With «همه مردودند» the ranks are optional: send them only when complete.
+    const sent = noneAcceptable && !complete ? {} : ranks;
     setSaving(true);
     try {
-      await saveRanking(batch, sid, { candidate_set: data.candidate_set, ranks });
-      setData((current) => ({ ...current, ranks }));
+      await saveRanking(batch, sid, {
+        candidate_set: data.candidate_set,
+        ranks: sent,
+        none_acceptable: noneAcceptable,
+      });
+      setData((current) => ({ ...current, ranks: sent, none_acceptable: noneAcceptable }));
       onSaved();
-      toast.success('رتبه‌بندی نمونه ذخیره شد');
+      toast.success(
+        noneAcceptable ? 'ثبت شد: هیچ نسخه‌ای قابل قبول نیست' : 'رتبه‌بندی نمونه ذخیره شد'
+      );
     } catch (err) {
       toast.error(err.friendlyMessage || 'ذخیرهٔ رتبه‌بندی انجام نشد');
     } finally {
@@ -112,6 +120,12 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
         autoGenerate
         onProposal={setProposal}
       />
+      {data.none_acceptable && (
+        <Alert severity="error">
+          این نمونه را «همه مردودند» ثبت کرده‌اید. برای تغییرش، رتبه‌ها را بدهید و «ذخیرهٔ رتبه‌بندی
+          نمونه» را بزنید.
+        </Alert>
+      )}
       {rejected.size > 0 && (
         <Alert
           severity="warning"
@@ -222,19 +236,28 @@ export function RankingJudge({ batch, sid, kind, onSaved, onLegacy }) {
       )}
       {visible.length !== candidates.length && (
         <Typography variant="body2" color="text.secondary">
-          برای ذخیرهٔ رتبه‌بندی، موارد مردود را هم باز کنید و به همه رتبه بدهید.
+          برای ذخیرهٔ رتبه‌بندی، موارد مردود را هم باز کنید و به همه رتبه بدهید. اگر هیچ نسخه‌ای
+          قابل قبول نیست، «همه مردودند» را بزنید.
         </Typography>
       )}
       <Stack direction="row" spacing={1} justifyContent="flex-end" flexWrap="wrap">
-        {onLegacy && !Object.keys(data.ranks).length && (
+        {onLegacy && !Object.keys(data.ranks).length && !data.none_acceptable && (
           <Button disabled={saving} onClick={onLegacy}>
             مرور داوری جفتی
           </Button>
         )}
         <Button
+          variant={data.none_acceptable ? 'contained' : 'outlined'}
+          color="error"
+          disabled={saving}
+          onClick={() => save(true)}
+        >
+          همه مردودند
+        </Button>
+        <Button
           variant="contained"
           disabled={!complete || saving || visible.length !== candidates.length}
-          onClick={save}
+          onClick={() => save()}
         >
           ذخیرهٔ رتبه‌بندی نمونه
         </Button>

@@ -11,6 +11,8 @@ import Typography from '@mui/material/Typography';
 
 import { toolkitClient } from 'src/lib/http/clients';
 
+import { withCandidateNames } from './candidate-names';
+
 const VERDICT = {
   acceptable: 'قابل قبول',
   reject: 'مردود',
@@ -96,15 +98,19 @@ export function Prejudgment({ path, labels, autoGenerate = false, onProposal }) 
         {error && <Alert severity="error">{error}</Alert>}
         {draft ? (
           <>
-            <Typography variant="body2">{draft.proposal.summary}</Typography>
+            <Typography variant="body2">
+              {withCandidateNames(draft.proposal.summary, labels)}
+            </Typography>
             {draft.proposal.findings.map((finding) => (
               <Stack key={finding.id} spacing={0.25}>
                 <Typography variant="subtitle2">
                   {labels?.get(finding.id) || 'نمونه'} · {VERDICT[finding.verdict]}
                 </Typography>
-                <Typography variant="body2">{finding.evidence}</Typography>
+                <Typography variant="body2">
+                  {withCandidateNames(finding.evidence, labels)}
+                </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {finding.improvement}
+                  {withCandidateNames(finding.improvement, labels)}
                 </Typography>
               </Stack>
             ))}
