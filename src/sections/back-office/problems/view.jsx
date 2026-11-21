@@ -43,6 +43,9 @@ import {
 export function ProblemsView() {
   const [kind, setKind] = useState('ocr');
   const [round, setRound] = useState(0);
+  // Kept here so they survive the reload after automatic typing.
+  const [by, setBy] = useState('system');
+  const [filter, setFilter] = useState('open');
   const loadKey = `${kind}:${round}`;
   const { data, error, loading, reload } = useLoad(loadKey, () => getProblems(kind));
 
@@ -62,6 +65,7 @@ export function ProblemsView() {
         <ProblemsBody
           key={loadKey}
           kind={kind}
+          view={{ by, setBy, filter, setFilter }}
           data={data}
           onCategorized={() => setRound((n) => n + 1)}
         />
@@ -70,10 +74,9 @@ export function ProblemsView() {
   );
 }
 
-function ProblemsBody({ kind, data, onCategorized }) {
+function ProblemsBody({ kind, data, view, onCategorized }) {
+  const { by, setBy, filter, setFilter } = view;
   const [items, setItems] = useState(data.items);
-  const [by, setBy] = useState('system');
-  const [filter, setFilter] = useState('open');
   const [busy, setBusy] = useState(false);
   const groups = useMemo(() => groupProblems(items, by, filter), [items, by, filter]);
   const counts = countStatus(items);
