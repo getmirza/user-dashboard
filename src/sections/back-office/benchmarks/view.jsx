@@ -18,6 +18,7 @@ import { useLoad } from '../hooks';
 import { fmtDateTime } from '../format';
 import { BackOfficeShell } from '../shell';
 import { ScoreTable } from './score-table';
+import { RunStatusChip } from './run-status-chip';
 import { labelOf, AREA_OPTIONS } from '../labels';
 import { monoLtr, SectionCard, ApiErrorAlert } from '../components';
 
@@ -70,6 +71,7 @@ export function BenchmarksView() {
                   >
                     {run.run_id}
                   </Link>
+                  <RunStatusChip status={run.status} />
                   <Typography variant="caption" color="text.secondary">
                     {fmtDateTime(run.date)}
                   </Typography>

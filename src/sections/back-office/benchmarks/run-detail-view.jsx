@@ -16,6 +16,7 @@ import { useLoad } from '../hooks';
 import { fmtDateTime } from '../format';
 import { BackOfficeShell } from '../shell';
 import { ScoreTable } from './score-table';
+import { RunStatusChip } from './run-status-chip';
 import { labelOf, AREA_OPTIONS } from '../labels';
 import { ReportMarkdown } from './report-markdown';
 import { monoLtr, InfoItem, SectionCard, ApiErrorAlert } from '../components';
@@ -55,6 +56,11 @@ export function BenchmarkRunView({ area, runId }) {
         <Stack spacing={2.5}>
           <SectionCard title="مشخصات اجرا">
             <Stack direction={{ xs: 'column', sm: 'row' }} gap={2}>
+              {run.status && (
+                <InfoItem label="وضعیت">
+                  <RunStatusChip status={run.status} />
+                </InfoItem>
+              )}
               <InfoItem label="تاریخ">{fmtDateTime(run.date)}</InfoItem>
               <InfoItem label="موتورها">
                 {Array.isArray(run.engines) ? run.engines.join('، ') : null}
