@@ -75,13 +75,19 @@ export function SummaryView() {
             <Grid size={{ xs: 6, md: 3 }}>
               <StatCard label="خطا در ۲۴ ساعت" value={fmtNumber(data.failures_24h)} />
             </Grid>
-            <Grid size={{ xs: 6, md: 4 }}>
+            <Grid size={{ xs: 6, md: 3 }}>
+              <StatCard
+                label="کمبود اعتبار در ۲۴ ساعت"
+                value={fmtNumber(data.unfunded_24h)}
+              />
+            </Grid>
+            <Grid size={{ xs: 6, md: 3 }}>
               <StatCard label="سکهٔ مصرفی ۲۴ ساعت" value={fmtNumber(data.cost?.['24h'])} />
             </Grid>
-            <Grid size={{ xs: 6, md: 4 }}>
+            <Grid size={{ xs: 6, md: 3 }}>
               <StatCard label="سکهٔ مصرفی ۷ روز" value={fmtNumber(data.cost?.['7d'])} />
             </Grid>
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 6, md: 3 }}>
               <StatCard label="سکهٔ مصرفی ۳۰ روز" value={fmtNumber(data.cost?.['30d'])} />
             </Grid>
           </Grid>

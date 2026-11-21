@@ -25,6 +25,7 @@ export const STATUS_OPTIONS = [
   { value: 'processing', label: 'در حال انجام', color: 'info' },
   { value: 'completed', label: 'انجام‌شده', color: 'success' },
   { value: 'error', label: 'خطا', color: 'error' },
+  { value: 'unfunded', label: 'کمبود اعتبار', color: 'warning' },
   { value: 'cancelled', label: 'لغو‌شده', color: 'warning' },
 ];
 
