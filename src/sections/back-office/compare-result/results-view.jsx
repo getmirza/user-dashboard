@@ -50,6 +50,13 @@ export function ResultsView({ results, onBack }) {
     unscored,
   } = results;
   const labelOf = (s) => results.system_labels?.[s] || s;
+  const verdictsBySample = new Map();
+  rows.forEach((row) =>
+    verdictsBySample.set(row.sid, [...(verdictsBySample.get(row.sid) || []), row.verdict])
+  );
+  const noneAcceptable = [...verdictsBySample.values()].filter((verdicts) =>
+    verdicts.every((verdict) => verdict === 'both_bad')
+  ).length;
 
   const handleExport = async () => {
     setExporting(true);
@@ -94,6 +101,13 @@ export function ResultsView({ results, onBack }) {
         {unscored.length > 0 && ` · داوری‌نشده: ${unscored.join('، ')}`}. این نتایج یک داور و چند
         متن است؛ تفاوت‌های کوچک معنادار نیستند.
       </Alert>
+
+      {noneAcceptable > 0 && (
+        <Alert severity="error" variant="outlined">
+          در {faNumber(noneAcceptable)} نمونه از {faNumber(verdictsBySample.size)} نمونه هیچ نسخه‌ای
+          قابل قبول نبود. این نمونه‌ها برای همهٔ سیستم‌ها در ستون «هر دو بد» شمرده شده‌اند.
+        </Alert>
+      )}
 
       <Section title="کارنامهٔ هر سیستم">
         <TableContainer>
