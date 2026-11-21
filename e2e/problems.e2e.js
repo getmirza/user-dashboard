@@ -35,10 +35,18 @@ async function mockProblems(page, baseURL) {
   };
   const items = {
     ocr: [
-      problem('ocr:1', { text: 'جدول خراب است', origin: 'assistant', fix: 'جدول را بازسازی کن', system: 'S2', system_label: 'native@y' }),
+      problem('ocr:1', {
+        text: 'جدول خراب است',
+        origin: 'assistant',
+        fix: 'جدول را بازسازی کن',
+        system: 'S2',
+        system_label: 'native@y',
+      }),
       problem('ocr:2', { text: 'شماره صفحه اشتباه است', system: 'S1', system_label: 'page@x' }),
     ],
-    listening: [problem('listening:1', { text: 'مردود', hidden: true, context: 'قیمت ۱۲۵ هزار تومان است.' })],
+    listening: [
+      problem('listening:1', { text: 'مردود', hidden: true, context: 'قیمت ۱۲۵ هزار تومان است.' }),
+    ],
     gist: [],
   };
   const writes = [];
@@ -54,17 +62,25 @@ async function mockProblems(page, baseURL) {
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     const [, kind, action] = new URL(request.url()).pathname.match(/problems\/(\w+)\/?(\w*)/);
     if (!action) {
-      return route.fulfill({ headers, json: { kind, categories: CATEGORIES[kind], items: items[kind] } });
+      return route.fulfill({
+        headers,
+        json: { kind, categories: CATEGORIES[kind], items: items[kind] },
+      });
     }
     if (action === 'state') {
       const body = request.postDataJSON();
       writes.push(body);
       const found = items[kind].find((i) => i.key === body.key);
-      Object.assign(found, body.status ? { status: body.status } : { category: body.category, category_by: 'judge' });
+      Object.assign(
+        found,
+        body.status ? { status: body.status } : { category: body.category, category_by: 'judge' }
+      );
       return route.fulfill({ headers, json: body });
     }
     if (action === 'categorize') {
-      items[kind].filter((i) => !i.category).forEach((i) => Object.assign(i, { category: 'سایر', category_by: 'assistant' }));
+      items[kind]
+        .filter((i) => !i.category)
+        .forEach((i) => Object.assign(i, { category: 'سایر', category_by: 'assistant' }));
       return route.fulfill({ headers, json: { categorized: 1 } });
     }
     return route.fulfill({ status: 404, headers });

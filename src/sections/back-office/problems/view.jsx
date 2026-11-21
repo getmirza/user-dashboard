@@ -225,7 +225,12 @@ function ProblemRow({ item, by, categories, onChange }) {
         <Typography
           variant="caption"
           color="text.secondary"
-          sx={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+          sx={{
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+          }}
         >
           {item.context}
         </Typography>
