@@ -34,9 +34,12 @@ export function BenchmarkRunView({ area, runId }) {
     <BackOfficeShell
       title={`بنچمارک: ${labelOf(AREA_OPTIONS, area)}`}
       subtitle={
-        <Typography component="span" sx={monoLtr}>
-          {runId}
-        </Typography>
+        <Stack component="span" direction="row" gap={1} alignItems="center" flexWrap="wrap">
+          <Typography component="span" sx={monoLtr}>
+            {runId}
+          </Typography>
+          <RunStatusChip status={run.status} />
+        </Stack>
       }
       actions={
         <Button
@@ -56,11 +59,6 @@ export function BenchmarkRunView({ area, runId }) {
         <Stack spacing={2.5}>
           <SectionCard title="مشخصات اجرا">
             <Stack direction={{ xs: 'column', sm: 'row' }} gap={2}>
-              {run.status && (
-                <InfoItem label="وضعیت">
-                  <RunStatusChip status={run.status} />
-                </InfoItem>
-              )}
               <InfoItem label="تاریخ">{fmtDateTime(run.date)}</InfoItem>
               <InfoItem label="موتورها">
                 {Array.isArray(run.engines) ? run.engines.join('، ') : null}
