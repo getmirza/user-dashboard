@@ -12,7 +12,9 @@ export const VERDICTS = [
 /** Done with a one-click verdict, or (the older way) with both 1–5 scores. */
 export function isDone(rating) {
   if (!rating) return false;
-  return Boolean(rating.verdict) || (Boolean(rating.naturalness) && Boolean(rating.intelligibility));
+  return (
+    Boolean(rating.verdict) || (Boolean(rating.naturalness) && Boolean(rating.intelligibility))
+  );
 }
 
 export function countDone(samples, ratings) {
@@ -80,7 +82,8 @@ export function rejectPatch(group, ratings) {
   const patches = {};
   group.samples.forEach(({ sample_id: id }) => {
     const rating = ratings[id];
-    if (rating?.verdict !== 'reject' || rating?.best) patches[id] = { verdict: 'reject', best: false };
+    if (rating?.verdict !== 'reject' || rating?.best)
+      patches[id] = { verdict: 'reject', best: false };
   });
   return patches;
 }

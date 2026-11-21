@@ -62,7 +62,16 @@ function useLazyAudio(runId, sampleId, ref) {
   return { ...state, retry: load };
 }
 
-function VersionRow({ runId, sample, label, rating, onVerdict, onBest, onNoteChange, onNoteFlush }) {
+function VersionRow({
+  runId,
+  sample,
+  label,
+  rating,
+  onVerdict,
+  onBest,
+  onNoteChange,
+  onNoteFlush,
+}) {
   const rootRef = useRef(null);
   const { url, status, retry } = useLazyAudio(runId, sample.sample_id, rootRef);
   const [showNote, setShowNote] = useState(Boolean(rating.note));

@@ -114,18 +114,14 @@ function RunBody({ runId, samples }) {
   );
 
   const onVerdict = useCallback(
-    (sampleId, picked) =>
-      update({ [sampleId]: verdictPatch(latest.current[sampleId], picked) }),
+    (sampleId, picked) => update({ [sampleId]: verdictPatch(latest.current[sampleId], picked) }),
     [update]
   );
   const onBest = useCallback(
     (group, sampleId) => update(bestPatch(group, latest.current, sampleId)),
     [update]
   );
-  const onRejectAll = useCallback(
-    (group) => update(rejectPatch(group, latest.current)),
-    [update]
-  );
+  const onRejectAll = useCallback((group) => update(rejectPatch(group, latest.current)), [update]);
 
   const changeNote = useCallback(
     (sampleId, note) => {
@@ -244,7 +240,11 @@ function RunBody({ runId, samples }) {
             >
               برو به جملهٔ ناتمام بعدی
             </Button>
-            <Button size="small" variant={onlyOpen ? 'contained' : 'outlined'} onClick={toggleOnlyOpen}>
+            <Button
+              size="small"
+              variant={onlyOpen ? 'contained' : 'outlined'}
+              onClick={toggleOnlyOpen}
+            >
               فقط جمله‌های ناتمام
             </Button>
             <Button size="small" variant="contained" onClick={download}>

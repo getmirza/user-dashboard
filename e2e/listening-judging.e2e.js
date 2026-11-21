@@ -46,7 +46,12 @@ async function mockListening(page, baseURL) {
           run_id: 'run-a',
           total: 4,
           done: done(),
-          samples: SAMPLES.map((s) => ({ ...s, verdict: null, best: false, ...saved[s.sample_id] })),
+          samples: SAMPLES.map((s) => ({
+            ...s,
+            verdict: null,
+            best: false,
+            ...saved[s.sample_id],
+          })),
         },
       });
     }
@@ -67,7 +72,10 @@ async function mockListening(page, baseURL) {
 test('judge listening versions side by side with one click each', async ({ page, baseURL }) => {
   const saved = await mockListening(page, baseURL);
   await page.goto('/back-office/listening/');
-  await page.getByRole('link', { name: /شروع|ادامه|مرور|run-a/ }).first().click();
+  await page
+    .getByRole('link', { name: /شروع|ادامه|مرور|run-a/ })
+    .first()
+    .click();
 
   const first = page.locator('#sentence-0');
   await expect(first.getByText('قیمت این کالا ۱۲۵ هزار تومان است.')).toBeVisible();
@@ -82,9 +90,7 @@ test('judge listening versions side by side with one click each', async ({ page,
 
   // Best moves to version 1: version 2 loses it.
   await first.getByRole('button', { name: 'نسخهٔ ۱ بهترین' }).click();
-  await expect
-    .poll(() => Object.values(saved).filter((r) => r.best).length)
-    .toBe(1);
+  await expect.poll(() => Object.values(saved).filter((r) => r.best).length).toBe(1);
 
   // Sentence 2: all rejected in one click.
   const second = page.locator('#sentence-1');
