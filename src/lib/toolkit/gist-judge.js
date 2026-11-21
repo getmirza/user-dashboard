@@ -77,3 +77,28 @@ export async function getRanking(batch, sid) {
 export async function saveRanking(batch, sid, ranking) {
   await toolkitClient.put(rankingUrl(batch, sid), ranking);
 }
+
+function batchUrl(batch) {
+  return `${BASE}/batches/${encodeURIComponent(batch)}`;
+}
+
+/** Scoreboard over the texts the caller has ranked (names and machine scores). */
+export async function getShowcase(batch) {
+  const { data } = await toolkitClient.get(`${batchUrl(batch)}/showcase`);
+  return data;
+}
+
+/** One ranked text: every model's summary, named, with scores and the caller's edits. */
+export async function getTextShowcase(batch, sid) {
+  const { data } = await toolkitClient.get(
+    `${batchUrl(batch)}/sources/${encodeURIComponent(sid)}/showcase`
+  );
+  return data;
+}
+
+export async function saveFeedback(batch, sid, system, feedback) {
+  await toolkitClient.put(
+    `${batchUrl(batch)}/sources/${encodeURIComponent(sid)}/feedback/${encodeURIComponent(system)}`,
+    feedback
+  );
+}
