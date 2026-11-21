@@ -40,5 +40,6 @@ test('deeper pages light up their own tab', () => {
   expect(activeSection('/back-office/compare-result/ocr/')).toBe(paths.backOffice.judgeOcr);
   expect(activeSection('/back-office/compare-result/summary')).toBe(paths.backOffice.judgeGist);
   expect(activeSection('/back-office/listening/run-1/')).toBe(paths.backOffice.listening);
+  expect(activeSection('/back-office/problems')).toBe(paths.backOffice.problems);
   expect(activeSection('/back-office/')).toBe(paths.backOffice.root);
 });

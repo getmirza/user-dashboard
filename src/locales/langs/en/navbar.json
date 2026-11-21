@@ -26,6 +26,7 @@
     "backOfficeBenchmarks": "Benchmarks",
     "backOfficeJudgeGist": "Summary judging",
     "backOfficeJudgeOcr": "OCR judging",
-    "backOfficeListening": "Listening judging"
+    "backOfficeListening": "Listening judging",
+    "backOfficeProblems": "Problems"
   }
 }
