@@ -24,6 +24,8 @@ import {
   getResults,
   listBatches,
   revealBatch,
+  prefetchSample,
+  prefetchRanking,
 } from 'src/lib/toolkit/gist-judge';
 
 import { TextList } from './text-list';
@@ -206,6 +208,16 @@ export function CompareResultView({ kind = 'gist' }) {
     const pending = detail.texts.filter((t) => t.judged.length < t.pairs.length && t.sid !== sid);
     return pending[0]?.sid || null;
   }, [detail, sid]);
+
+  // Fetch this sample's versions while the judge looks at the original page,
+  // and the next sample while this one is judged.
+  useEffect(() => {
+    if (me?.allowed && batch && source?.sid === sid) prefetchRanking(batch, sid);
+  }, [me, batch, sid, source]);
+
+  useEffect(() => {
+    if (me?.allowed && readConfirmed && batch && nextTextSid) prefetchSample(batch, nextTextSid);
+  }, [me, readConfirmed, batch, nextTextSid]);
 
   const handleFinish = async () => {
     if (!detail?.complete || detail.batch !== batch) return;
