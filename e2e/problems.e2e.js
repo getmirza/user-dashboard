@@ -123,6 +123,7 @@ test('triage judging problems by system and type', async ({ page, baseURL }) => 
 
   // Listening stays blind until the run is finished.
   await page.getByRole('tab', { name: 'شنیداری', exact: true }).click();
+  await page.getByRole('button', { name: 'بر اساس سیستم' }).click();
   await expect(page.getByText('نام سیستم تا پایان داوری پنهان است')).toBeVisible();
   await expect(page.getByText('قیمت ۱۲۵ هزار تومان است.')).toBeVisible();
 });
