@@ -53,6 +53,12 @@ export const AREA_OPTIONS = [
   { value: 'tts', label: 'تبدیل متن به گفتار' },
 ];
 
+// Bench run status (run.json "status"); a run without one shows no chip.
+export const RUN_STATUS_OPTIONS = [
+  { value: 'draft', label: 'پیش‌نویس', color: 'warning' },
+  { value: 'verified', label: 'تأییدشده', color: 'success' },
+];
+
 export const TASK_WINDOWS = ['24h', '7d', '30d'];
 
 export function labelOf(options, value) {
