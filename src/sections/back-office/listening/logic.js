@@ -21,12 +21,11 @@ export function countDone(samples, ratings) {
 
 // Small stable hash, so the blind order of versions is the same on every load.
 function hash(text) {
-  let h = 2166136261;
+  let h = 7;
   for (let i = 0; i < text.length; i += 1) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+    h = (h * 31 + text.charCodeAt(i)) % 1000000007;
   }
-  return h >>> 0;
+  return h;
 }
 
 /** Versions of the same sentence side by side; sentences in form order. */
