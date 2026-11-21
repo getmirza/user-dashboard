@@ -17,7 +17,7 @@ export const BACK_OFFICE_SECTIONS = [
   { path: paths.backOffice.judgeGist, label: 'داوری لب مطلب', navKey: 'backOfficeJudgeGist' },
   { path: paths.backOffice.judgeOcr, label: 'داوری بازشناسی متن', navKey: 'backOfficeJudgeOcr' },
   { path: paths.backOffice.listening, label: 'داوری شنیداری', navKey: 'backOfficeListening' },
-  { path: paths.backOffice.problems, label: 'مشکلات', navKey: 'backOfficeProblems' },
+  { path: paths.backOffice.problems, label: 'ایرادهای داوری', navKey: 'backOfficeProblems' },
 ];
 
 /** The section a back-office address belongs to; the summary when none matches. */

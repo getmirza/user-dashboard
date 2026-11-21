@@ -109,9 +109,9 @@ test('triage judging problems by system and type', async ({ page, baseURL }) => 
 
   // Set a type by hand, then let the assistant fill in the rest.
   const table = page.getByTestId('problem').filter({ hasText: 'جدول خراب است' });
-  await table.getByLabel('نوع مشکل').click();
+  await table.getByLabel('نوع ایراد').click();
   await page.getByRole('option', { name: 'جدول' }).click();
-  await page.getByRole('button', { name: /بر اساس نوع مشکل/ }).click();
+  await page.getByRole('button', { name: /بر اساس نوع ایراد/ }).click();
   await expect(page.getByText('جدول', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: /دسته‌بندی خودکار/ }).click();
   await expect(page.getByText('پیشنهاد دستیار')).toBeVisible();

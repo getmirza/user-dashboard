@@ -16,7 +16,7 @@ export const FILTERS = [
 
 export const GROUPINGS = [
   { value: 'system', label: 'بر اساس سیستم' },
-  { value: 'category', label: 'بر اساس نوع مشکل' },
+  { value: 'category', label: 'بر اساس نوع ایراد' },
 ];
 
 export const HIDDEN_SYSTEM = 'نام سیستم تا پایان داوری پنهان است';

@@ -51,8 +51,8 @@ export function ProblemsView() {
 
   return (
     <BackOfficeShell
-      title="مشکلات"
-      subtitle="مشکل‌هایی که در داوری دیده شده‌اند: نکته‌های شما و یافته‌های دستیار. نام سیستم‌ها تا پایان داوری هر مورد پنهان می‌ماند."
+      title="ایرادهای داوری"
+      subtitle="ایرادهایی که در داوری دیده شده، یک‌جا: نکته‌ها و نمره‌های پایین شما و یافته‌های دستیار. اینجا می‌بینید هر سیستم بیشتر چه ایرادی دارد، و هر ایراد را بعد از رفع، «حل شد» می‌زنید. نام سیستم‌ها تا پایان داوری هر آزمون پنهان می‌ماند."
     >
       <Tabs value={kind} onChange={(_, value) => setKind(value)} sx={{ mb: 2 }}>
         {KINDS.map((k) => (
@@ -100,7 +100,7 @@ function ProblemsBody({ kind, data, view, onCategorized }) {
       const { categorized } = await categorizeProblems(kind);
       toast.success(
         categorized
-          ? `نوع ${fmtNumber(categorized, 0)} مشکل مشخص شد.`
+          ? `نوع ${fmtNumber(categorized, 0)} ایراد مشخص شد.`
           : 'دستیار برای هیچ موردی نوع مناسبی پیدا نکرد.'
       );
       onCategorized();
@@ -112,7 +112,7 @@ function ProblemsBody({ kind, data, view, onCategorized }) {
   };
 
   if (items.length === 0) {
-    return <Alert severity="info">هنوز در این داوری مشکلی ثبت نشده است.</Alert>;
+    return <Alert severity="info">هنوز در این داوری ایرادی ثبت نشده است.</Alert>;
   }
 
   return (
@@ -156,7 +156,7 @@ function ProblemsBody({ kind, data, view, onCategorized }) {
 
       {groups.length === 0 && (
         <Alert severity="success">
-          {filter === 'open' ? 'مشکل بازی نمانده است.' : 'موردی برای نمایش نیست.'}
+          {filter === 'open' ? 'ایراد بازی نمانده است.' : 'موردی برای نمایش نیست.'}
         </Alert>
       )}
 
@@ -243,7 +243,7 @@ function ProblemRow({ item, by, categories, onChange }) {
         <TextField
           select
           size="small"
-          label="نوع مشکل"
+          label="نوع ایراد"
           value={item.category || ''}
           onChange={(e) => onChange(item, { category: e.target.value })}
           sx={{ minWidth: 200 }}
