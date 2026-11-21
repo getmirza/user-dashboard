@@ -18,6 +18,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { useTranslate } from 'src/locales';
 import { ussoLogout } from 'src/lib/usso/auth';
+import { useAvatarUrl } from 'src/lib/usso/use-avatar';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -67,6 +68,7 @@ function useMenuItems() {
 export function ProfilePopover({ sx }) {
   const { t } = useTranslate();
   const { user } = useMockedUser();
+  const avatarUrl = useAvatarUrl(user);
   const menuItems = useMenuItems();
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
@@ -98,7 +100,7 @@ export function ProfilePopover({ sx }) {
   return (
     <>
       <IconButton onClick={handleOpen} sx={[{ p: 0.5 }, ...(Array.isArray(sx) ? sx : [sx])]}>
-        <Avatar src={user?.photoURL} alt={user?.displayName} sx={{ width: 32, height: 32 }}>
+        <Avatar src={avatarUrl} alt={user?.displayName} sx={{ width: 32, height: 32 }}>
           {user?.displayName?.charAt(0).toUpperCase()}
         </Avatar>
       </IconButton>

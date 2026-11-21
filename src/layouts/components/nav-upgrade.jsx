@@ -8,6 +8,8 @@ import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
+import { useAvatarUrl } from 'src/lib/usso/use-avatar';
+
 import { CONFIG } from 'src/global-config';
 
 import { Label } from 'src/components/label';
@@ -18,6 +20,7 @@ import { useMockedUser } from 'src/auth/hooks';
 
 export function NavUpgrade({ sx, ...other }) {
   const { user } = useMockedUser();
+  const avatarUrl = useAvatarUrl(user);
 
   return (
     <Box
@@ -26,7 +29,7 @@ export function NavUpgrade({ sx, ...other }) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column' }}>
         <Box sx={{ position: 'relative' }}>
-          <Avatar src={user?.photoURL} alt={user?.displayName} sx={{ width: 48, height: 48 }}>
+          <Avatar src={avatarUrl} alt={user?.displayName} sx={{ width: 48, height: 48 }}>
             {user?.displayName?.charAt(0).toUpperCase()}
           </Avatar>
 

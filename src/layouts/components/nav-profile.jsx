@@ -10,6 +10,8 @@ import IconButton from '@mui/material/IconButton';
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import { useAvatarUrl } from 'src/lib/usso/use-avatar';
+
 import { Iconify } from 'src/components/iconify';
 
 import { useMockedUser } from 'src/auth/hooks';
@@ -20,6 +22,7 @@ import { useMockedUser } from 'src/auth/hooks';
 
 export function NavProfile({ sx }) {
   const { user } = useMockedUser();
+  const avatarUrl = useAvatarUrl(user);
 
   return (
     <Box
@@ -35,7 +38,7 @@ export function NavProfile({ sx }) {
     >
       <Stack direction="row" alignItems="center" spacing={1.25}>
         <Avatar
-          src={user?.photoURL}
+          src={avatarUrl}
           alt={user?.displayName}
           sx={{ width: 36, height: 36, flexShrink: 0 }}
         >
