@@ -8,9 +8,8 @@ import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
 
-import { useAvatarUrl } from 'src/lib/usso/use-avatar';
-
 import { CONFIG } from 'src/global-config';
+import { useAvatarUrl } from 'src/lib/usso/use-avatar';
 
 import { Label } from 'src/components/label';
 
