@@ -169,8 +169,8 @@ function VersionRow({
           )}
           {oldScores ? (
             <Typography variant="caption" color="text.secondary">
-              نمرهٔ قبلی شما: طبیعی بودن {fmtNumber(rating.naturalness ?? 0, 0)} · واضح بودن{' '}
-              {fmtNumber(rating.intelligibility ?? 0, 0)}
+              نمرهٔ قبلی شما: طبیعی بودن {fmtNumber(rating.naturalness, 0)} · واضح بودن{' '}
+              {fmtNumber(rating.intelligibility, 0)}
             </Typography>
           ) : null}
         </Stack>
@@ -227,11 +227,14 @@ export function SentenceCard({
       }}
     >
       <Stack spacing={1.5}>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+        <Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap">
           <Typography variant="caption" color="text.secondary">
-            جملهٔ {fmtNumber(index + 1, 0)} از {fmtNumber(total, 0)} · {fmtNumber(rated, 0)} از{' '}
-            {fmtNumber(group.samples.length, 0)} نسخه داوری شده
+            {`جملهٔ ${fmtNumber(index + 1, 0)} از ${fmtNumber(total, 0)}`}
           </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {`${fmtNumber(rated, 0)} از ${fmtNumber(group.samples.length, 0)} نسخه داوری شده`}
+          </Typography>
+          <Box sx={{ flex: 1 }} />
           {done && <Chip size="small" color="success" variant="soft" label="کامل" />}
         </Stack>
         <Typography variant="h6" component="p" dir="auto">
