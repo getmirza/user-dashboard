@@ -22,10 +22,20 @@ import { toast } from 'src/components/snackbar';
 
 import { useLoad } from '../hooks';
 import { fmtNumber } from '../format';
-import { SampleCard } from './sample-card';
 import { BackOfficeShell } from '../shell';
+import { SentenceCard } from './sentence-card';
 import { monoLtr, ApiErrorAlert } from '../components';
-import { toPayload, countDone, unratedIds, ratingsFrom, firstUnrated } from './logic';
+import {
+  bestPatch,
+  countDone,
+  groupDone,
+  toPayload,
+  rejectPatch,
+  ratingsFrom,
+  verdictPatch,
+  groupBySentence,
+  firstOpenSentence,
+} from './logic';
 
 // ----------------------------------------------------------------------
 
@@ -64,7 +74,8 @@ export function ListeningRunView({ runId }) {
 
 function RunBody({ runId, samples }) {
   const [ratings, setRatings] = useState(() => ratingsFrom(samples));
-  const [onlyIds, setOnlyIds] = useState(null);
+  const groups = useMemo(() => groupBySentence(runId, samples), [runId, samples]);
+  const [onlyOpen, setOnlyOpen] = useState(null);
   const [saving, setSaving] = useState(0);
   const latest = useRef(ratings);
   const queues = useRef(new Map());
@@ -88,17 +99,29 @@ function RunBody({ runId, samples }) {
     [runId]
   );
 
+  // patches: { sampleId: { field: value } }; each changed sample is saved on its own.
   const update = useCallback(
-    (sampleId, patch) => {
-      latest.current = {
-        ...latest.current,
-        [sampleId]: { ...latest.current[sampleId], ...patch },
-      };
-      setRatings(latest.current);
-      persist(sampleId);
+    (patches) => {
+      const next = { ...latest.current };
+      Object.entries(patches).forEach(([sampleId, patch]) => {
+        next[sampleId] = { ...next[sampleId], ...patch };
+      });
+      latest.current = next;
+      setRatings(next);
+      Object.keys(patches).forEach(persist);
     },
     [persist]
   );
+
+  const onVerdict = useCallback(
+    (sampleId, picked) => update({ [sampleId]: verdictPatch(latest.current[sampleId], picked) }),
+    [update]
+  );
+  const onBest = useCallback(
+    (group, sampleId) => update(bestPatch(group, latest.current, sampleId)),
+    [update]
+  );
+  const onRejectAll = useCallback((group) => update(rejectPatch(group, latest.current)), [update]);
 
   const changeNote = useCallback(
     (sampleId, note) => {
@@ -142,23 +165,28 @@ function RunBody({ runId, samples }) {
   }, [runId]);
 
   const done = countDone(samples, ratings);
-  const visible = useMemo(
-    () => (onlyIds ? samples.filter((sample) => onlyIds.has(sample.sample_id)) : samples),
-    [samples, onlyIds]
-  );
+  const sentencesDone = groups.filter((group) => groupDone(group, ratings)).length;
 
   const goNext = () => {
-    const id = firstUnrated(samples, ratings);
-    if (!id) return;
-    setOnlyIds(null);
+    const index = firstOpenSentence(groups, ratings);
+    if (index === null) return;
+    setOnlyOpen(null);
     setTimeout(
       () =>
         document
-          .getElementById(`sample-${id}`)
+          .getElementById(`sentence-${index}`)
           ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
       0
     );
   };
+
+  // A snapshot, so a sentence stays on screen while you finish it.
+  const toggleOnlyOpen = () =>
+    setOnlyOpen(
+      onlyOpen
+        ? null
+        : new Set(groups.flatMap((group, i) => (groupDone(group, ratings) ? [] : [i])))
+    );
 
   const download = async () => {
     try {
@@ -194,25 +222,30 @@ function RunBody({ runId, samples }) {
               sx={{ flex: 1, height: 6, borderRadius: 3 }}
             />
             <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-              {fmtNumber(done, 0)} از {fmtNumber(samples.length, 0)} کامل
+              {fmtNumber(sentencesDone, 0)} از {fmtNumber(groups.length, 0)} جمله کامل ·{' '}
+              {fmtNumber(done, 0)} از {fmtNumber(samples.length, 0)} نسخه
               {saving > 0 ? ' · در حال ذخیره…' : ''}
             </Typography>
           </Stack>
+          <Typography variant="body2" color="text.secondary">
+            نسخه‌های هر جمله را پشت سر هم بشنوید و برای هر کدام یکی را بزنید: خوب، قابل قبول یا
+            مردود. بهترین نسخه را با ستاره نشان دهید. اگر هیچ‌کدام قابل قبول نیست، «همه مردودند».
+          </Typography>
           <Stack direction="row" gap={1} flexWrap="wrap">
             <Button
               size="small"
               variant="outlined"
               onClick={goNext}
-              disabled={done === samples.length}
+              disabled={sentencesDone === groups.length}
             >
-              برو به بعدی بی‌نمره
+              برو به جملهٔ ناتمام بعدی
             </Button>
             <Button
               size="small"
-              variant={onlyIds ? 'contained' : 'outlined'}
-              onClick={() => setOnlyIds(onlyIds ? null : unratedIds(samples, ratings))}
+              variant={onlyOpen ? 'contained' : 'outlined'}
+              onClick={toggleOnlyOpen}
             >
-              فقط بی‌نمره‌ها
+              فقط جمله‌های ناتمام
             </Button>
             <Button size="small" variant="contained" onClick={download}>
               دانلود نتیجه
@@ -222,17 +255,23 @@ function RunBody({ runId, samples }) {
       </Paper>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {visible.map((sample) => (
-          <SampleCard
-            key={sample.sample_id}
-            runId={runId}
-            sample={sample}
-            rating={ratings[sample.sample_id]}
-            onChange={update}
-            onNoteChange={changeNote}
-            onNoteFlush={flushNote}
-          />
-        ))}
+        {groups.map((group, index) =>
+          onlyOpen && !onlyOpen.has(index) ? null : (
+            <SentenceCard
+              key={group.text}
+              runId={runId}
+              index={index}
+              total={groups.length}
+              group={group}
+              ratings={ratings}
+              onVerdict={onVerdict}
+              onBest={onBest}
+              onRejectAll={onRejectAll}
+              onNoteChange={changeNote}
+              onNoteFlush={flushNote}
+            />
+          )
+        )}
       </Box>
     </Stack>
   );

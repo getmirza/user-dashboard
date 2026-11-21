@@ -3,26 +3,89 @@
 
 export const NOTE_MAX = 500;
 
-/** A sample counts as done when both scores are set. */
+export const VERDICTS = [
+  { value: 'good', label: 'خوب', color: 'success' },
+  { value: 'ok', label: 'قابل قبول', color: 'warning' },
+  { value: 'reject', label: 'مردود', color: 'error' },
+];
+
+/** Done with a one-click verdict, or (the older way) with both 1–5 scores. */
 export function isDone(rating) {
-  return Boolean(rating) && Boolean(rating.naturalness) && Boolean(rating.intelligibility);
+  if (!rating) return false;
+  return (
+    Boolean(rating.verdict) || (Boolean(rating.naturalness) && Boolean(rating.intelligibility))
+  );
 }
 
 export function countDone(samples, ratings) {
   return samples.filter((sample) => isDone(ratings[sample.sample_id])).length;
 }
 
-/** Id of the first sample without both scores, or null when all are done. */
-export function firstUnrated(samples, ratings) {
-  const found = samples.find((sample) => !isDone(ratings[sample.sample_id]));
-  return found ? found.sample_id : null;
+// Small stable hash, so the blind order of versions is the same on every load.
+function hash(text) {
+  let h = 7;
+  for (let i = 0; i < text.length; i += 1) {
+    h = (h * 31 + text.charCodeAt(i)) % 1000000007;
+  }
+  return h;
 }
 
-/** Ids that are unrated now. The page keeps this set so a card stays while you fill it in. */
-export function unratedIds(samples, ratings) {
-  return new Set(
-    samples.filter((sample) => !isDone(ratings[sample.sample_id])).map((sample) => sample.sample_id)
-  );
+/** Versions of the same sentence side by side; sentences in form order. */
+export function groupBySentence(runId, samples) {
+  const groups = new Map();
+  const formOrder = [...samples].sort((a, b) => a.sample_id.localeCompare(b.sample_id));
+  formOrder.forEach((sample) => {
+    if (!groups.has(sample.text)) groups.set(sample.text, { text: sample.text, samples: [] });
+    groups.get(sample.text).samples.push(sample);
+  });
+  return [...groups.values()].map((group) => ({
+    ...group,
+    samples: [...group.samples].sort(
+      (a, b) => hash(`${runId}:${a.sample_id}`) - hash(`${runId}:${b.sample_id}`)
+    ),
+  }));
+}
+
+export const groupDone = (group, ratings) =>
+  group.samples.every((sample) => isDone(ratings[sample.sample_id]));
+
+/** Index of the first sentence with a version still without a verdict, or null. */
+export function firstOpenSentence(groups, ratings) {
+  const index = groups.findIndex((group) => !groupDone(group, ratings));
+  return index === -1 ? null : index;
+}
+
+/** Pressing the chosen verdict again clears it; a version that is not acceptable is not best. */
+export function verdictPatch(rating, picked) {
+  const verdict = rating?.verdict === picked ? null : picked;
+  return verdict === null || verdict === 'reject' ? { verdict, best: false } : { verdict };
+}
+
+/** One best per sentence. Pressing best again clears it. Returns patches per sample id. */
+export function bestPatch(group, ratings, sampleId) {
+  const patches = {};
+  group.samples.forEach(({ sample_id: id }) => {
+    if (id !== sampleId && ratings[id]?.best) patches[id] = { best: false };
+  });
+  const current = ratings[sampleId];
+  if (current?.best) {
+    patches[sampleId] = { best: false };
+  } else {
+    const acceptable = current?.verdict === 'good' || current?.verdict === 'ok';
+    patches[sampleId] = acceptable ? { best: true } : { best: true, verdict: 'good' };
+  }
+  return patches;
+}
+
+/** «همه مردودند»: every version of the sentence that is not rejected yet. */
+export function rejectPatch(group, ratings) {
+  const patches = {};
+  group.samples.forEach(({ sample_id: id }) => {
+    const rating = ratings[id];
+    if (rating?.verdict !== 'reject' || rating?.best)
+      patches[id] = { verdict: 'reject', best: false };
+  });
+  return patches;
 }
 
 /** Start the ratings map from what the server sent. */
@@ -33,22 +96,20 @@ export function ratingsFrom(samples) {
       naturalness: sample.naturalness ?? null,
       intelligibility: sample.intelligibility ?? null,
       note: sample.note ?? '',
+      verdict: sample.verdict ?? null,
+      best: Boolean(sample.best),
     };
   });
   return map;
 }
 
-/** Payload of one save: only the three fields the server stores. */
+/** Payload of one save: the fields the server stores; old scores are kept as they are. */
 export function toPayload(rating) {
   return {
     naturalness: rating?.naturalness ?? null,
     intelligibility: rating?.intelligibility ?? null,
     note: (rating?.note ?? '').slice(0, NOTE_MAX),
+    verdict: rating?.verdict ?? null,
+    best: Boolean(rating?.best),
   };
-}
-
-/** Pressing the chosen score again clears it. */
-export function nextScore(current, picked) {
-  if (picked === null || picked === undefined) return null;
-  return current === picked ? null : picked;
 }

@@ -26,12 +26,18 @@ export async function getListeningAudio(runId, sampleId) {
   return data;
 }
 
-/** Replace the caller's scores of one sample; null clears a score. */
-export async function saveListeningRating(runId, sampleId, { naturalness, intelligibility, note }) {
+/** Replace the caller's rating of one sample; null clears a field. */
+export async function saveListeningRating(
+  runId,
+  sampleId,
+  { naturalness, intelligibility, note, verdict, best }
+) {
   const { data } = await toolkitClient.put(`${BASE}/${seg(runId)}/ratings/${seg(sampleId)}`, {
     naturalness: naturalness ?? null,
     intelligibility: intelligibility ?? null,
     note: note || null,
+    verdict: verdict ?? null,
+    best: Boolean(best),
   });
   return data;
 }
