@@ -37,8 +37,15 @@ describe('static landing transform', () => {
     expect(out).not.toContain('__next_f');
   });
 
-  test('removes the theme toggle and turns the language button into a link', () => {
-    expect(out).not.toContain('Toggle light/dark mode');
+  test('keeps the light/dark button and adds the script that wires it', () => {
+    expect(out).toContain('aria-label="Toggle light/dark mode"');
+    expect(out).toContain('<script data-landing-theme>');
+    expect(out).toContain("localStorage.setItem('theme-mode', next)");
+    expect(out).toContain("'app-settings'");
+  });
+
+  test('turns the language button into a link', () => {
+    expect(out).not.toContain('Toggle language');
     expect(out).toContain('<a class="btn" href="/fa/">FA</a>');
   });
 

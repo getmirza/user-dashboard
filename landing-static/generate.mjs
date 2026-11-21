@@ -132,6 +132,40 @@ async function capture(locale) {
   }
 }
 
+// Light/dark button for the landing. It uses the app's own storage and attribute (MUI keys:
+// localStorage "theme-mode", <html data-color-scheme>, "mui-color-scheme-light/dark", and the
+// app's "app-settings" mode), so the choice carries to the panel. The icons are the app's.
+// It runs at the end of the body and touches only the button's icon and aria-pressed, so the
+// layout does not change.
+export const THEME_SCRIPT = `(function () {
+  var btn = document.querySelector('button[aria-label="Toggle light/dark mode"]');
+  if (!btn) return;
+  var SUN = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+  var MOON = '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path>';
+  function store(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
+  function darkScheme() { return store('mui-color-scheme-dark', 'dark'); }
+  function lightScheme() { return store('mui-color-scheme-light', 'light'); }
+  function isDark() { return document.documentElement.getAttribute('data-color-scheme') === darkScheme(); }
+  function paint() {
+    var dark = isDark();
+    var svg = btn.querySelector('svg');
+    if (svg) svg.innerHTML = dark ? MOON : SUN;
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-color-scheme', next === 'dark' ? darkScheme() : lightScheme());
+    try {
+      localStorage.setItem('theme-mode', next);
+      var settings = JSON.parse(localStorage.getItem('app-settings') || '{}');
+      settings.mode = next;
+      localStorage.setItem('app-settings', JSON.stringify(settings));
+    } catch (e) {}
+    paint();
+  });
+  paint();
+})();`;
+
 // Keep JSON-LD, analytics (external, defer), and the inline theme restore that applies a
 // saved dark/light choice before paint. Everything else is app code.
 export function keepScript(tag) {
@@ -168,8 +202,7 @@ export function transform(html, f) {
   // framer-motion's hidden start state. The capture runs with reduced motion, so this is a safety net.
   html = html.replace(/ style="opacity:0;transform:translateY\(120px\)"/g, '');
 
-  // Theme toggle needs the app: removed. The language button becomes a link to the other page.
-  html = html.replace(/<button\b[^>]*aria-label="Toggle light\/dark mode"[\s\S]*?<\/button>/, '');
+  // The light/dark button stays as captured; THEME_SCRIPT wires it.
   const langRe =
     /<button\b([^>]*?)aria-label="Toggle language and layout direction"([^>]*)>([\s\S]*?)<\/button>/;
   must(langRe.test(html), 'language toggle present');
@@ -182,6 +215,10 @@ export function transform(html, f) {
   html = html.replace(
     /(?<=[\s"'(,=])\/(_next\/static|brand|assets|images|favicon\.ico)/g,
     `${ASSET_PREFIX}/$1`
+  );
+  html = html.replace(
+    '</body>',
+    () => `<script data-landing-theme>${THEME_SCRIPT}</script></body>`
   );
   return html;
 }
@@ -231,7 +268,10 @@ async function main() {
       );
       must(!html.includes('__next_f') && !html.includes('$RC('), `${f.file}: no Next payload left`);
       must(!/style="[^"]*opacity:0/.test(html), `${f.file}: no inline hidden state left`);
-      must(!/Toggle light/.test(html), `${f.file}: theme toggle removed`);
+      must(
+        html.includes('aria-label="Toggle light/dark mode"') && html.includes('data-landing-theme'),
+        `${f.file}: theme button and script`
+      );
       must(html.includes(`<link rel="canonical" href="${f.canonical}"/>`), `${f.file}: canonical`);
       const dest = path.join(outDir, f.file);
       await mkdir(path.dirname(dest), { recursive: true });
