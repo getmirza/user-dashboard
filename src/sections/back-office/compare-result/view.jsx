@@ -24,6 +24,8 @@ import {
   getResults,
   listBatches,
   revealBatch,
+  prefetchSample,
+  prefetchRanking,
 } from 'src/lib/toolkit/gist-judge';
 
 import { TextList } from './text-list';
@@ -32,6 +34,7 @@ import { PairJudge } from './pair-judge';
 import { BackOfficeShell } from '../shell';
 import { ResultsView } from './results-view';
 import { SourcePanel } from './source-panel';
+import { ShowcaseView } from './showcase-view';
 import { RankingJudge } from './ranking-judge';
 import { kindOf, shuffle, headingFor } from './labels';
 
@@ -207,6 +210,16 @@ export function CompareResultView({ kind = 'gist' }) {
     return pending[0]?.sid || null;
   }, [detail, sid]);
 
+  // Fetch this sample's versions while the judge looks at the original page,
+  // and the next sample while this one is judged.
+  useEffect(() => {
+    if (me?.allowed && batch && source?.sid === sid) prefetchRanking(batch, sid);
+  }, [me, batch, sid, source]);
+
+  useEffect(() => {
+    if (me?.allowed && readConfirmed && batch && nextTextSid) prefetchSample(batch, nextTextSid);
+  }, [me, readConfirmed, batch, nextTextSid]);
+
   const handleFinish = async () => {
     if (!detail?.complete || detail.batch !== batch) return;
     setBusy(true);
@@ -237,6 +250,16 @@ export function CompareResultView({ kind = 'gist' }) {
           {me.user_id}
         </Typography>
       </Alert>
+    );
+  } else if (view === 'showcase' && batch) {
+    content = (
+      <ShowcaseView
+        batch={batch}
+        sid={sid}
+        onBack={() => go({ batch })}
+        onOpen={(s) => go({ batch, sid: s, view: 'showcase' })}
+        onRank={(s) => go({ batch, sid: s })}
+      />
     );
   } else if (view === 'results' && batch) {
     if (detail?.batch === batch && !detail.revealed) {
@@ -329,6 +352,15 @@ export function CompareResultView({ kind = 'gist' }) {
               severity="success"
               action={
                 <Stack direction="row" spacing={1}>
+                  {kind === 'gist' && (
+                    <Button
+                      color="inherit"
+                      size="small"
+                      onClick={() => go({ batch, sid, view: 'showcase' })}
+                    >
+                      دیدن نام مدل‌ها و ویرایش
+                    </Button>
+                  )}
                   {nextTextSid && (
                     <Button
                       color="inherit"
@@ -359,6 +391,7 @@ export function CompareResultView({ kind = 'gist' }) {
           onPick={(s) => go({ batch, sid: s })}
           onFinish={() => setConfirmFinish(true)}
           onResults={() => go({ batch, view: 'results' })}
+          onShowcase={kind === 'gist' ? () => go({ batch, view: 'showcase' }) : undefined}
         />
       ) : (
         <LinearProgress />
