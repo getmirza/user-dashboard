@@ -57,7 +57,7 @@ ENV NEXT_PUBLIC_TOOLKIT_URL=$NEXT_PUBLIC_TOOLKIT_URL \
 RUN bun run build \
  && bun landing-static/generate.mjs --app-dir /app --out /landing-out
 
-FROM nginx:1.27-alpine AS runner
+FROM nginx:1.30-alpine AS runner
 COPY --from=builder /landing-out /usr/share/nginx/html
 COPY landing-static/nginx.conf /etc/nginx/nginx.conf
 EXPOSE 80
