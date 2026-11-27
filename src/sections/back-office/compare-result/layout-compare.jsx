@@ -12,6 +12,7 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { faNumber } from './labels';
+import { Picture } from './page-images';
 
 // ----------------------------------------------------------------------
 // OCR judging is mostly about layout: where each piece sits and how it looks.
@@ -40,8 +41,7 @@ function PageRow({ pages, index, onOpen, large }) {
               {col.label}
             </Typography>
             {src ? (
-              <Box
-                component="img"
+              <Picture
                 src={src}
                 alt={`${col.label} — صفحهٔ ${index + 1}`}
                 onClick={onOpen}
@@ -155,9 +155,8 @@ export function LayoutCompare({ sourceImages = [], aImages = [], bImages = [] })
           {single
             ? Array.from({ length: count }, (_, i) =>
                 pages[single][i] ? (
-                  <Box
+                  <Picture
                     key={i}
-                    component="img"
                     src={pages[single][i]}
                     alt={`${single} — صفحهٔ ${i + 1}`}
                     sx={{

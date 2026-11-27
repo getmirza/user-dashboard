@@ -34,8 +34,6 @@ const languages = {
   en: { locale: 'en-US' },
 };
 const files = [
-  { file: 'root-fa.html', lang: 'fa', canonical: `${SITE}/`, other: '/en/' },
-  { file: 'root-en.html', lang: 'en', canonical: `${SITE}/`, other: '/fa/' },
   { file: 'fa/index.html', lang: 'fa', canonical: `${SITE}/fa/`, other: '/en/' },
   { file: 'en/index.html', lang: 'en', canonical: `${SITE}/en/`, other: '/fa/' },
 ];

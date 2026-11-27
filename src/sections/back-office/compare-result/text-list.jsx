@@ -14,7 +14,7 @@ import { kindOf, faNumber, langLabel, familyLabel } from './labels';
 
 // ----------------------------------------------------------------------
 
-export function TextList({ detail, onBack, onPick, onFinish, onResults }) {
+export function TextList({ detail, onBack, onPick, onFinish, onResults, onShowcase }) {
   const total = detail.texts.length;
   const judged = detail.texts.filter((t) => t.judged.length === t.pairs.length).length;
 
@@ -76,6 +76,11 @@ export function TextList({ detail, onBack, onPick, onFinish, onResults }) {
       </Paper>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} justifyContent="flex-end">
+        {onShowcase && (
+          <Button variant="outlined" onClick={onShowcase}>
+            نتایج و مقایسهٔ مدل‌ها
+          </Button>
+        )}
         {detail.revealed ? (
           <Button variant="contained" onClick={onResults}>
             نمایش نتایج
