@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import { test, expect } from 'bun:test';
 
 import sitemap from './sitemap';
@@ -34,8 +35,8 @@ test('sitemap lists the fixed-language home pages, not the "/" redirect', () => 
   expect(urls).not.toContain('https://getmirza.ir/');
 });
 
-test('static landing: "/" only redirects (302) to /fa/ or /en/, it serves no page of its own', async () => {
-  const conf = await Bun.file(new URL('../../landing-static/nginx.conf', import.meta.url)).text();
+test('static landing: "/" only redirects (302) to /fa/ or /en/, it serves no page of its own', () => {
+  const conf = readFileSync(new URL('../../landing-static/nginx.conf', import.meta.url), 'utf8');
   expect(conf).toMatch(/location = \/ \{[^}]*return 302 \/\$root_variant\/;/);
   expect(conf).not.toContain('root-$root_variant');
 });
