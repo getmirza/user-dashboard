@@ -26,3 +26,16 @@ test('every sitemap URL is a canonical page URL with a trailing slash', () => {
     expect(new URL(entry.url).search).toBe('');
   }
 });
+
+test('sitemap lists the fixed-language home pages, not the "/" redirect', () => {
+  const urls = sitemap().map((e) => e.url);
+  expect(urls).toContain('https://getmirza.ir/fa/');
+  expect(urls).toContain('https://getmirza.ir/en/');
+  expect(urls).not.toContain('https://getmirza.ir/');
+});
+
+test('static landing: "/" only redirects (302) to /fa/ or /en/, it serves no page of its own', async () => {
+  const conf = await Bun.file(new URL('../../landing-static/nginx.conf', import.meta.url)).text();
+  expect(conf).toMatch(/location = \/ \{[^}]*return 302 \/\$root_variant\/;/);
+  expect(conf).not.toContain('root-$root_variant');
+});
