@@ -5,8 +5,15 @@ import { tabFromHash } from '../sections/releases/releases-view';
 
 const { products } = releases;
 
-it('has the four products with unique tab ids', () => {
-  expect(products.map((p) => p.id)).toEqual(['bot', 'toolkit', 'dashboard', 'flow']);
+it('has the six products with unique tab ids', () => {
+  expect(products.map((p) => p.id)).toEqual([
+    'bot',
+    'backend',
+    'web',
+    'app',
+    'keyboard',
+    'extension',
+  ]);
 });
 
 it('lists the releases newest first, each with notes and a date', () => {
@@ -22,7 +29,7 @@ it('lists the releases newest first, each with notes and a date', () => {
 });
 
 it('opens the tab named in the address hash, else the first', () => {
-  expect(tabFromHash('#toolkit', products)).toBe('toolkit');
+  expect(tabFromHash('#backend', products)).toBe('backend');
   expect(tabFromHash('#nope', products)).toBe('bot');
   expect(tabFromHash('', products)).toBe('bot');
 });
