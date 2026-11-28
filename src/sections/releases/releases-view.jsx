@@ -95,8 +95,8 @@ export function ReleasesView({ products }) {
                   sx={{ pb: 3, borderBottom: (theme) => `1px solid ${theme.vars.palette.divider}` }}
                 >
                   <Stack direction="row" spacing={1.5} alignItems="baseline" useFlexGap>
-                    <Typography component="h2" variant="subtitle1" dir="ltr">
-                      {release.name || release.tag}
+                    <Typography component="h2" variant="subtitle1">
+                      نسخهٔ {release.version}
                     </Typography>
                     <Typography variant="caption" color="text.disabled">
                       {formatReleaseDate(release.date)}

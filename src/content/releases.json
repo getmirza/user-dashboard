@@ -6,109 +6,19 @@
       "releases": [
         {
           "tag": "v0.2.83",
-          "name": "mirza-bot 0.2.83",
+          "version": "0.2.83",
           "date": "2026-11-27",
           "notes": "نام دکمهٔ فصل‌بندی صوت به «استخراج سرفصل‌ها» تغییر کرد. فقط متن دکمه و پیام پیشرفت عوض شده است."
         },
         {
-          "tag": "v0.2.82",
-          "name": "mirza-bot 0.2.82",
-          "date": "2026-11-27",
-          "notes": "تغییر نسخهٔ 0.2.81 (فرستادن PDF به‌جای فایل Markdown) برگردانده شد. نتیجهٔ بلند در تلگرام مثل قبل فایل Markdown است."
-        },
-        {
-          "tag": "v0.2.81",
-          "name": "mirza-bot 0.2.81",
-          "date": "2026-11-27",
-          "notes": "نتیجه‌ای که از یک پیام بلندتر باشد مثل قبل فایل می‌شود، ولی در تلگرام حالا PDF است تا روی گوشی باز شود. اگر ساخت PDF نشد، همان فایل قبلی فرستاده می‌شود."
-        },
-        {
           "tag": "v0.2.80",
-          "name": "mirza-bot 0.2.80",
+          "version": "0.2.80",
           "date": "2026-11-27",
           "notes": "دکمهٔ تازهٔ «فصل‌بندی صوت» زیر متن ویس در تلگرام: فقط عنوان قسمت‌ها را می‌فرستد و کنار هر عنوان زمان آن قسمت را می‌نویسد. در بله هنوز نیست."
         },
         {
-          "tag": "v0.2.79",
-          "name": "mirza-bot 0.2.79",
-          "date": "2026-11-27",
-          "notes": "تغییر نسخهٔ 0.2.78 (ارسال نتیجهٔ بلند به‌صورت چند پیام) برگردانده شد. نتیجه‌های بلند مثل قبل فایل می‌شوند."
-        },
-        {
-          "tag": "v0.2.78",
-          "name": "mirza-bot 0.2.78",
-          "date": "2026-11-27",
-          "notes": "نتیجه‌های بلند (مثلاً متن یا جزوهٔ یک ویس طولانی) دیگر به‌شکل فایل نمی‌آیند. در تلگرام چند پیام پشت‌سرهم می‌آیند و دکمه‌ها زیر آخرین پیام هستند. فقط نتیجهٔ بسیار بلند (بیش از ۶ پیام) هنوز فایل می‌شود. اینطوری زمان‌های جزوه هم قابل‌زدن می‌مانند."
-        },
-        {
-          "tag": "v0.2.77.1",
-          "name": "mirza-bot 0.2.77.1",
-          "date": "2026-11-26",
-          "notes": "ساخت دوبارهٔ تصویر، نسخهٔ ۳ کتابخانهٔ گزارش خطا (sentry-sdk) را نصب می‌کرد و بات بالا نمی‌آمد. نسخهٔ این کتابخانه حالا زیر ۳ قفل است. این نسخه همهٔ تغییرهای 0.2.77 را هم دارد (دکمهٔ جزوه رونوشت مبدأ را برای زمان هر سرفصل اعلام می‌کند)؛ خود 0.2.77 به همین دلیل مستقر نشد. (دیپلوی جداست.)"
-        },
-        {
-          "tag": "v0.2.77",
-          "name": "mirza-bot 0.2.77",
-          "date": "2026-11-26",
-          "notes": "دکمهٔ جزوه حالا می‌گوید جزوه از کدام رونوشت ساخته می‌شود تا AI Toolkit (نسخهٔ 0.1.171 به بالا) زمان هر سرفصل را کنار آن بگذارد. بدون آن نسخه، رفتار مثل قبل است. (دیپلوی جداست.)"
-        },
-        {
-          "tag": "v0.2.76",
-          "name": "mirza-bot 0.2.76",
-          "date": "2026-11-22",
-          "notes": "The Ask AI button is removed from every result keyboard (buttons on old messages still answer). All 31 previously failing tests are fixed, and a handled delivery failure now counts as delivery_error in the lifecycle metrics. Rollback image: mirza-mirza-bot:rollback-0.2.75. No migration."
-        },
-        {
-          "tag": "v0.2.75",
-          "name": "mirza-bot 0.2.75",
-          "date": "2026-11-22",
-          "notes": "The summary's keywords and central idea always go out as separate paragraphs (fixed in code, not only in the prompt). Deployed with ai-toolkit 0.1.169. Rollback image: mirza-mirza-bot:rollback-0.2.74. No migration."
-        },
-        {
-          "tag": "v0.2.74",
-          "name": "mirza-bot 0.2.74",
-          "date": "2026-11-22",
-          "notes": "Result buttons follow the real origin of the content: an X text/photo post is no longer treated as a voice or video; clean-the-voice only under voice messages; minutes only for spoken sources; audio and subtitle buttons only when a video exists; quiz only for notes or classes. A guard removes impossible buttons and records metrics (mirza_bot_keyboard_invariant_violations_total, mirza_bot_result_button_refused_total, mirza_bot_content_media_gaps_total), logs and a Sentry warning. Includes 0.2.73. No migration."
-        },
-        {
-          "tag": "v0.2.72.1",
-          "name": "mirza-bot 0.2.72.1",
-          "date": "2026-11-22",
-          "notes": "Hotfix on top of running 0.2.72 to attach library metadata to bot jobs for users listed in LIBRARY_USERS (off by default):\n- Send bot-scoped client_ref, source_url, channel forward_from, and process_only mode for allowlisted users.\n- Give each link in a multi-link message its own stable reference.\n- Strip third-person identity (visible and hidden senders) from forward metadata in logs, exports, and jobs.\n- Export only plain text messages for inbound link backfill."
-        },
-        {
-          "tag": "v0.2.73",
-          "name": "mirza-bot 0.2.73",
-          "date": "2026-11-22",
-          "notes": "The clean-the-voice button shows only under voice messages (and results made from them), not under audio files, videos, YouTube links, texts or documents. No migration."
-        },
-        {
-          "tag": "v0.2.72",
-          "name": "mirza-bot 0.2.72",
-          "date": "2026-11-22",
-          "notes": "The minutes button shows only under results made from a spoken source (recording, video, video link). Convert and save share the last row of the result buttons. No migration."
-        },
-        {
-          "tag": "v0.2.71",
-          "name": "mirza-bot 0.2.71",
-          "date": "2026-11-22",
-          "notes": "Results of actions (summary, notes, translation...) open with a title line such as \"summary: topic\". The raw-text button shows only under results made from an original text, and the summarize button only under texts longer than about three sentences. No migration."
-        },
-        {
-          "tag": "v0.2.70",
-          "name": "mirza-bot 0.2.70",
-          "date": "2026-11-21",
-          "notes": "- Telegram: new users get an account straight away, with no phone number asked. Their first message is handled right after signup.\n- Bale: unchanged. The phone is still asked.\n- If a phone shared later belongs to another account, the user's own account is kept and the phone is not attached.\n- Also contains 0.2.69: the MLOps series in the editorial calendar."
-        },
-        {
-          "tag": "v0.2.69",
-          "name": "mirza-bot 0.2.69",
-          "date": "2026-11-16",
-          "notes": "The blog's editorial calendar now has 14 new daily topics (18 Nov to 1 Dec 2026) on MLOps: parallel work, serving different kinds of demand with limited resources, and cache management. Before this, the calendar ended on 17 Nov. Not a production deploy."
-        },
-        {
           "tag": "v0.2.67",
-          "name": "mirza-bot 0.2.67",
+          "version": "0.2.67",
           "date": "2026-11-10",
           "notes": "ربات میرزا ۰٫۲٫۶۷\n\nاگر سرویس هوش مصنوعی در حال راه‌اندازی مجدد باشد و هنوز اتصال نپذیرد، ربات دیگر بلافاصله از تلاش دوباره برای درخواست کاربر ناامید نمی‌شود. تا حدود ۴۰ ثانیه در چند نوبت دوباره تلاش می‌کند. چون در این حالت درخواست اصلاً به سرویس نرسیده، کار تکراری ساخته نمی‌شود و هزینه‌ای دوباره از کاربر گرفته نمی‌شود. (خطای MIRZA-BOT-1L)\n\nثبت‌شده با: بررسی خودکار خطا، آزمون‌های مرتبط با بازیابی گذشتند. این نسخه هنوز روی سرور اصلی مستقر نشده است."
         }
@@ -120,195 +30,33 @@
       "releases": [
         {
           "tag": "ai-toolkit-v0.1.177",
-          "name": "AI Toolkit 0.1.177",
+          "version": "0.1.177",
           "date": "2026-11-27",
           "notes": "دستور تازهٔ «فصل‌بندی صوت»: از متن یک ویس یا فایل صوتی فقط عنوان قسمت‌ها را درمی‌آورد و کنار هر عنوان زمان همان قسمت را می‌نویسد. زمان‌ها از خود متن ویس خوانده می‌شوند، نه حدس مدل. روی ویس ۲۸ دقیقه‌ای ۲۱ فصل از ۲۱ فصل زمان گرفتند."
         },
         {
-          "tag": "ai-toolkit-v0.1.174",
-          "name": "AI Toolkit 0.1.174",
-          "date": "2026-11-27",
-          "notes": "اگر سرویس رونویسی فایلی را «نامعتبر» بخواند، سامانه همان فایل را یک بار با ffmpeg به mp3 سالم تبدیل می‌کند و دوباره می‌فرستد. این بار حتی اگر فایل قبلاً یک بار به‌خاطر خطای دانلود دوباره فرستاده شده باشد هم این فرصت را دارد."
-        },
-        {
           "tag": "ai-toolkit-v0.1.172",
-          "name": "AI Toolkit 0.1.172",
+          "version": "0.1.172",
           "date": "2026-11-27",
           "notes": "ترجمه دیگر اصطلاح‌ها و تعبیرها را کلمه‌به‌کلمه برنمی‌گرداند. مثلاً ترجمهٔ «long march through the institutions» دیگر «راهپیمایی طولانی در نهادها» نمی‌شود.\n\n- هم‌زمان با ترجمه، یک مرحله عبارت‌هایی را پیدا می‌کند که ترجمهٔ لفظی‌شان گمراه‌کننده است.\n- مرحلهٔ دوم فقط همان عبارت‌ها را در ترجمه درست می‌کند و بقیهٔ متن دست نمی‌خورد.\n- متنی که عبارت دشوار ندارد، مرحلهٔ دوم را طی نمی‌کند.\n- اگر یکی از این دو مرحله خطا بدهد یا بیشتر از ۳ دقیقه طول بکشد، همان ترجمهٔ معمولی تحویل داده می‌شود.\n- متن‌های بلندتر از ۶۰٬۰۰۰ نویسه هنوز بازبینی نمی‌شوند.\n\n(انتشار از استقرار جداست.)"
         },
         {
           "tag": "ai-toolkit-v0.1.171.4",
-          "name": "AI Toolkit 0.1.171.4",
+          "version": "0.1.171.4",
           "date": "2026-11-27",
           "notes": "یک فایل صوتی ۲٫۷۵ ساعته (mp3 داخل پوشش WAV) را Soniox نمی‌خواند و کاربر پیام «مشکل از سمت ما بود» می‌گرفت، در حالی که ffmpeg همان فایل را درست می‌خواند. حالا وقتی Soniox می‌گوید «Invalid audio file»، فایل یک بار به mp3 گفتار دوباره کدگذاری و فرستاده می‌شود.\n\nتوضیح شمارهٔ نسخه: شمارهٔ 0.1.171.3 دو بار استفاده شد (گفت‌وگوهای کتابخانه و این اصلاح). این نسخه همهٔ آن‌ها را با شمارهٔ یکتا دارد. (دیپلوی جداست.)"
         },
         {
           "tag": "ai-toolkit-v0.1.171.3",
-          "name": "AI Toolkit 0.1.171.3",
+          "version": "0.1.171.3",
           "date": "2026-11-27",
           "notes": "- «بپرس» در کتابخانه حالا گفت‌وگوهای جدا دارد که در حساب نگه داشته می‌شوند: هر گفت‌وگو و پیام‌هایش با شناسه‌ای که گوشی ساخته ذخیره می‌شود، و گوشی‌های دیگر تغییرها را صفحه‌به‌صفحه می‌گیرند.\n- پرسشی که دوباره فرستاده شود (مثلاً بعد از قطع اینترنت) پاسخ نگه‌داشته را برمی‌گرداند و دوباره هزینه نمی‌گیرد؛ اگر پاسخ اول هنوز در راه باشد، درخواست دوم صبر می‌کند.\n- برنامه‌های قدیمی مثل قبل کار می‌کنند."
         },
         {
-          "tag": "ai-toolkit-v0.1.171.2",
-          "name": "AI Toolkit 0.1.171.2",
-          "date": "2026-11-26",
-          "notes": "در آزمون واقعی با مدل دیدیم که مدل شمارهٔ خط را کنار عنوان‌ها نمی‌نوشت و جزوه بدون زمان درمی‌آمد (۰ از ۳۵ عنوان). دستور حالا کنار خود متن هم آمده است. روی بخشی از یک رونوشت واقعی، همهٔ عنوان‌های بخش (۱۸ از ۱۸) زمان گرفتند و هیچ نشانه‌ای در متن نماند. (دیپلوی جداست.)"
-        },
-        {
-          "tag": "ai-toolkit-v0.1.171.1",
-          "name": "AI Toolkit 0.1.171.1",
-          "date": "2026-11-26",
-          "notes": "ساخت دوبارهٔ تصویر، نسخهٔ ۳ کتابخانهٔ گزارش خطا (sentry-sdk) را نصب می‌کرد و برنامه بالا نمی‌آمد. نسخهٔ این کتابخانه حالا زیر ۳ قفل است. این نسخه همهٔ تغییرهای 0.1.171 را هم دارد (زمان هر بخش در جزوه)؛ خود 0.1.171 به همین دلیل مستقر نشد. (دیپلوی جداست.)"
-        },
-        {
           "tag": "ai-toolkit-v0.1.171",
-          "name": "AI Toolkit 0.1.171",
+          "version": "0.1.171",
           "date": "2026-11-26",
           "notes": "کنار هر سرفصل جزوهٔ صوتی، زمان همان بخش در فایل نوشته می‌شود (مثلاً «۱۲:۳۴»). در تلگرام، زمانی که در پیامِ پاسخ به ویس باشد قابل‌لمس است و پخش را به همان لحظه می‌برد؛ این رفتار برای ویس هنوز در تولید آزموده نشده است.\n\nچطور کار می‌کند: به مدل فقط شمارهٔ خط جمله‌ها داده می‌شود و مدل شمارهٔ اولین خط هر بخش را کنار عنوان می‌گذارد. زمان را برنامه از رونوشت می‌گذارد، نه مدل. اگر شماره اشتباه باشد فقط زمان همان عنوان حذف می‌شود و هیچ نشانه‌ای در متن نمی‌ماند. اگر رونوشت زمان نداشته باشد، جزوه مثل قبل ساخته می‌شود.\n\nبرای همهٔ کاربران روشن است. خاموش‌کردن: TRANSCRIBE_TIMED_NOTES_ENABLED=0. برای دیدن زمان‌ها، mirza-bot 0.2.77 هم لازم است. (دیپلوی جداست.)"
-        },
-        {
-          "tag": "ai-toolkit-v0.1.170",
-          "name": "AI Toolkit 0.1.170",
-          "date": "2026-11-22",
-          "notes": "وقتی مدل اول زنجیرهٔ گفت‌وگو پیام «اشتراک فعال لازم است» با کد ۴۰۳ می‌داد، زنجیره همان‌جا قطع می‌شد و پاسخی به کاربر نمی‌رسید. حالا این پیام «مشکل حساب» حساب می‌شود و درخواست به مدل بعدی می‌رود. آزمون افزوده شد. (دیپلوی جداست.)"
-        },
-        {
-          "tag": "ai-toolkit-v0.1.169",
-          "name": "AI Toolkit 0.1.169",
-          "date": "2026-11-22",
-          "notes": "Summaries are shorter: at most 5 list items of two short sentences, usually 120-250 words and never over 350; the central idea is one 12-25 word sentence in its own last paragraph, after the keywords. Prompt change only; no migration.\n\nDeployed from main, so it also carries 0.1.167.1 (Soniox fast poll), 0.1.167.2 (library backfill skips short bot voices) and the 0.1.168 summary ending lines. Rollback image: mirza-ai-toolkit:rollback-0.1.168-bface88."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.167.2",
-          "name": "AI Toolkit 0.1.167.2",
-          "date": "2026-11-22",
-          "notes": "Hotfix on top of 0.1.167.1:\n- Skip legacy short personal bot voices (under 2 minutes, not forwarded) during library history backfill, matching live bot behavior."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.167.1",
-          "name": "AI Toolkit 0.1.167.1",
-          "date": "2026-11-22",
-          "notes": "Hotfix on top of running 0.1.167 for bot-to-library ingestion (owner-gated on the bot side):\n- Save links, channel forward sources, YouTube, and webpage jobs into the user's library.\n- Drop third-person identity (both visible and hidden senders) on forwarded content; keep channel details only.\n- Support safe history backfill with bot-scoped references, one reference per link, conflict skipping, and run-scoped rollback."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.168",
-          "name": "AI Toolkit 0.1.168",
-          "date": "2026-11-22",
-          "notes": "The summary ends with two separate lines: keywords, then the central idea as the very last line. Prompt change only. Note: this tag was cut before 0.1.167.1/0.1.167.2 were merged into main; the 0.1.168 that ran in production was built from main. Superseded by 0.1.169."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.167",
-          "name": "AI Toolkit 0.1.167",
-          "date": "2026-11-22",
-          "notes": "- Summaries follow four quality criteria (faithful, at most a third of the length, covering, central idea with keywords) and use bold list lead-ins.\n- Dictation cleanup is much faster: about 2 seconds instead of 7-15 seconds on real dictations. Cleanup speed is now measured.\n- Back office shows tasks stopped for lack of credit apart from errors; summary showcase and OCR judging pictures (0.1.165)."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.165.2",
-          "name": "AI Toolkit 0.1.165.2",
-          "date": "2026-11-22",
-          "notes": "تبدیل صدا به متن با Soniox از راه نشانی سازگار با OpenAI حالا حدود ۳ ثانیه طول می‌کشد، نه ۱۳ ثانیه. میرزا آماده‌بودن متن را اول زود‌به‌زود می‌پرسد و بعد فاصله را تا مقدار تنظیم‌شده زیاد می‌کند. مدل‌های زندهٔ Soniox (stt-rt) در این مسیر به‌جای خطای داخلی، پیام روشن ۴۰۰ می‌گیرند.\n\nساخته‌شده روی نسخهٔ در حال اجرای 0.1.165 (بدون تغییرهای 0.1.165.1 و 0.1.166). PR #162."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.166",
-          "name": "AI Toolkit 0.1.166",
-          "date": "2026-11-22",
-          "notes": "Summaries now follow four quality criteria: faithful to the source, at most one third of its length, covering the central ideas, and ending with the central idea and key terms. List items start with a bold key phrase. Prompt change only; no migration."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.165",
-          "name": "AI Toolkit 0.1.165",
-          "date": "2026-11-21",
-          "notes": "- Back office, summary judging: after a judge ranks a text blind, they see model names, draft machine scores, and can edit a summary or leave a note (PR #155).\n- Back office shows tasks stopped for lack of credit as «unfunded», apart from errors (PR #156).\n- OCR judging pictures are served as separate files (PR #157)."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.164",
-          "name": "ai-toolkit 0.1.164",
-          "date": "2026-11-21",
-          "notes": "The back-office benchmark list now returns each run's status: \"draft\" (not yet confirmed by a human) or \"verified\". Any other value is ignored. Used by the dashboard to show a «پیش‌نویس» chip on summary results, which are all machine-judged today."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.161",
-          "name": "AI Toolkit 0.1.161",
-          "date": "2026-11-20",
-          "notes": "Dictation cleanup cleans again: the model that returned the text almost unchanged is removed from the cleanup chain. Also includes 0.1.160 (judge ranking) and 0.1.159 (interim dictation trial removed)."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.159",
-          "name": "AI Toolkit 0.1.159",
-          "date": "2026-11-19",
-          "notes": "The interim free-week grant is removed; the shop gives the keyboard gift on first sign-in. Deploy together with USSO 0.4.3 and shop 0.1.33."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.157",
-          "name": "AI Toolkit 0.1.157",
-          "date": "2026-11-18",
-          "notes": "## Metafeed saves into Mirza libraries\n- A link source in a library now keeps its web address (`url`, http or https, up to 2000 characters). A bad address is refused.\n- A new origin, `metafeed`: Metafeed projects are Mirza libraries, and a kept post becomes a link source there.\n- Clients may set the origin only to app, web, api or metafeed, and only when the source is created. Backfill, Telegram and Bale origins stay server-only.\n- No data migration: the new field is optional."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.156",
-          "name": "AI Toolkit 0.1.156",
-          "date": "2026-11-17",
-          "notes": "## Profile photo from the apps\n- The keyboard and Qalam apps can now put a photo on the user's Mirza profile and read it back (`POST` / `GET /dictation/profile/photo`).\n  - The app uploads the photo to Mirza's file service. This service then writes it to the profile with its own key, which can only edit profiles. The account service refuses the apps' own sign-in on its routes on purpose.\n  - Only a file on Mirza's own file service is accepted. The rest of the profile (name, saved prompts) is kept. No one's photo can be set or read by another user.\n- Needs USSO 0.4.2 and the setting `USSO_PROFILE_API_KEY`.\n\n## Keyboard subscription status\n- `GET /dictation/subscription`: seconds left, when they end, and dictations running now (merged in #138).\n\n3,523 unit tests pass. Reviewed independently."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.152",
-          "name": "AI Toolkit 0.1.152",
-          "date": "2026-11-15",
-          "notes": "## Transcription: a resent create never bills twice\n\n- `POST /transcribes` accepts an `Idempotency-Key` header. A repeat of the same create returns the first task (200, `Idempotent-Replayed: true`) and starts or bills nothing.\n  - The same key with a different file gets 409.\n  - A malformed key gets 400.\n  - A unique index keeps one task per key, even when two requests race.\n- The reconciler starts a keyed task its create never started. A task still in draft after 300 s is started once, and only when the queue is on.\n- Clients that send no key see no change. The first client is mirza-core (getmirza/mirza-core#5).\n\nReviewed independently in three rounds; 3,382 related tests pass."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.151",
-          "name": "AI Toolkit 0.1.151",
-          "date": "2026-11-15",
-          "notes": "Realtime dictation: the server sends `finished` (with the task id) as soon as the task is saved; the audio upload and the charge run after it, in parallel. A job cut off on shutdown is logged; tasks left waiting for audio are settled by the reconciler after 15 minutes. Background stop wait 5 s → 12 s (compose stop_grace_period 45s). New log line `Realtime finish timing`."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.150",
-          "name": "AI Toolkit 0.1.150",
-          "date": "2026-11-15",
-          "notes": "OCR: a model that answers 429 is skipped until its cooldown ends; order Gemini Flash Lite, GPT Luna, DeepSeek Flash; pages no cloud model can read fall back to local PaddleOCR (marked, not charged). Back-office blind comparison gains an OCR mode."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.149",
-          "name": "ai-toolkit 0.1.149",
-          "date": "2026-11-15",
-          "notes": "Dictation cleanup is about ten times faster. It now tries Groq qwen3.8-27b first and keeps the previous first model (codex/gpt-6-luna) right behind it, so a Groq error or its rate limit (8000 tokens a minute on our key) falls back to the old speed instead of failing.\n\nMeasured on 12 synthetic Persian texts, two runs each (lab/cleanup-speed/RESULTS.md): median total time 2.0 s -> 0.18 s (worst 5% 8.1 s -> 0.38 s); words kept the same (17 vs 16 dropped of 630, mostly fillers).\n\nAlso in this release:\n- A direct provider's 403 (restricted key) now moves on to the next model, like 401 did; a 200 reply with no message is treated as empty and moves on.\n- Groq Qwen3 is called with thinking off.\n- New metric `mirza_toolkit_direct_calls_total{provider,outcome}` (ok / rate_limited / failed) feeds the `GroqCapHitOften` alert, which tells the owner when demand has outgrown the Groq cap.\n- Version 0.1.148 (webhook give-up logging, #127) had no tag; it is included here."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.147",
-          "name": "ai-toolkit 0.1.147",
-          "date": "2026-11-13",
-          "notes": "Dictation cleanup now keeps the speaker's words. The old prompt told the model to smooth grammar and word order, so it sometimes merged or dropped sentences, turned spoken Persian into formal Persian, and translated short English replies. The new prompt only removes fillers, false starts and explicit self-corrections, adds punctuation and half-spaces, and keeps the words, order, register and language. When unsure, it does not edit.\n\nMeasured on 128 real dictations with the same model: median share of words kept 0.75 -> 1.00; worst 10% 0.40 -> 0.92; outputs shortened by more than 25% 9 -> 1.\n\nThis release contains only this prompt change. It does not include the billing or refund changes that are on main."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.146",
-          "name": "ai-toolkit 0.1.146",
-          "date": "2026-11-13",
-          "notes": "Single charge per attempt: one transcription attempt is charged once (realtime + batch fallback). PR #113."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.144",
-          "name": "ai-toolkit 0.1.144",
-          "date": "2026-11-12",
-          "notes": "The Mirza connector for Claude and ChatGPT works again.\n\nSigning in through the connector gave a sign-in pass that names two services. The AI service accepted only one, so every connector request (speech to text, OCR, text to speech) failed with error 422. The service now uses the sign-in library 0.33.6, which accepts both forms. Nothing else changed."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.143",
-          "name": "ai-toolkit 0.1.143",
-          "date": "2026-11-12",
-          "notes": "## ai-toolkit 0.1.143\n\n**What changed**\n- Admin panel: the summary and users pages work again (they returned an error on 0.1.142).\n- Admin panel task list can show how to reach each user (phone, Telegram or Bale). Only people, not bots or API keys, can see it, and every view is recorded.\n\nPR #110."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.142",
-          "name": "ai-toolkit 0.1.142",
-          "date": "2026-11-12",
-          "notes": "## ai-toolkit 0.1.142\n\n**What changed**\n- New read-only back-office API for the Mirza admin panel: users with balance, coins used and purchases; all tasks with status, duration, cost and errors; task detail; admin notes; benchmark results.\n- Only people with the back-office permission (`read:ai/backoffice`, notes: `update:ai/backoffice`) in the Mirza tenant can use it. Bots and API keys cannot see contact details or full task text.\n- Every detail view, contact reveal and note is recorded (who and when). Contact values are never stored.\n\nNo existing data or behaviour changes for users. PR #107."
-        },
-        {
-          "tag": "ai-toolkit-v0.1.140",
-          "name": "ai-toolkit 0.1.140",
-          "date": "2026-11-09",
-          "notes": "## ai-toolkit 0.1.140\n\n**What changed for users**\n- `POST /v1/audio/transcriptions` (instant, OpenAI-style) now accepts a public link to the audio instead of an upload: send `url` or `file_url` as a form field, put the link in `file`, or send JSON with `url`/`file_url`.\n- An unreachable link, or a file too large for the instant endpoint, gets a clear 400 that names the field (for large files, use `POST /api/ai/v1/transcribes` with `file_url`).\n\nDeployed to production 2026-11-09 13:41 UTC. PR #102."
         }
       ]
     },
@@ -317,92 +65,20 @@
       "label": "وب‌اپ",
       "releases": [
         {
-          "tag": "v7.3.76",
-          "name": "user-dashboard 7.3.76",
-          "date": "2026-11-27",
-          "notes": "The static home page image now follows nginx stable-alpine, so a rebuild always picks up the current stable nginx with its security fixes."
-        },
-        {
-          "tag": "v7.3.75",
-          "name": "user-dashboard 7.3.75",
-          "date": "2026-11-27",
-          "notes": "The static home page image now uses nginx 1.30 (the maintained stable line) instead of 1.27, which no longer gets security fixes."
-        },
-        {
-          "tag": "v7.3.74",
-          "name": "user-dashboard 7.3.74",
-          "date": "2026-11-27",
-          "notes": "The home address `/` no longer shows a page of its own. It sends visitors (302) to the Persian page `/fa/` or the English page `/en/`, chosen by browser language and Iran signals. Each of these two pages is its own canonical address, and the sitemap lists them instead of `/`. This stops Google from treating `/` as a duplicate of `/fa/` or `/en/`."
-        },
-        {
-          "tag": "v7.3.72",
-          "name": "7.3.72",
-          "date": "2026-11-21",
-          "notes": "- Back office, summary judging: «نتایج و مقایسهٔ مدل‌ها» board, and after ranking a text blind, model names, draft machine scores, edit or note per summary (PR #53).\n- OCR judging pictures load one by one; the next sample is fetched ahead (PR #55)."
-        },
-        {
-          "tag": "v7.3.71",
-          "name": "7.3.71",
-          "date": "2026-11-21",
-          "notes": "Your profile picture now shows in the top-corner icon, the sidebar profile block and the upgrade card. Before, only the profile page showed it."
-        },
-        {
-          "tag": "v7.3.70",
-          "name": "dashboard 7.3.70",
-          "date": "2026-11-21",
-          "notes": "Back office, benchmark result page: the «پیش‌نویس» chip now sits next to the result's id. Before, a long list of engines squeezed it until only «پی...» showed."
-        },
-        {
-          "tag": "v7.3.69",
-          "name": "dashboard 7.3.69",
-          "date": "2026-11-21",
-          "notes": "Back office, benchmarks page: results that no human has confirmed yet show an orange «پیش‌نویس» chip, in the list and on the result page. Confirmed results show a green «تأییدشده» chip. Results without a status look as before."
-        },
-        {
-          "tag": "v7.3.54",
-          "name": "7.3.54",
-          "date": "2026-11-15",
-          "notes": "Back-office blind comparison page gains an OCR mode (source page image, OCR axes). Release contains only this change on top of 7.3.53."
-        },
-        {
-          "tag": "v7.3.53",
-          "name": "user-dashboard 7.3.53 — privacy policy for the Voice Keyboard app",
-          "date": "2026-11-14",
-          "notes": "Adds a privacy policy written for the Mirza Voice Keyboard app, in Persian and English.\n\n- New pages: /privacy/keyboard and /privacy/keyboard/en.\n- /privacy now shows a link to the keyboard policy.\n- The text says what the app collects, where audio and text go, how long things are kept, what stays on the phone, which permissions are used and how to ask for deletion. It also says plainly what is not decided yet: there is no automatic deletion of audio and text on our servers, and anonymous usage counts have no retention period.\n\nOnly this change is in the release. The back-office listening pages are not part of it."
-        },
-        {
           "tag": "v7.3.52",
-          "name": "v7.3.52",
+          "version": "7.3.52",
           "date": "2026-11-14",
           "notes": "در صفحهٔ معرفی متافید میرزا (‎/metafeed) هر اسلاید حالا به اندازهٔ یک صفحهٔ نمایش است. متن عوض نشده است."
         },
         {
           "tag": "v7.3.51",
-          "name": "v7.3.51",
+          "version": "7.3.51",
           "date": "2026-11-14",
           "notes": "صفحهٔ معرفی متافید میرزا (‎/metafeed) با روایت تازه بازنویسی شد.\n\n- گزارهٔ اصلی: کسی که فید را می‌چیند، ارزش‌هایش را تبلیغ می‌کند.\n- تولید محتوا مهمات است و چیدمان فید لجستیک.\n- اسلاید فرصت: هوش مصنوعی بازار محتوا را از نو می‌چیند و بازآفرینی محتوا را ممکن کرده است.\n- اسلاید اصل ما: اثرگذاری آشکار و با انتخاب خود مخاطب.\n\nفقط متن صفحه عوض شده است."
         },
         {
-          "tag": "v7.3.50",
-          "name": "v7.3.50",
-          "date": "2026-11-14",
-          "notes": "A new page at /metafeed introduces «متافید میرزا» to investors in ten short pages: the problem, why now, our approach (selecting and prioritising what a person reads), the product, what is built and what is still to build, the roadmap, revenue and risks.\n\nThe page is reachable by link only; search engines are asked not to index it. Nothing else on the site changes."
-        },
-        {
-          "tag": "v7.3.49",
-          "name": "7.3.49",
-          "date": "2026-11-12",
-          "notes": "## 7.3.49\n\n**What changed**\n- Admin panel task list: the user id is shown short; a click copies the full id.\n- New column «راه ارتباط»: phone, Telegram or Bale id of the user, copyable.\n\nNeeds ai-toolkit 0.1.143. PR #20."
-        },
-        {
-          "tag": "v7.3.48",
-          "name": "7.3.48",
-          "date": "2026-11-12",
-          "notes": "## 7.3.48\n\n**What changed**\n- New admin panel (back-office) pages at /back-office: summary, users (balance, coins used, purchases, tasks, failures, channels), user detail with contact reveal, tasks list and task detail with admin notes, and benchmark results.\n- Only people with the back-office permission can see the data; others see a clear «no access» message.\n\nNeeds ai-toolkit 0.1.142. PR #19."
-        },
-        {
           "tag": "v7.3.47",
-          "name": "v7.3.47",
+          "version": "7.3.47",
           "date": "2026-11-09",
           "notes": "افزودن اسکریپت آمار بازدید (Rybbit) به داشبورد و سایت اصلی."
         }
@@ -413,32 +89,26 @@
       "label": "اپ ریکوردر و اسکنر",
       "releases": [
         {
-          "tag": "v0.23.1",
-          "name": "Mirza Qalam 0.23.1 (beta)",
-          "date": "2026-11-27",
-          "notes": "- **ورود با گوگل:** اگر ورود با گوگل انجام نشود، علتش برای پشتیبانی ثبت می‌شود تا زودتر درست شود.\n\nTechnical: Google's refusal reason goes to usage events and error reports; the User-Agent names the app and version."
-        },
-        {
           "tag": "v0.23.0",
-          "name": "Mirza Qalam 0.23.0",
+          "version": "0.23.0",
           "date": "2026-11-27",
           "notes": "- **گفت‌وگوهای جدا در «بپرس»:** هر بار «گفت‌وگوی تازه» بزنید، گفت‌وگوی قبلی سر جایش می‌ماند. همهٔ گفت‌وگوها در فهرست هستند و هر کدام را می‌توانید باز کنید و ادامه دهید.\n- **در حسابتان نگه داشته می‌شوند:** گفت‌وگوها روی گوشی دیگر یا بعد از نصب دوباره هم برمی‌گردند. با نگه داشتن انگشت روی یک گفت‌وگو، نامش را عوض کنید یا پاکش کنید.\n- **بدون اینترنت هم بپرسید:** پرسش نگه داشته می‌شود و با وصل شدن خودش پرسیده می‌شود."
         },
         {
           "tag": "v0.22.1",
-          "name": "Mirza Qalam 0.22.1",
+          "version": "0.22.1",
           "date": "2026-11-27",
           "notes": "- **نصب بدون دردسر:** میرزا قلم دیگر دسترسی «دسترس‌پذیری» ندارد؛ این همان دسترسی‌ای بود که محافظ گوشی (مثل «مسدودکنندهٔ خودکار» سامسونگ) به آن حساس است.\n- **ضبط کنار تماس:** وقتی تماس یا جلسهٔ آنلاین در جریان است، اندروید به میرزا قلم اجازهٔ ضبط نمی‌دهد. به‌جای ضبط خالی، می‌گوید بعد از تماس ضبط کنید."
         },
         {
           "tag": "v0.20.3",
-          "name": "Qalam 0.20.3 (beta)",
+          "version": "0.20.3",
           "date": "2026-11-14",
           "notes": "- کلمه‌های آخر نمی‌افتند، حتی روی اینترنت کند.\n- متن زیر دکمهٔ شناور در دیکتهٔ بلند، تازه‌ترین کلمه‌ها را نشان می‌دهد.\n- دیکتهٔ بلند کامل می‌شود.\n\nدریافت: https://getmirza.ir/app/beta/mirza-qalam-0.20.3.apk"
         },
         {
           "tag": "v0.20.1",
-          "name": "Mirza Qalam 0.20.1 (beta)",
+          "version": "0.20.1",
           "date": "2026-11-09",
           "notes": "- **بررسی به‌روزرسانی روشن‌تر:** با زدن «بررسی به‌روزرسانی» یک دایرهٔ چرخان و «در حال بررسی…» نشان می‌دهد درخواستتان در حال بررسی است، تا جواب بیاید.\n- **بدون اینترنت، جواب درست:** اگر بررسی انجام نشود، اپ دیگر نمی‌گوید «نسخهٔ شما تازه‌ترین است»؛ می‌گوید اتصال را ببینید و دوباره بزنید.\n\nBeta channel: https://getmirza.ir/app/beta/mirza-qalam-0.20.1.apk"
         }
@@ -449,74 +119,50 @@
       "label": "اپ کیبرد",
       "releases": [
         {
-          "tag": "keyboard-v0.3.19",
-          "name": "Keyboard 0.3.19 (beta)",
-          "date": "2026-11-20",
-          "notes": "First seconds of a dictation are kept; cancel while the text is being prepared."
-        },
-        {
-          "tag": "keyboard-v0.3.18",
-          "name": "Keyboard 0.3.18 (beta)",
-          "date": "2026-11-19",
-          "notes": "The keyboard signs in with its own identity; one free week on the first sign-in. APK not uploaded until USSO 0.4.3 is deployed."
-        },
-        {
-          "tag": "keyboard-v0.3.17",
-          "name": "Keyboard 0.3.17 (beta)",
-          "date": "2026-11-18",
-          "notes": "Free dictation week; paid-from notice. APK: https://getmirza.ir/app/beta/keyboard/mirza-keyboard-0.3.17.apk"
-        },
-        {
-          "tag": "keyboard-v0.3.16",
-          "name": "keyboard 0.3.16",
-          "date": "2026-11-18",
-          "notes": "Site build: buy the monthly online dictation packages through the site's payment gateway. Beta published."
-        },
-        {
           "tag": "keyboard-v0.3.14",
-          "name": "کیبرد صوتی میرزا ۰.۳.۱۴",
+          "version": "0.3.14",
           "date": "2026-11-17",
           "notes": "- **دیکتهٔ بدون اینترنت، به انتخاب شما:** زبان (فارسی یا انگلیسی) و کیفیت (سبک، متعادل، دقیق)، هم در تنظیمات و هم در راه‌اندازی اول. دانلود تکه‌تکه است و اگر اینترنت قطع شد از همان‌جا ادامه می‌دهد. در حالت سبک، متن همان لحظه نوشته می‌شود.\n- **دکمهٔ شناور:** دو بار بزنید تا دیکته‌های اخیر را ببینید و کپی کنید؛ زبان گفتار را هم همان‌جا عوض کنید. دیکته در کادر رمز نگه داشته نمی‌شود.\n- **عکس پروفایل:** تنظیمات ← حساب میرزا؛ در سایت هم دیده می‌شود.\n- **اشتراک ماهانه در نسخهٔ بازار:** خرید ساعت دیکتهٔ آنلاین از داخل اپ، با پرداخت بازار.\n- **دیکته با اینترنت کند گیر نمی‌کند** و «بررسی به‌روزرسانی» درست کار می‌کند."
         },
         {
           "tag": "keyboard-v0.3.6",
-          "name": "Keyboard 0.3.6 (beta)",
+          "version": "0.3.6",
           "date": "2026-11-15",
           "notes": "## نسخه ۰.۳.۶ (v0.3.6)\n- **همهٔ تنظیمات یک‌جا:** با زدن آیکن حساب، صفحهٔ «تنظیمات» باز می‌شود؛ حساب، حباب، کیبرد، مرتب‌سازی متن، پشتیبانی و نسخه همه آنجاست.\n- **صفحهٔ اصلی خلوت‌تر:** فقط امتحان و نوشته‌های اخیر؛ تا وقتی کاری مانده، یک خط کوتاه می‌گوید چه چیزی را روشن کنید.\n- **به‌روزرسانی مثل میرزا قلم:** نسخهٔ تازه با یک کارت و دکمهٔ «به‌روزرسانی» بالای صفحه نشان داده می‌شود.\n- **آیکن تازه:** آیکن کیبرد حالا ردیف کلید دارد و روی گوشی از میرزا قلم جدا دیده می‌شود.\n- **فایل بیلد:** `mirza-keyboard-v0.3.6.apk`"
         },
         {
           "tag": "keyboard-v0.3.5",
-          "name": "Keyboard 0.3.5 (beta)",
+          "version": "0.3.5",
           "date": "2026-11-15",
           "notes": "## نسخه ۰.۳.۵ (v0.3.5)\n- **پاک کردن مثل کیبردهای حرفه‌ای:** دکمهٔ پاک کردن را نگه دارید؛ اول حرف به حرف و کم‌کم تندتر پاک می‌کند، بعد کلمه به کلمه.\n- **نوار «نسخهٔ تازه آماده است»** دیگر وقتی همان نسخه را نصب دارید نمی‌ماند و بالای صفحه را نمی‌پوشاند.\n- **پنجرهٔ به‌روزرسانی** اسم درست اپ را می‌نویسد.\n- **متن زودتر می‌رسد:** بعد از رها کردن دکمه، متن زودتر در کادر می‌نشیند.\n- **فایل بیلد:** `mirza-keyboard-v0.3.5.apk`"
         },
         {
           "tag": "keyboard-v0.3.4",
-          "name": "Keyboard 0.3.4 (beta)",
+          "version": "0.3.4",
           "date": "2026-11-15",
           "notes": "- صفحهٔ اصلی مرتب‌تر: امتحان، نوشته‌های اخیر و یک گروه «تنظیمات» با ردیف‌های هم‌شکل.\n- آیکن حساب بالا سمت چپ؛ با یک ضربه صفحهٔ «حساب» باز می‌شود.\n- پشتیبانی داخل اپ: پیام به تیم، بله یا ایمیل.\n- نسخه و «بررسی به‌روزرسانی» پایین صفحهٔ اصلی.\n\nدریافت: https://getmirza.ir/app/beta/keyboard/mirza-keyboard-0.3.4.apk"
         },
         {
           "tag": "keyboard-v0.3.3",
-          "name": "Keyboard 0.3.3 (beta)",
+          "version": "0.3.3",
           "date": "2026-11-14",
           "notes": "- همهٔ نوشته‌ها: کل سابقهٔ دیکته با جست‌وجو.\n- کلمه‌های آخر نمی‌افتند و متن زیر دکمهٔ شناور تازه‌ترین کلمه‌ها را نشان می‌دهد.\n\nدریافت: https://getmirza.ir/app/beta/keyboard/mirza-keyboard-0.3.3.apk"
         },
         {
           "tag": "keyboard-v0.3.2",
-          "name": "Keyboard 0.3.2 (beta)",
+          "version": "0.3.2",
           "date": "2026-11-14",
           "notes": "- کلمه‌های آخر نمی‌افتند، حتی روی اینترنت کند.\n- متن زیر دکمهٔ شناور در دیکتهٔ بلند، تازه‌ترین کلمه‌ها را نشان می‌دهد.\n- دیکتهٔ بلند کامل می‌شود.\n\nدریافت: https://getmirza.ir/app/beta/keyboard/mirza-keyboard-0.3.2.apk"
         },
         {
           "tag": "keyboard-v0.3.1",
-          "name": "کیبرد صوتی میرزا ۰٫۳٫۱ (آزمایشی)",
+          "version": "0.3.1",
           "date": "2026-11-13",
           "notes": "- **یک بار حساب برای هر دیکته:** اگر برای یک دیکته چند درخواست لازم شود، فقط یک بار هزینه کم می‌شود.\n\nدریافت: https://getmirza.ir/app/beta/keyboard/mirza-keyboard-0.3.1.apk"
         },
         {
           "tag": "keyboard-v0.3.0",
-          "name": "کیبرد صوتی میرزا ۰٫۳٫۰ (آزمایشی)",
+          "version": "0.3.0",
           "date": "2026-11-11",
           "notes": "- **شروع ساده‌تر:** اول انتخاب می‌کنید آنلاین (با حساب میرزا) یا آفلاین (بدون حساب، روی خود گوشی).\n- **دکمهٔ شناور اختیاری:** اگر نخواهید، فقط کیبرد راه می‌افتد و اجازهٔ اضافه نمی‌خواهد.\n- **نوشته‌های اخیر** در صفحهٔ اصلی؛ با یک ضربه کپی می‌شوند. شیوهٔ پردازش هم همان‌جا عوض می‌شود.\n\nدریافت: https://getmirza.ir/app/beta/keyboard/mirza-keyboard-0.3.0.apk"
         }
@@ -528,7 +174,7 @@
       "releases": [
         {
           "tag": "v0.5.0",
-          "name": "افزونهٔ میرزا ۰٫۵٫۰",
+          "version": "0.5.0",
           "date": "2026-11-11",
           "notes": "## افزونهٔ دیکتیشن و صورت‌جلسهٔ میرزا، نسخهٔ ۰٫۵٫۰\n\n- صدای فقط همان تب جلسه رونویسی می‌شود؛ نیازی به اشتراک صفحه و انتخاب تب نیست.\n- متن زنده در پنجرهٔ افزونه نوشته می‌شود و نشان «LIVE» روی آیکون دیده می‌شود.\n- اگر اینترنت قطع شود، صدا تا حدود ۱۰ دقیقه نگه داشته و بعد از وصل شدن فرستاده می‌شود.\n- ورود با کد کوتاه از حساب میرزا.\n- تبدیل متن به صورت‌جلسه، جزوه یا خلاصه.\n\n**نصب:** فایل زیپ را باز کنید، در کروم به `chrome://extensions` بروید، «Developer mode» را روشن کنید و با «Load unpacked» پوشه را انتخاب کنید."
         }
