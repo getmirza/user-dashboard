@@ -62,6 +62,42 @@ export const RUN_STATUS_OPTIONS = [
 
 export const TASK_WINDOWS = ['24h', '7d', '30d'];
 
+export const PROMPT_OPTIONS = [
+  { value: 'cleanup', label: 'پاک‌نویس' },
+  { value: 'cleanup_accuracy', label: 'پاک‌نویس دقیق' },
+  { value: 'structure', label: 'جزوه' },
+  { value: 'summarize', label: 'خلاصه' },
+  { value: 'translate', label: 'ترجمه' },
+  { value: 'blog_article', label: 'مقاله‌ی وبلاگ' },
+  { value: 'minutes', label: 'صورت‌جلسه' },
+  { value: 'file_title', label: 'عنوان‌گذاری فایل' },
+  { value: 'format_notes', label: 'مرتب‌سازی یادداشت' },
+  { value: 'quiz', label: 'آزمون' },
+  { value: 'outline', label: 'سرفصل‌ها' },
+  { value: 'highlights', label: 'لحظه‌های مهم' },
+  { value: 'library_ask', label: 'پرسش از کتابخانه' },
+  { value: 'keyboard_rewrite', label: 'بازنویسی کیبرد' },
+  { value: 'ocr_cleanup', label: 'پاک‌سازی متن تصویر' },
+  { value: 'ocr_refine', label: 'بهبود متن تصویر' },
+  { value: 'transcribe_cleanup', label: 'ویرایش رونوشت' },
+  { value: 'translate_subtitles', label: 'ترجمه‌ی زیرنویس' },
+  { value: 'quick_answer', label: 'پاسخ سریع' },
+  { value: 'chat_with_context', label: 'گفت‌وگو با متن' },
+  { value: 'chat_session_title', label: 'عنوان گفت‌وگو' },
+  { value: 'other', label: 'سایر پرامپت‌ها' },
+  { value: 'unknown', label: 'بدون نام' },
+];
+
+export const COIN_SERVICE_OPTIONS = [
+  { value: 'transcribe', label: 'گفتار به متن' },
+  { value: 'ocr', label: 'تصویر به متن' },
+  { value: 'promptic', label: 'پرامپتیک' },
+  { value: 'youtube', label: 'یوتیوب' },
+  { value: 'webpage', label: 'صفحه‌ی وب' },
+  { value: 'subtitles', label: 'زیرنویس' },
+  { value: 'other', label: 'سایر' },
+];
+
 export function labelOf(options, value) {
   if (value === null || value === undefined || value === '') return '—';
   return options.find((option) => option.value === value)?.label ?? String(value);

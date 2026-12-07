@@ -1,4 +1,6 @@
+import { ussoEndpoint } from 'src/lib/usso/auth';
 import { toolkitClient } from 'src/lib/http/clients';
+import { refreshAccessTokenOnce } from 'src/lib/http/refresh';
 
 import { compactParams, taskListParams } from './backoffice-params';
 
@@ -79,4 +81,83 @@ export async function listBenchmarks() {
 export async function getBenchmark(area, runId) {
   const { data } = await toolkitClient.get(`${BASE}/benchmarks/${seg(area)}/${seg(runId)}`);
   return data;
+}
+
+const USSO_USERS_PAGE_LIMIT = 100;
+const USSO_USERS_MAX_PAGES = 10;
+
+/**
+ * Fetch user registration timestamps since `sinceIso` from USSO.
+ * Uses the caller's cookie session and fails soft (ok: false) if unauthorized.
+ */
+export async function fetchRecentRegistrations(sinceIso, { maxPages = USSO_USERS_MAX_PAGES } = {}) {
+  if (!sinceIso) {
+    return { ok: false, timestamps: [], total: null, truncated: false };
+  }
+
+  const timestamps = [];
+  let fetchedCount = 0;
+  let total = null;
+  let truncated = false;
+  let refreshed = false;
+
+  try {
+    for (let page = 0; page < maxPages; page += 1) {
+      const offset = page * USSO_USERS_PAGE_LIMIT;
+      const params = new URLSearchParams({
+        created_at_from: sinceIso,
+        limit: String(USSO_USERS_PAGE_LIMIT),
+        offset: String(offset),
+      });
+      const url = `${ussoEndpoint('users')}?${params.toString()}`;
+      let res = await fetch(url, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { Accept: 'application/json' },
+      });
+
+      if (res.status === 401 && !refreshed) {
+        refreshed = true;
+        const okRefresh = await refreshAccessTokenOnce();
+        if (okRefresh) {
+          res = await fetch(url, {
+            method: 'GET',
+            credentials: 'include',
+            headers: { Accept: 'application/json' },
+          });
+        }
+      }
+
+      if (!res.ok) {
+        return { ok: false, timestamps: [], total: null, truncated: false };
+      }
+
+      const json = await res.json().catch(() => null);
+      if (!json || !Array.isArray(json.items)) {
+        return { ok: false, timestamps: [], total: null, truncated: false };
+      }
+
+      if (typeof json.total === 'number') {
+        total = json.total;
+      }
+      fetchedCount += json.items.length;
+      for (const item of json.items) {
+        if (item?.created_at) timestamps.push(item.created_at);
+      }
+
+      const pageLimit = Number(json.limit) > 0 ? Number(json.limit) : USSO_USERS_PAGE_LIMIT;
+      const doneByLength = json.items.length < pageLimit;
+      const doneByTotal = total !== null && fetchedCount >= total;
+      if (doneByLength || doneByTotal) {
+        break;
+      }
+      if (page === maxPages - 1) {
+        truncated = total !== null ? fetchedCount < total : json.items.length >= pageLimit;
+      }
+    }
+
+    return { ok: true, timestamps, total: total ?? fetchedCount, truncated };
+  } catch {
+    return { ok: false, timestamps: [], total: null, truncated: false };
+  }
 }
