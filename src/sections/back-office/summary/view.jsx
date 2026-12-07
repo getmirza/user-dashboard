@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
@@ -15,11 +15,13 @@ import Typography from '@mui/material/Typography';
 import TableContainer from '@mui/material/TableContainer';
 import LinearProgress from '@mui/material/LinearProgress';
 
-import { getSummary } from 'src/lib/toolkit/backoffice';
+import { getSummary, fetchRecentRegistrations } from 'src/lib/toolkit/backoffice';
 
 import { useLoad } from '../hooks';
 import { BackOfficeShell } from '../shell';
+import { UsageCharts } from './usage-charts';
 import { fmtNumber, fmtDateTime } from '../format';
+import { tehranWindowStartUtcIso } from './chart-data';
 import { labelOf, TASK_TYPE_OPTIONS } from '../labels';
 import { StatCard, ApiErrorAlert } from '../components';
 
@@ -28,7 +30,14 @@ import { StatCard, ApiErrorAlert } from '../components';
 const sumCounts = (counts = {}) => Object.values(counts).reduce((total, n) => total + n, 0);
 
 export function SummaryView() {
-  const { data, error, loading, reload } = useLoad('summary', getSummary);
+  const loadSummary = useCallback(async () => {
+    const summary = await getSummary();
+    const sinceIso = tehranWindowStartUtcIso(summary?.daily?.dates?.[0]);
+    const registrations = await fetchRecentRegistrations(sinceIso);
+    return { ...summary, registrations };
+  }, []);
+
+  const { data, error, loading, reload } = useLoad('summary', loadSummary);
 
   const rows = useMemo(() => {
     if (!data) return [];
@@ -88,6 +97,8 @@ export function SummaryView() {
               <StatCard label="سکهٔ مصرفی ۳۰ روز" value={fmtNumber(data.cost?.['30d'])} />
             </Grid>
           </Grid>
+
+          <UsageCharts daily={data.daily} registrations={data.registrations} />
 
           <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
             <Typography variant="subtitle1" sx={{ p: 2, pb: 1 }}>
