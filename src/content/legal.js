@@ -73,7 +73,7 @@ export const legalContent = {
           'گزارش خطا: اگر برنامه به مشکل بخورد، گزارش فنی به سرور خودمان می‌رود. در آن نسخهٔ برنامه، اطلاعات فنی دستگاه مثل نسخهٔ اندروید، نام صفحه‌ای که باز بود و شناسهٔ حساب شما هست. توکن ورود، ایمیل و شمارهٔ موبایل پیش از ارسال از متن گزارش پاک می‌شوند. عکس صفحه، متن دیکته و صدا در گزارش نمی‌رود.',
           'شمارش استفاده: رویدادهای ساده مثل «برنامه باز شد» یا «دیکته شروع شد»، فقط با نام رویداد، شمارش و مدت. این رویدادها با یک شناسهٔ ناشناس که برای همین نصب ساخته می‌شود فرستاده می‌شوند و اگر وارد شده باشید، شناسهٔ حساب هم کنارشان است. متن و صدا در آن‌ها نیست. برای دیدن این است که کاربران کجا گیر می‌کنند.',
           'آمار کیفیت تایپ (کیبورد کامل، فقط برای واردشده‌ها): چند عدد ساده از تایپ شما، مثل تعداد حرف‌های تایپ‌شده، تعداد پاک‌کردن‌ها، مدت تایپ، و اینکه پاک‌کردن بعد از چه کاری بود (حرف، فاصله، سوایپ، کلمه‌ی پیشنهادی، دیکته یا چسباندن). هیچ حرف، کلمه، متن، نام برنامه‌ی مقصد یا صدایی در آن نیست و در کادر رمز و کادرهای حساس ثبت نمی‌شود. از نسخه‌ی ۱.۲.۵ برای واردشده‌ها به‌صورت پیش‌فرض روشن است و از «حریم خصوصی» در تنظیمات کیبورد خاموش می‌شود. برای دیدن این است که تایپ کجا برای شما سخت است.',
-          'چیزهایی که نمی‌گیریم: برنامه اجازهٔ دسترسی به مخاطبان، مکان، عکس‌ها، فایل‌ها و پیامک را ندارد.',
+          'چیزهایی که نمی‌گیریم: برنامه اجازه‌ی دسترسی به مخاطبان، مکان و پیامک را ندارد. عکس‌ها را هم فقط وقتی خودتان در صفحه‌ی کلیپ‌بورد اجازه بدهید می‌خواند، تا اسکرین‌شات‌ها را همان‌جا نشان بدهد؛ این عکس‌ها فقط روی گوشی می‌مانند و جایی فرستاده نمی‌شوند.',
         ],
       },
       {
@@ -177,7 +177,7 @@ export const legalContent = {
           'Error reports: if the app runs into a problem, a technical report goes to our own server. It holds the app version, technical device information such as the Android version, the name of the screen that was open, and your account ID. Sign-in tokens, email addresses and phone numbers are removed from the report text before it is sent. Screenshots, dictated text and audio are not in the report.',
           'Usage counts: simple events such as “app opened” or “dictation started”, with only the event name, a count and a duration. They are sent with an anonymous ID made for this install, and with your account ID if you are signed in. They contain no text and no audio. We use them to see where users get stuck.',
           'Typing quality stats (full keyboard, signed-in users only): a few simple numbers about your typing, such as how many characters you typed, how many deletions, how long you typed, and what a deletion followed (a letter, a space, a swipe, a suggested word, dictation or a paste). They contain no letters, words, text, destination app name or audio, and nothing is recorded in password or other sensitive fields. From version 1.2.5 they are on by default for signed-in users, and you can turn them off under “Privacy” in the keyboard settings. We use them to see where typing is hard for you.',
-          'What we do not take: the app has no permission to read your contacts, location, photos, files or text messages.',
+          'What we do not take: the app has no permission to read your contacts, location or text messages. It reads photos only if you allow it on the clipboard page, to show your screenshots there; those photos stay on the phone and are not sent anywhere.',
         ],
       },
       {
