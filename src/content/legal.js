@@ -50,7 +50,7 @@ export const legalContent = {
     title: 'سیاست حفظ حریم خصوصی کیبرد صوتی میرزا',
     intro:
       'این صفحه فقط دربارهٔ برنامهٔ «کیبرد صوتی میرزا» است. می‌گوید برنامه چه چیزی از شما می‌گیرد، چرا، به کجا می‌فرستد، تا کی نگه می‌دارد و شما چه کنترلی دارید. چیزهایی را که هنوز مشخص نکرده‌ایم هم صریح نوشته‌ایم.',
-    updatedAt: 'آخرین به‌روزرسانی: ۲۲ آبان ۱۴۰۵',
+    updatedAt: 'آخرین به‌روزرسانی: ۲۸ آذر ۱۴۰۵',
     related: [
       { label: 'سیاست حریم خصوصی کلی میرزا', href: '/privacy' },
       { label: 'English', href: '/privacy/keyboard/en' },
@@ -72,6 +72,7 @@ export const legalContent = {
           'حساب: در حالت آنلاین با حساب میرزا وارد می‌شوید؛ ورود با تلگرام یا گوگل هم ممکن است. حساب میرزا اطلاعاتی را که برای ورود می‌دهید نگه می‌دارد، و شناسهٔ حساب شما همراه درخواست‌ها می‌رود تا اعتبار و نوشته‌هایتان به حساب خودتان برسد.',
           'گزارش خطا: اگر برنامه به مشکل بخورد، گزارش فنی به سرور خودمان می‌رود. در آن نسخهٔ برنامه، اطلاعات فنی دستگاه مثل نسخهٔ اندروید، نام صفحه‌ای که باز بود و شناسهٔ حساب شما هست. توکن ورود، ایمیل و شمارهٔ موبایل پیش از ارسال از متن گزارش پاک می‌شوند. عکس صفحه، متن دیکته و صدا در گزارش نمی‌رود.',
           'شمارش استفاده: رویدادهای ساده مثل «برنامه باز شد» یا «دیکته شروع شد»، فقط با نام رویداد، شمارش و مدت. این رویدادها با یک شناسهٔ ناشناس که برای همین نصب ساخته می‌شود فرستاده می‌شوند و اگر وارد شده باشید، شناسهٔ حساب هم کنارشان است. متن و صدا در آن‌ها نیست. برای دیدن این است که کاربران کجا گیر می‌کنند.',
+          'آمار کیفیت تایپ (کیبورد کامل، فقط برای واردشده‌ها): چند عدد ساده از تایپ شما، مثل تعداد حرف‌های تایپ‌شده، تعداد پاک‌کردن‌ها، مدت تایپ، و اینکه پاک‌کردن بعد از چه کاری بود (حرف، فاصله، سوایپ، کلمه‌ی پیشنهادی، دیکته یا چسباندن). هیچ حرف، کلمه، متن، نام برنامه‌ی مقصد یا صدایی در آن نیست و در کادر رمز و کادرهای حساس ثبت نمی‌شود. از نسخه‌ی ۱.۲.۵ برای واردشده‌ها به‌صورت پیش‌فرض روشن است و از «حریم خصوصی» در تنظیمات کیبورد خاموش می‌شود. برای دیدن این است که تایپ کجا برای شما سخت است.',
           'چیزهایی که نمی‌گیریم: برنامه اجازهٔ دسترسی به مخاطبان، مکان، عکس‌ها، فایل‌ها و پیامک را ندارد.',
         ],
       },
@@ -111,7 +112,7 @@ export const legalContent = {
           'صدایی که برای تشخیص گفتار به Soniox فرستاده می‌شود: بعد از پایان کار، حذفش را درخواست می‌کنیم.',
           'صدا و متنِ ذخیره‌شده در سرورهای میرزا: در حساب شما می‌مانند تا خودتان یا ما حذفشان کنیم. هنوز حذف خودکار با زمان مشخص نداریم.',
           'گزارش‌های خطا: ۳۰ روز.',
-          'شمارش ناشناس استفاده: هنوز مدت نگهداری مشخصی برایش تعیین نکرده‌ایم.',
+          'شمارش ناشناس استفاده و آمار کیفیت تایپ: هنوز مدت نگهداری مشخصی برایشان تعیین نکرده‌ایم.',
         ],
       },
       {
@@ -153,7 +154,7 @@ export const legalContent = {
     title: 'Mirza Voice Keyboard privacy policy',
     intro:
       'This page is only about the app “Mirza Voice Keyboard”. It says what the app takes from you, why, where it sends it, how long we keep it, and what control you have. Where we have not decided something yet, we say so.',
-    updatedAt: 'Last updated: 13 November 2026',
+    updatedAt: 'Last updated: 19 December 2026',
     related: [
       { label: 'Mirza privacy policy (all services)', href: '/privacy' },
       { label: 'فارسی', href: '/privacy/keyboard' },
@@ -175,6 +176,7 @@ export const legalContent = {
           'Account: in online mode you sign in with a Mirza account; sign-in with Telegram or Google is also possible. The Mirza account keeps what you give it to sign in, and your account ID travels with requests so that your credit and your texts reach your own account.',
           'Error reports: if the app runs into a problem, a technical report goes to our own server. It holds the app version, technical device information such as the Android version, the name of the screen that was open, and your account ID. Sign-in tokens, email addresses and phone numbers are removed from the report text before it is sent. Screenshots, dictated text and audio are not in the report.',
           'Usage counts: simple events such as “app opened” or “dictation started”, with only the event name, a count and a duration. They are sent with an anonymous ID made for this install, and with your account ID if you are signed in. They contain no text and no audio. We use them to see where users get stuck.',
+          'Typing quality stats (full keyboard, signed-in users only): a few simple numbers about your typing, such as how many characters you typed, how many deletions, how long you typed, and what a deletion followed (a letter, a space, a swipe, a suggested word, dictation or a paste). They contain no letters, words, text, destination app name or audio, and nothing is recorded in password or other sensitive fields. From version 1.2.5 they are on by default for signed-in users, and you can turn them off under “Privacy” in the keyboard settings. We use them to see where typing is hard for you.',
           'What we do not take: the app has no permission to read your contacts, location, photos, files or text messages.',
         ],
       },
@@ -214,7 +216,7 @@ export const legalContent = {
           'Audio sent to Soniox for speech recognition: after the job ends, we ask for it to be deleted.',
           'Audio and text stored on Mirza servers: they stay in your account until you or we delete them. We do not yet have automatic deletion after a set time.',
           'Error reports: 30 days.',
-          'Anonymous usage counts: we have not yet set a fixed retention period.',
+          'Anonymous usage counts and typing quality stats: we have not yet set a fixed retention period.',
         ],
       },
       {
