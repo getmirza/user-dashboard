@@ -35,7 +35,7 @@ export const metrics = [
   ['quality', 'کیفیت از ۱۰۰'],
   ['friction', 'اصطکاک از ۱۰۰'],
   ['effort', 'تلاش دستی در هر نشست'],
-  ['coverage', 'پوشش داده', '%'],
+  ['coverage', 'پوشش نتیجه‌ی سوایپ', '%'],
   ['swipe_success', 'موفقیت سوایپ', '%'],
   ['suggest_accept', 'پذیرش پیشنهاد', '%'],
   ['auto_reversal', 'لغو اصلاح خودکار', '%'],

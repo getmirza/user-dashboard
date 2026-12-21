@@ -54,8 +54,8 @@ function Issues({ issues }) {
             </Typography>
           </Stack>
           <Typography sx={{ my: 1 }} variant="body2">
-            {show(issue.count)} رخداد در {show(issue.sessions)} نشست · نرخ {show(issue.rate, '%')} ·
-            مرجع {show(issue.previous_rate, '%')}
+            {show(issue.count)} رخداد در {show(issue.sessions)} نشست · سهم نشست‌ها{' '}
+            {show(issue.rate, '%')} · مرجع {show(issue.previous_rate, '%')}
           </Typography>
           <Typography variant="body2" color="text.secondary">
             فرضیه — {issue.hypothesis}
@@ -148,7 +148,7 @@ function Results({ data, baseline }) {
           <Typography component="summary" sx={{ cursor: 'pointer' }}>
             {report.days === 1 ? 'روزانه' : 'هفتگی'} · <bdi>{report.date}</bdi> · کیفیت{' '}
             {show(report.current.quality)} · اصطکاک {show(report.current.friction)} · تلاش{' '}
-            {show(report.current.effort)} · پوشش {show(report.current.coverage, '%')}
+            {show(report.current.effort)} · پوشش نتیجه‌ی سوایپ {show(report.current.coverage, '%')}
           </Typography>
           <Issues issues={report.issues} />
         </Paper>
