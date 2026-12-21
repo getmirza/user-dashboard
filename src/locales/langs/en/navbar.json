@@ -24,6 +24,7 @@
     "backOfficeUsers": "Users",
     "backOfficeTasks": "Tasks",
     "backOfficeBenchmarks": "Benchmarks",
+    "backOfficeKeyboard": "Keyboard quality",
     "backOfficeJudgeGist": "Summary judging",
     "backOfficeJudgeOcr": "OCR judging",
     "backOfficeListening": "Listening judging"

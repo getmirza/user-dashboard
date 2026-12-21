@@ -1,0 +1,82 @@
+const number = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
+
+export function displayMetric(value, unit = '') {
+  if (!Number.isFinite(value)) return '—';
+  return number.format(value) + (unit === '%' ? '٪' : unit);
+}
+
+export const features = {
+  swipe: 'سوایپ',
+  voice: 'دیکته',
+  auto: 'اصلاح خودکار',
+  suggest: 'پیشنهاد',
+  typing: 'تایپ دستی',
+};
+
+export const filters = {
+  days: 'بازه',
+  app_version: 'نسخه',
+  baseline_version: 'نسخه‌ی مرجع',
+  language: 'زبان',
+  device: 'نوع دستگاه',
+  os_major: 'نسخه‌ی سیستم‌عامل',
+  context: 'نوع ورودی',
+  feature: 'قابلیت در فهرست مشکلات',
+};
+
+export function filtersFor(options, key, selected) {
+  if (key === 'days') return ['1', '7', '14'];
+  if (key === 'feature') return Object.keys(features);
+  const values = options[key === 'baseline_version' ? 'app_version' : key] ?? [];
+  return [...new Set([...values.map(String), selected].filter(Boolean))];
+}
+
+export const metrics = [
+  ['quality', 'کیفیت از ۱۰۰'],
+  ['friction', 'اصطکاک از ۱۰۰'],
+  ['effort', 'تلاش دستی در هر نشست'],
+  ['coverage', 'پوشش نتیجه‌ی سوایپ', '%'],
+  ['swipe_success', 'موفقیت سوایپ', '%'],
+  ['suggest_accept', 'پذیرش پیشنهاد', '%'],
+  ['auto_reversal', 'لغو اصلاح خودکار', '%'],
+  ['voice_fallback', 'بازگشت از دیکته به تایپ', '%'],
+  ['manual_correction', 'اصلاح دستی', '%'],
+  ['swipe_ms', 'تأخیر سوایپ', ' میلی‌ثانیه'],
+  ['voice_ms', 'تأخیر دیکته', ' میلی‌ثانیه'],
+  ['sessions', 'نشست‌ها'],
+  ['windows', 'بازه‌های ثبت‌شده'],
+];
+
+export const labels = {
+  auto_reversed: 'لغو اصلاح خودکار',
+  swipe_failed: 'سوایپ ناموفق',
+  swipe_corrected: 'تغییر پیشنهاد سوایپ',
+  swipe_deleted: 'حذف نتیجه‌ی سوایپ',
+  swipe_retry: 'تلاش دوباره برای سوایپ',
+  swipe_manual: 'تایپ پس از سوایپ',
+  voice_failed: 'شکست دیکته',
+  voice_cancel: 'لغو دیکته',
+  voice_manual: 'تایپ پس از دیکته',
+  voice_retry: 'تکرار دیکته',
+  del_after_voice: 'حذف پس از دیکته',
+  del_after_suggest: 'حذف پس از پیشنهاد',
+  suggest_missing: 'نبود پیشنهاد',
+  delete_bursts: 'حذف پیاپی',
+  rewrites: 'حذف و تایپ دوباره',
+  quick_fixes: 'اصلاح سریع',
+  long_pauses: 'مکث طولانی',
+  voice_slow: 'تأخیر دیکته',
+  high: 'زیاد',
+  medium: 'متوسط',
+  low: 'کم',
+  new: 'تازه',
+  regression: 'افت کیفیت',
+  recurring: 'تکرارشونده',
+  observed: 'مشاهده‌شده',
+};
+
+export function changeFilter(values, key, value) {
+  const next = { ...values, [key]: value };
+  if (!next.app_version || next.app_version === next.baseline_version) next.baseline_version = '';
+  return next;
+}

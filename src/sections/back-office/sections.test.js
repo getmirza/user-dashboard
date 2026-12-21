@@ -42,3 +42,9 @@ test('deeper pages light up their own tab', () => {
   expect(activeSection('/back-office/listening/run-1/')).toBe(paths.backOffice.listening);
   expect(activeSection('/back-office/')).toBe(paths.backOffice.root);
 });
+
+test('keyboard quality is reachable from the admin tabs and menu', () => {
+  const page = '/back-office/keyboard-quality';
+  expect(activeSection(page)).toBe(page);
+  expect(BACK_OFFICE_SECTIONS.find((s) => s.path === page)?.navKey).toBe('backOfficeKeyboard');
+});
