@@ -164,6 +164,21 @@ function Results({ data, baseline }) {
             </Alert>
           ))}
           <Issues issues={report.issues} />
+          {report.release ? (
+            <>
+              <Typography variant="subtitle2">
+                نسخه‌ی <bdi>{report.release.version}</bdi> در برابر{' '}
+                <bdi>{report.release.baseline}</bdi> در همان بازه
+              </Typography>
+              {Math.min(report.release.sessions, report.release.baseline_sessions) < 30 ? (
+                <Alert severity="info">تعداد نشست‌ها برای تشخیص افت کافی نیست.</Alert>
+              ) : (
+                <Issues issues={report.release.issues} />
+              )}
+            </>
+          ) : (
+            <Typography>دو نسخه‌ی پایدار هم‌زمان مشاهده نشد.</Typography>
+          )}
         </Paper>
       ))}
     </>
