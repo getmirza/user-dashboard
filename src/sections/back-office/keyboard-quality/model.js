@@ -54,6 +54,7 @@ export const metrics = [
   ['active_ms', 'زمان فعال تایپ دستی', 'duration'],
   ['action_count', 'تعداد اقدام‌های ثبت‌شده'],
   ['backspaces', 'تعداد اقدام‌های حذف'],
+  ['deletes_per_100', 'حذف به‌ازای ۱۰۰ نویسه‌ی تایپ‌شده'],
   ['switches', 'تغییر روش ورود'],
   ['corrections', 'تعداد اصلاح‌ها'],
   ['action_score', 'مجموع امتیاز اقدام‌ها'],

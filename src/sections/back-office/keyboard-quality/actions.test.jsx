@@ -25,10 +25,12 @@ test('scores retain zero, time, order and coarse metadata only', () => {
       ]}
     />
   );
-  for (const label of ['تغییر روش ورود', 'دیکته', 'تایپ دستی', '۷۵۰', 'Pixel 8', 'وای‌فای', '۰']) {
+  for (const label of ['تغییر روش ورود', 'دیکته', 'تایپ دستی', '۷۵۰', '۰']) {
     expect(page).toContain(label);
   }
   expect(page).not.toContain('private');
+  expect(page).not.toContain('Pixel 8');
+  expect(page).not.toContain('وای‌فای');
 });
 
 test('older servers show missing action coverage', () => {

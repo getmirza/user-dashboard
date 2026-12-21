@@ -8,7 +8,7 @@ import TableBody from '@mui/material/TableBody';
 import Typography from '@mui/material/Typography';
 import TableContainer from '@mui/material/TableContainer';
 
-import { features, networkLabels, displayMetric as show } from './model';
+import { features, displayMetric as show } from './model';
 
 const kinds = {
   delete: 'حذف',
@@ -41,10 +41,8 @@ const sample = [
   ...columns,
   ['روز', (row) => row.date],
   ['نسخه', (row) => row.app_version],
-  ['مدل', (row) => row.model],
   ['نوع دستگاه', (row) => row.device],
   ['سیستم‌عامل', (row) => show(row.os_major)],
-  ['شبکه', (row) => networkLabels[row.network_type] ?? 'نامشخص'],
   ['زبان', (row) => row.language],
   ['نوع ورودی', (row) => row.context],
 ];
@@ -96,7 +94,7 @@ export function ActionEvidence({ count, groups = [], recent = [] }) {
       <Typography variant="h6">حذف، اصلاح و تغییر روش ورود</Typography>
       <Typography variant="body2">
         هر اقدام از صفر تا سه امتیاز می‌گیرد. امتیاز بالاتر نشانه‌ی اصطکاک احتمالی است و علت را ثابت
-        نمی‌کند. مجموع امتیاز با تعداد اقدام‌ها هم تغییر می‌کند.
+        نمی‌کند. یک فشار کلید می‌تواند هم حذف باشد و هم لغو اصلاح. مجموع امتیاز تعداد فشار کلید نیست.
       </Typography>
       {!!groups.length && <EvidenceTable rows={groups} fields={grouped} title="امتیاز اقدام‌ها" />}
       {!!recent.length && (
@@ -105,7 +103,7 @@ export function ActionEvidence({ count, groups = [], recent = [] }) {
             نمونه‌ای از آخرین اقدام‌ها
           </Typography>
           <Typography variant="body2" sx={{ my: 1 }}>
-            شماره‌ی بازه فقط در همین نمایش معتبر است. ترتیب اقدام‌ها را در هر بازه جداگانه بخوانید.
+            مدل و شبکه فقط در فیلترها نمایش داده می‌شوند. شماره‌ی بازه فقط در همین نمایش معتبر است. ترتیب اقدام‌ها را در هر بازه جداگانه بخوانید.
           </Typography>
           <EvidenceTable rows={recent} fields={sample} title="آخرین اقدام‌ها" />
         </Paper>
