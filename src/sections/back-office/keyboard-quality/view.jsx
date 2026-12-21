@@ -22,6 +22,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import { getKeyboardQuality } from 'src/lib/toolkit/backoffice';
 
 import { useLoad } from '../hooks';
+import { ActionEvidence } from './actions';
 import { BackOfficeShell } from '../shell';
 import { StatCard, ApiErrorAlert } from '../components';
 import {
@@ -31,6 +32,7 @@ import {
   features,
   filtersFor,
   changeFilter,
+  networkLabels,
   displayMetric as show,
 } from './model';
 
@@ -109,6 +111,11 @@ function Results({ data, baseline }) {
           </Grid>
         ))}
       </Grid>
+      <ActionEvidence
+        count={data.current.action_count}
+        groups={data.action_groups}
+        recent={data.recent_actions}
+      />
       <Typography variant="h6">مشکلات به ترتیب اولویت بررسی</Typography>
       <Issues issues={data.issues} />
       {data.trend.length > 0 && (
@@ -224,7 +231,7 @@ export function KeyboardQualityView() {
                   ) : key === 'feature' ? (
                     features[value]
                   ) : (
-                    <bdi>{value}</bdi>
+                    <bdi>{key === 'network_type' ? (networkLabels[value] ?? value) : value}</bdi>
                   )}
                 </MenuItem>
               ))}

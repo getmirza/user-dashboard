@@ -25,3 +25,10 @@ test('a baseline requires a distinct selected release', () => {
     changeFilter({ app_version: '2', baseline_version: '1' }, 'app_version', '').baseline_version
   ).toBe('');
 });
+
+test('work durations distinguish missing, zero, fractional and multi-hour totals', () => {
+  expect(displayMetric(null, 'duration')).toBe('—');
+  expect(displayMetric(0, 'duration')).toBe('۰ ثانیه');
+  expect(displayMetric(125, 'duration')).toBe('۱۲۵ میلی‌ثانیه');
+  expect(displayMetric(3661000, 'duration')).toBe('۱ ساعت ۱ دقیقه ۱ ثانیه');
+});
