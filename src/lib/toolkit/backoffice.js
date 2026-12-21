@@ -161,3 +161,10 @@ export async function fetchRecentRegistrations(sinceIso, { maxPages = USSO_USERS
     return { ok: false, timestamps: [], total: null, truncated: false };
   }
 }
+
+export async function getKeyboardQuality(params) {
+  const { data } = await toolkitClient.get('/dictation/quality/intelligence', {
+    params: compactParams(params),
+  });
+  return data;
+}

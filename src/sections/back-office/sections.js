@@ -11,6 +11,7 @@ import { paths } from 'src/routes/paths';
 
 export const BACK_OFFICE_SECTIONS = [
   { path: paths.backOffice.root, label: 'خلاصه', navKey: 'backOfficeSummary' },
+  { path: paths.backOffice.keyboardQuality, label: 'کیفیت کیبورد', navKey: 'backOfficeKeyboard' },
   { path: paths.backOffice.users, label: 'کاربران', navKey: 'backOfficeUsers' },
   { path: paths.backOffice.tasks, label: 'تسک‌ها', navKey: 'backOfficeTasks' },
   { path: paths.backOffice.benchmarks, label: 'بنچمارک‌ها', navKey: 'backOfficeBenchmarks' },
