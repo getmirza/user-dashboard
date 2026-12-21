@@ -74,3 +74,9 @@ export const labels = {
   recurring: 'تکرارشونده',
   observed: 'مشاهده‌شده',
 };
+
+export function changeFilter(values, key, value) {
+  const next = { ...values, [key]: value };
+  if (!next.app_version || next.app_version === next.baseline_version) next.baseline_version = '';
+  return next;
+}

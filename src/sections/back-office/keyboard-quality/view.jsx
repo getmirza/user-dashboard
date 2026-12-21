@@ -24,7 +24,15 @@ import { getKeyboardQuality } from 'src/lib/toolkit/backoffice';
 import { useLoad } from '../hooks';
 import { BackOfficeShell } from '../shell';
 import { StatCard, ApiErrorAlert } from '../components';
-import { labels, filters, metrics, features, filtersFor, displayMetric as show } from './model';
+import {
+  labels,
+  filters,
+  metrics,
+  features,
+  filtersFor,
+  changeFilter,
+  displayMetric as show,
+} from './model';
 
 const initial = { days: '7' };
 
@@ -150,6 +158,11 @@ function Results({ data, baseline }) {
             {show(report.current.quality)} · اصطکاک {show(report.current.friction)} · تلاش{' '}
             {show(report.current.effort)} · پوشش نتیجه‌ی سوایپ {show(report.current.coverage, '%')}
           </Typography>
+          {report.gaps?.map((gap) => (
+            <Alert key={gap} severity="warning">
+              {gap}
+            </Alert>
+          ))}
           <Issues issues={report.issues} />
         </Paper>
       ))}
@@ -180,12 +193,17 @@ export function KeyboardQualityView() {
               select
               size="small"
               label={title}
+              disabled={key === 'baseline_version' && !values.app_version}
               value={values[key] ?? ''}
-              onChange={(event) => setValues({ ...values, [key]: event.target.value })}
+              onChange={(event) => setValues(changeFilter(values, key, event.target.value))}
             >
               {key !== 'days' && <MenuItem value="">همه</MenuItem>}
               {filtersFor(data?.options ?? {}, key, values[key]).map((value) => (
-                <MenuItem key={value} value={value}>
+                <MenuItem
+                  key={value}
+                  value={value}
+                  disabled={key === 'baseline_version' && value === values.app_version}
+                >
                   {key === 'days' ? (
                     show(Number(value)) + ' روز'
                   ) : key === 'feature' ? (
