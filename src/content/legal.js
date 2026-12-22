@@ -50,7 +50,7 @@ export const legalContent = {
     title: 'سیاست حفظ حریم خصوصی کیبرد صوتی میرزا',
     intro:
       'این صفحه فقط دربارهٔ برنامهٔ «کیبرد صوتی میرزا» است. می‌گوید برنامه چه چیزی از شما می‌گیرد، چرا، به کجا می‌فرستد، تا کی نگه می‌دارد و شما چه کنترلی دارید. چیزهایی را که هنوز مشخص نکرده‌ایم هم صریح نوشته‌ایم.',
-    updatedAt: 'آخرین به‌روزرسانی: ۲۸ آذر ۱۴۰۵',
+    updatedAt: 'آخرین به‌روزرسانی: ۱ دی ۱۴۰۵',
     related: [
       { label: 'سیاست حریم خصوصی کلی میرزا', href: '/privacy' },
       { label: 'English', href: '/privacy/keyboard/en' },
@@ -73,6 +73,7 @@ export const legalContent = {
           'گزارش خطا: اگر برنامه به مشکل بخورد، گزارش فنی به سرور خودمان می‌رود. در آن نسخهٔ برنامه، اطلاعات فنی دستگاه مثل نسخهٔ اندروید، نام صفحه‌ای که باز بود و شناسهٔ حساب شما هست. توکن ورود، ایمیل و شمارهٔ موبایل پیش از ارسال از متن گزارش پاک می‌شوند. عکس صفحه، متن دیکته و صدا در گزارش نمی‌رود.',
           'شمارش استفاده: رویدادهای ساده مثل «برنامه باز شد» یا «دیکته شروع شد»، فقط با نام رویداد، شمارش و مدت. این رویدادها با یک شناسهٔ ناشناس که برای همین نصب ساخته می‌شود فرستاده می‌شوند و اگر وارد شده باشید، شناسهٔ حساب هم کنارشان است. متن و صدا در آن‌ها نیست. برای دیدن این است که کاربران کجا گیر می‌کنند.',
           'آمار کیفیت تایپ (کیبورد کامل، فقط برای واردشده‌ها): چند عدد ساده از تایپ شما، مثل تعداد حرف‌های تایپ‌شده، تعداد پاک‌کردن‌ها، مدت تایپ، و اینکه پاک‌کردن بعد از چه کاری بود (حرف، فاصله، سوایپ، کلمه‌ی پیشنهادی، دیکته یا چسباندن). هیچ حرف، کلمه، متن، نام برنامه‌ی مقصد یا صدایی در آن نیست و در کادر رمز و کادرهای حساس ثبت نمی‌شود. از نسخه‌ی ۱.۲.۵ برای واردشده‌ها به‌صورت پیش‌فرض روشن است و از «حریم خصوصی» در تنظیمات کیبورد خاموش می‌شود. برای دیدن این است که تایپ کجا برای شما سخت است.',
+          'واژه‌ها برای بهتر شدن پیشنهادها (کیبورد کامل): واژه‌ای که تایپ کردید، واژه‌ای که کیبورد پیشنهاد داد و واژه‌ای که نگه داشتید، با یک شناسه‌ی جدا از حساب شما به سرور میرزا فرستاده می‌شود. متن کامل و جمله‌ها نمی‌رود. کادر رمز، کد یک‌بارمصرف، شماره‌ی کارت و شبا، واژه‌ی دارای عدد، حالت خصوصی و متن چسبانده‌شده هرگز فرستاده نمی‌شود. از نسخه‌ی ۱.۲.۸ پیش‌فرض روشن است؛ با «مخالفم» بالای تنظیمات یا از «حریم خصوصی» خاموش می‌شود و می‌توانید پاک شدن داده‌هایتان را بخواهید. حداکثر یک سال نگه داشته می‌شود.',
           'کمک به بهبود کیفیت میرزا، به‌صورت ناشناس (اختیاری، کیبورد کامل): از نسخه‌ی ۱.۲.۶ در شروع کار پرسیده می‌شود و روشن است؛ با یک کلید در «حریم خصوصی» خاموش می‌شود. آمار استفاده و خطاها و ردپای تایپ، یعنی محل لمس کلیدها و عبارت‌های کوتاهی که اصلاح می‌کنید، بی‌نام فرستاده می‌شود. در کادر رمز، ایمیل و شماره و حالت خصوصی هیچ چیز ثبت نمی‌شود.',
           'چیزهایی که نمی‌گیریم: برنامه اجازه‌ی دسترسی به مکان و پیامک را ندارد. مخاطبان را فقط در نسخه‌های بازار و مایکت و فقط وقتی خودتان «نام مخاطبین در پیشنهادها» را روشن کنید می‌خواند؛ فقط نام‌ها روی گوشی خوانده می‌شوند و جایی فرستاده نمی‌شوند. عکس‌ها را هم فقط وقتی خودتان در صفحه‌ی کلیپ‌بورد اجازه بدهید می‌خواند، تا اسکرین‌شات‌ها را همان‌جا نشان بدهد؛ این عکس‌ها فقط روی گوشی می‌مانند و جایی فرستاده نمی‌شوند.',
         ],
@@ -172,6 +173,7 @@ export const legalContent = {
         topic: 'what we collect',
         title: 'What we collect and why',
         paragraphs: [
+          'Words for better suggestions (full keyboard): the word you typed, the word the keyboard suggested and the word you kept are sent to Mirza servers under an id separate from your account. Never whole texts or sentences. Password fields, one-time codes, card and bank numbers, words containing digits, private mode and pasted text are never sent. From version 1.2.8 this is on by default; decline it at the top of the keyboard settings or turn it off in the privacy page, and you can ask for your data to be deleted. Kept for at most one year.',
           'Audio: recorded only after you start a dictation. It is needed to turn your speech into text.',
           'Dictated text: the text made from your speech and its tidied version. If you saved personal words in your account, those words are also used to spell names and terms correctly.',
           'Account: in online mode you sign in with a Mirza account; sign-in with Telegram or Google is also possible. The Mirza account keeps what you give it to sign in, and your account ID travels with requests so that your credit and your texts reach your own account.',
