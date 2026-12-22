@@ -47,13 +47,15 @@ export function filtersFor(options, key, selected) {
 }
 
 export const metrics = [
+  ['auto_undos', 'برگرداندن اصلاح میرزا'],
+  ['backspaces', 'تعداد اقدام‌های حذف'],
+  ['voice_returns', 'بازگشت از دیکته به کلیدها'],
   ['quality', 'کیفیت از ۱۰۰'],
   ['friction', 'اصطکاک از ۱۰۰'],
   ['effort', 'تلاش دستی در هر نشست'],
   ['work_ms', 'کل زمان کار فعال', 'duration'],
   ['active_ms', 'زمان فعال تایپ دستی', 'duration'],
   ['action_count', 'تعداد اقدام‌های ثبت‌شده'],
-  ['backspaces', 'تعداد اقدام‌های حذف'],
   ['deletes_per_100', 'حذف به‌ازای ۱۰۰ نویسه‌ی تایپ‌شده'],
   ['switches', 'تغییر روش ورود'],
   ['corrections', 'تعداد اصلاح‌ها'],
@@ -62,7 +64,7 @@ export const metrics = [
   ['swipe_success', 'موفقیت سوایپ', '%'],
   ['suggest_accept', 'پذیرش پیشنهاد', '%'],
   ['auto_reversal', 'لغو اصلاح خودکار', '%'],
-  ['voice_fallback', 'بازگشت از دیکته به تایپ', '%'],
+  ['voice_fallback', 'تایپ جبرانی پس از دیکته', '%'],
   ['manual_correction', 'اصلاح دستی', '%'],
   ['swipe_ms', 'تأخیر سوایپ', ' میلی‌ثانیه'],
   ['voice_ms', 'تأخیر دیکته', ' میلی‌ثانیه'],
