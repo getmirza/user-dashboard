@@ -2,6 +2,19 @@ const number = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
 
 export function displayMetric(value, unit = '') {
   if (!Number.isFinite(value)) return '—';
+  if (unit === 'duration') {
+    if (value > 0 && value < 1000) return displayMetric(value, ' میلی‌ثانیه');
+    const hours = Math.floor(value / 3600000);
+    const minutes = Math.floor(value / 60000) % 60;
+    const seconds = (value % 60000) / 1000;
+    return [
+      hours && displayMetric(hours, ' ساعت'),
+      minutes && displayMetric(minutes, ' دقیقه'),
+      displayMetric(seconds, ' ثانیه'),
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
   return number.format(value) + (unit === '%' ? '٪' : unit);
 }
 
@@ -19,6 +32,8 @@ export const filters = {
   baseline_version: 'نسخه‌ی مرجع',
   language: 'زبان',
   device: 'نوع دستگاه',
+  model: 'مدل دستگاه',
+  network_type: 'نوع شبکه',
   os_major: 'نسخه‌ی سیستم‌عامل',
   context: 'نوع ورودی',
   feature: 'قابلیت در فهرست مشکلات',
@@ -32,14 +47,24 @@ export function filtersFor(options, key, selected) {
 }
 
 export const metrics = [
+  ['auto_undos', 'برگرداندن اصلاح میرزا'],
+  ['backspaces', 'تعداد اقدام‌های حذف'],
+  ['voice_returns', 'بازگشت از دیکته به کلیدها'],
   ['quality', 'کیفیت از ۱۰۰'],
   ['friction', 'اصطکاک از ۱۰۰'],
   ['effort', 'تلاش دستی در هر نشست'],
+  ['work_ms', 'کل زمان کار فعال', 'duration'],
+  ['active_ms', 'زمان فعال تایپ دستی', 'duration'],
+  ['action_count', 'تعداد اقدام‌های ثبت‌شده'],
+  ['deletes_per_100', 'حذف به‌ازای ۱۰۰ نویسه‌ی تایپ‌شده'],
+  ['switches', 'تغییر روش ورود'],
+  ['corrections', 'تعداد اصلاح‌ها'],
+  ['action_score', 'مجموع امتیاز اقدام‌ها'],
   ['coverage', 'پوشش نتیجه‌ی سوایپ', '%'],
   ['swipe_success', 'موفقیت سوایپ', '%'],
   ['suggest_accept', 'پذیرش پیشنهاد', '%'],
   ['auto_reversal', 'لغو اصلاح خودکار', '%'],
-  ['voice_fallback', 'بازگشت از دیکته به تایپ', '%'],
+  ['voice_fallback', 'تایپ جبرانی پس از دیکته', '%'],
   ['manual_correction', 'اصلاح دستی', '%'],
   ['swipe_ms', 'تأخیر سوایپ', ' میلی‌ثانیه'],
   ['voice_ms', 'تأخیر دیکته', ' میلی‌ثانیه'],
@@ -80,3 +105,10 @@ export function changeFilter(values, key, value) {
   if (!next.app_version || next.app_version === next.baseline_version) next.baseline_version = '';
   return next;
 }
+
+export const networkLabels = {
+  wifi: 'وای‌فای',
+  cellular: 'اینترنت همراه',
+  other: 'سایر',
+  unknown: 'نامشخص',
+};

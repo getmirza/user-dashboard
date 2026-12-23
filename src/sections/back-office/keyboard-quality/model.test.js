@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
 
-import { filtersFor, changeFilter, displayMetric } from './model';
+import { metrics, filtersFor, changeFilter, displayMetric } from './model';
 
 test('unobserved rates remain distinct from zero and percentages are already scaled', () => {
   expect(displayMetric(null, '%')).toBe('—');
@@ -24,4 +24,17 @@ test('a baseline requires a distinct selected release', () => {
   expect(
     changeFilter({ app_version: '2', baseline_version: '1' }, 'app_version', '').baseline_version
   ).toBe('');
+});
+
+test('work durations distinguish missing, zero, fractional and multi-hour totals', () => {
+  expect(displayMetric(null, 'duration')).toBe('—');
+  expect(displayMetric(0, 'duration')).toBe('۰ ثانیه');
+  expect(displayMetric(125, 'duration')).toBe('۱۲۵ میلی‌ثانیه');
+  expect(displayMetric(3661000, 'duration')).toBe('۱ ساعت ۱ دقیقه ۱ ثانیه');
+});
+
+test('lead with undo, individual delete and voice return, separate from inferred fallback', () => {
+  const keys = metrics.map(([key]) => key);
+  expect(keys.slice(0, 3)).toEqual(['auto_undos', 'backspaces', 'voice_returns']);
+  expect(keys).toContain('voice_fallback');
 });
