@@ -22,7 +22,8 @@ function extractMessage(msg) {
 function friendlyApiError(error) {
   if (!error?.response) {
     if (error?.request) return 'خطای شبکه. لطفاً اتصال خود را بررسی کنید.';
-    return error?.message || 'خطای غیرمنتظره‌ای رخ داد.';
+    // Never show a raw JS error message (e.g. "Cannot read properties of …").
+    return 'خطای غیرمنتظره‌ای رخ داد.';
   }
 
   const status = error.response.status;

@@ -1,47 +1,22 @@
 'use client';
 
-import 'src/global.css';
-
 import { useEffect } from 'react';
 
-import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
-
-import { themeConfig, ThemeProvider } from 'src/theme';
-
-import { MotionLazy } from 'src/components/animate/motion-lazy';
-import { defaultSettings, SettingsProvider } from 'src/components/settings';
-
-import { View500 } from 'src/sections/error';
+import { PlainErrorPage } from 'src/components/error/plain-error-page';
 
 // ----------------------------------------------------------------------
+// Replaces the root layout when it fails, so it must not depend on the theme,
+// settings or any provider: those may be what broke (tests/error-page.test.jsx).
 
-export default function GlobalError({ error, reset }) {
+export default function GlobalError({ error }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <html lang="fa" dir="rtl" suppressHydrationWarning>
-      <body>
-        <InitColorSchemeScript
-          modeStorageKey={themeConfig.modeStorageKey}
-          attribute={themeConfig.cssVariables.colorSchemeSelector}
-          defaultMode={themeConfig.defaultMode}
-        />
-
-        <SettingsProvider defaultSettings={defaultSettings}>
-          <AppRouterCacheProvider options={{ key: 'css' }}>
-            <ThemeProvider
-              modeStorageKey={themeConfig.modeStorageKey}
-              defaultMode={themeConfig.defaultMode}
-            >
-              <MotionLazy>
-                <View500 onReset={reset} />
-              </MotionLazy>
-            </ThemeProvider>
-          </AppRouterCacheProvider>
-        </SettingsProvider>
+    <html lang="fa" dir="rtl">
+      <body style={{ margin: 0 }}>
+        <PlainErrorPage />
       </body>
     </html>
   );
