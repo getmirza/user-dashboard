@@ -72,6 +72,14 @@ test('a newer copy of a message replaces the old one and unsent ones stay last',
   ]);
 });
 
+test('a slow reply does not undo a newer copy', () => {
+  const merged = mergeMessages(
+    [{ ref: 'q', at: 1, state: 'done', rev: 9 }],
+    [{ ref: 'q', at: 1, state: 'waiting', rev: 5 }]
+  );
+  expect(merged[0].state).toBe('done');
+});
+
 test('file links with and without a moment; anything else is not one', () => {
   expect(parseFileLink('file:ab-1@84')).toEqual({ id: 'ab-1', second: 84 });
   expect(parseFileLink('file:ab-1')).toEqual({ id: 'ab-1', second: null });

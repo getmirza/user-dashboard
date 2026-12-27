@@ -8,6 +8,8 @@ import { track } from 'src/lib/track';
 import { useTranslate } from 'src/locales';
 import { downloadAgentFile } from 'src/lib/agent/agent';
 
+import { isWorking } from './library-model';
+
 // ----------------------------------------------------------------------
 
 const KINDS = ['summary', 'minutes', 'notes', 'quiz'];
@@ -24,6 +26,10 @@ async function save(message) {
 /** Make something from the picked files, and what was made so far. */
 export function MadePane({ agent, canMake, onMake }) {
   const { t } = useTranslate();
+  // One order at a time: a double tap would be paid twice.
+  const busy = agent.messages.some((m) => m.state === 'local' || isWorking(m));
+  const pickHint = canMake ? 'makeHint' : 'makePickFirst';
+  const hint = agent.canScope ? pickHint : 'makeByAsking';
   const files = agent.messages.filter((m) => m.kind === 'file' && m.role !== 'user').reverse();
 
   const download = async (message) => {
@@ -39,20 +45,21 @@ export function MadePane({ agent, canMake, onMake }) {
   return (
     <Stack spacing={1} sx={{ height: 1, overflowY: 'auto' }}>
       <Typography variant="body2" color="text.secondary">
-        {t(canMake ? 'libraryPage.makeHint' : 'libraryPage.makePickFirst')}
+        {t(`libraryPage.${hint}`)}
       </Typography>
-      {KINDS.map((kind) => (
-        <Button
-          key={kind}
-          variant="outlined"
-          color="inherit"
-          disabled={!canMake}
-          onClick={() => onMake(kind)}
-          sx={{ justifyContent: 'flex-start' }}
-        >
-          {t(`libraryPage.outputs.${kind}`)}
-        </Button>
-      ))}
+      {agent.canScope &&
+        KINDS.map((kind) => (
+          <Button
+            key={kind}
+            variant="outlined"
+            color="inherit"
+            disabled={!canMake || busy}
+            onClick={() => onMake(kind)}
+            sx={{ justifyContent: 'flex-start' }}
+          >
+            {t(`libraryPage.outputs.${kind}`)}
+          </Button>
+        ))}
       <Typography variant="subtitle2" sx={{ pt: 2 }}>
         {t('libraryPage.made')}
       </Typography>

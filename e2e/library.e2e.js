@@ -82,8 +82,8 @@ async function openLibrary(page, { canScope = true, agent = 'ok', items = [] } =
     const request = route.request();
     const path = new URL(request.url()).pathname.split('/agent/app')[1];
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-    if (agent === 'none') return route.fulfill(json({ detail: 'No agent' }, 404));
-    if (agent === 'down') return route.fulfill(json({ detail: 'down' }, 502));
+    if (agent === 'none') return route.fulfill(json({ detail: 'No agent for this account' }, 404));
+    if (agent === 'down') return route.fulfill(json({ detail: 'Not Found' }, 404));
     if (path.startsWith('/feed')) {
       const body = { items: rows, cursor: rev, more: false, jobs: [] };
       return route.fulfill(json(canScope ? { ...body, can_scope: true } : body));
@@ -121,7 +121,7 @@ async function openLibrary(page, { canScope = true, agent = 'ok', items = [] } =
         ref: `${ref}-a`,
         role: 'assistant',
         kind: 'text',
-        text: 'سقف تخفیف ۱۵ درصد شد، [دقیقه‌ی ۵۰](file:s1@3004). [بد](javascript:alert(1))',
+        text: 'سقف تخفیف ۱۵ درصد شد، [دقیقه‌ی ۵۰](file:s1@3004). [بد](javascript:alert(1)) ![x](https://evil.example/q)',
         state: 'done',
         at: Date.now() + 1,
         rev,
@@ -164,18 +164,20 @@ test('asks only the picked files and shows how many were really used', async ({
 test('a moment in the answer opens the file at that sentence', async ({ page }) => {
   await openLibrary(page);
   await ask(page, 'سقف تخفیف؟');
+  // Really clickable: nothing floats over the button on a phone.
   await page.getByRole('button', { name: 'دقیقه‌ی ۵۰' }).click();
   const dialog = page.getByRole('dialog', { name: 'جلسه‌ی فروش' });
   await expect(dialog.locator('[aria-current=true]')).toContainText('جمله‌ی 300');
   await expect(dialog.locator('[aria-current=true]')).toBeInViewport();
   // The sound is not there in this account: said, and the text still reads.
-  await expect(dialog.getByText('صدای این پرونده در حساب نیست')).toBeVisible();
+  await expect(dialog.getByText('صدا پخش نشد')).toBeVisible();
 });
 
 test('an unsafe link in an answer goes nowhere', async ({ page }) => {
   await openLibrary(page);
   await ask(page, 'سلام');
   await expect(page.getByText('بد', { exact: true })).not.toHaveAttribute('href', /javascript/);
+  await expect(page.locator('img[src*=evil]')).toHaveCount(0);
 });
 
 test('an agent that cannot limit files offers no ticks and says "all"', async ({
@@ -187,6 +189,7 @@ test('an agent that cannot limit files offers no ticks and says "all"', async ({
   await show(page, isMobile, 'پرونده‌ها');
   await expect(page.getByRole('button', { name: /جلسه‌ی فروش/ })).toBeVisible();
   await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'صورت‌جلسه' })).toHaveCount(0);
   await show(page, isMobile, 'پرسش');
   await expect(page.getByRole('textbox', { name: 'از همه‌ی پرونده‌ها بپرس' })).toBeVisible();
   await ask(page, 'سلام');
@@ -219,10 +222,7 @@ test('a failed question is asked again under the same id', async ({ page }) => {
   expect(said[1]).toMatchObject({ ref: said[0].ref, retry: true });
 });
 
-test('without an agent the files still open; with a broken one it says so', async ({
-  page,
-  isMobile,
-}) => {
+test('without an agent the files still open', async ({ page, isMobile }) => {
   await openLibrary(page, { agent: 'none' });
   await expect(page.getByText('پرسیدن هنوز برای این حساب باز نشده است')).toBeVisible();
   await show(page, isMobile, 'پرونده‌ها');
@@ -231,8 +231,10 @@ test('without an agent the files still open; with a broken one it says so', asyn
 });
 
 test('a broken agent is said and the page stays', async ({ page }) => {
+  // A proxy answers a bare 404 while the agent restarts: not "no agent".
   await openLibrary(page, { agent: 'down' });
   await expect(page.getByText('میرزا الان در دسترس نیست')).toBeVisible();
+  await expect(page.getByText('پرسیدن هنوز برای این حساب')).toHaveCount(0);
 });
 
 test('a yes/no question is answered on the page', async ({ page }) => {

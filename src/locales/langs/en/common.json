@@ -973,8 +973,8 @@
     "fromLibrary": "the library “{{name}}”",
     "askFrom": "Ask {{from}}",
     "ask": "Ask",
-    "start": "Ask anything your files know. The answer shows which file and which moment it came from.",
-    "thinking": "Mirza is reading the files…",
+    "start": "Ask anything your files know. Tap a file name or a time in the answer to open it there.",
+    "thinking": "Mirza is preparing the answer…",
     "again": "Try again",
     "failed": "No answer came.",
     "noCredit": "The account has too little credit.",
@@ -984,7 +984,7 @@
     "down": "Mirza cannot be reached now. The talk is kept.",
     "noAgent": "Asking is not open for this account yet. You can read and play your files.",
     "makeHint": "Make something from the picked files. It is paid from your credit.",
-    "makePickFirst": "Pick files first, or tell Mirza what to make in “Ask”.",
+    "makePickFirst": "Pick files first.",
     "outputs": {
       "summary": "Summary",
       "minutes": "Minutes",
@@ -997,13 +997,13 @@
       "notes": "Make study notes of these files.",
       "quiz": "Make a quiz from these files."
     },
-    "made": "Made so far",
+    "made": "Recently made",
     "making": "Making {{what}} from “{{title}}”",
     "nothingMade": "Nothing made yet.",
     "downloadFailed": "The file did not come. Tap again.",
-    "fileMissing": "This file is no longer in the library.",
+    "fileMissing": "This file was not found in the library.",
     "sound": "Play the sound",
-    "noSound": "The account does not have this sound; you can read its text.",
+    "noSound": "The sound did not play; you can read the text.",
     "openLink": "Open the link",
     "reading": "Loading",
     "textFailed": "The whole text did not come.",
@@ -1012,6 +1012,7 @@
       "none": "This file has no text."
     },
     "close": "Close",
-    "loadFailed": "The library did not open."
+    "loadFailed": "The library did not open.",
+    "makeByAsking": "Tell Mirza in “Ask” what to make and from which file. It is paid from your credit."
   }
 }

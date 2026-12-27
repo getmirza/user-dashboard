@@ -9,6 +9,8 @@ import { newRef, isWorking, mergeMessages } from './library-model';
 
 const BUSY_MS = 2_000;
 const IDLE_MS = 30_000;
+// Only these words mean it: a proxy also answers 404 while the agent restarts.
+const NO_AGENT = 'No agent for this account';
 
 /**
  * The talk with Mirza's agent. The server keeps everything, so an answer that
@@ -55,7 +57,7 @@ export function useAgent() {
       }
       setStatus('ready');
     } catch (error) {
-      setStatus(error?.response?.status === 404 ? 'none' : 'down');
+      setStatus(error?.response?.data?.detail === NO_AGENT ? 'none' : 'down');
     } finally {
       reading.current = false;
     }
@@ -86,8 +88,13 @@ export function useAgent() {
       askedAt.current.delete(message.ref);
       const reason = `refused_${error?.response?.status ?? 'network'}`;
       track('library_answered', { ok: false, reason, ms: 0 });
-      // Not taken by the server: "again" sends it as new under the same id.
-      setMessages((old) => mergeMessages(old, [{ ...message, state: 'failed', reason }]));
+      // Not taken by the server: "again" sends it as new under the same id. Unless
+      // only the reply was lost, and the feed already brought the question.
+      setMessages((old) =>
+        old.some((m) => m.ref === message.ref && m.state !== 'local')
+          ? old
+          : mergeMessages(old, [{ ...message, state: 'failed', reason }])
+      );
     }
   }, []);
 

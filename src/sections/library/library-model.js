@@ -34,7 +34,10 @@ export const newRef = () => `app${crypto.randomUUID().replaceAll('-', '')}`;
 /** Newer copies replace older ones; questions not taken yet stay last. */
 export function mergeMessages(old, items) {
   const all = new Map(old.map((m) => [m.ref, m]));
-  items.forEach((m) => all.set(m.ref, m));
+  items.forEach((m) => {
+    // `rev` is the server's order: a slow reply must not undo what came later.
+    if (!(all.get(m.ref)?.rev > m.rev)) all.set(m.ref, m);
+  });
   return [...all.values()].sort(
     (a, b) => (a.state === 'local') - (b.state === 'local') || a.at - b.at
   );

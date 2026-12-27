@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { memo, useRef, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
@@ -40,6 +40,32 @@ async function readAll(id, onPage, isCurrent) {
   }
 }
 
+// Memoised: a long recording has thousands of sentences.
+const Sentence = memo(({ segment, on, onPlay }) => (
+  <ButtonBase
+    onClick={() => onPlay(segment.start)}
+    aria-current={on || undefined}
+    sx={{
+      gap: 1.5,
+      px: 1,
+      py: 0.75,
+      width: 1,
+      borderRadius: 1,
+      textAlign: 'start',
+      alignItems: 'baseline',
+      justifyContent: 'flex-start',
+      bgcolor: on ? 'action.selected' : 'transparent',
+    }}
+  >
+    <Typography variant="caption" color="primary" dir="ltr" sx={{ flexShrink: 0 }}>
+      {clock(segment.start)}
+    </Typography>
+    <Typography component="span" dir="auto" sx={{ overflowWrap: 'anywhere' }}>
+      {segment.text}
+    </Typography>
+  </ButtonBase>
+));
+
 /** One library item: its text, its sound, and the moment an answer pointed at. */
 export function Reader({ source, second, onClose }) {
   const { t } = useTranslate();
@@ -50,7 +76,7 @@ export function Reader({ source, second, onClose }) {
   const [now, setNow] = useState(second ?? -1);
   const [round, setRound] = useState(0);
   const player = useRef(null);
-  const marked = useRef(null);
+  const list = useRef(null);
   const arrived = useRef(false);
 
   useEffect(() => {
@@ -71,15 +97,15 @@ export function Reader({ source, second, onClose }) {
   useEffect(() => {
     if (!reached || arrived.current) return;
     arrived.current = true;
-    marked.current?.scrollIntoView({ block: 'center' });
+    list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
   }, [reached]);
 
-  const play = (seconds) => {
+  const play = useCallback((seconds) => {
     setNow(seconds);
     if (!player.current) return;
     player.current.currentTime = seconds;
     player.current.play().catch(() => {}); // the browser may want a tap first
-  };
+  }, []);
 
   const name = source.title || source.url || t('libraryPage.untitled');
   const empty = content?.whole && !segments.length && !content.text;
@@ -148,32 +174,16 @@ export function Reader({ source, second, onClose }) {
             {t(`libraryPage.texts.${content.state === 'pending' ? 'pending' : 'none'}`)}
           </Typography>
         )}
-        {segments.map((segment, index) => (
-          <ButtonBase
-            key={`${segment.start}-${index}`}
-            ref={index === at ? marked : null}
-            onClick={() => play(segment.start)}
-            aria-current={index === at || undefined}
-            sx={{
-              gap: 1.5,
-              px: 1,
-              py: 0.75,
-              width: 1,
-              borderRadius: 1,
-              textAlign: 'start',
-              alignItems: 'baseline',
-              justifyContent: 'flex-start',
-              bgcolor: index === at ? 'action.selected' : 'transparent',
-            }}
-          >
-            <Typography variant="caption" color="primary" dir="ltr" sx={{ flexShrink: 0 }}>
-              {clock(segment.start)}
-            </Typography>
-            <Typography component="span" dir="auto" sx={{ overflowWrap: 'anywhere' }}>
-              {segment.text}
-            </Typography>
-          </ButtonBase>
-        ))}
+        <div ref={list}>
+          {segments.map((segment, index) => (
+            <Sentence
+              key={`${segment.start}-${index}`}
+              segment={segment}
+              on={index === at}
+              onPlay={play}
+            />
+          ))}
+        </div>
         {content?.text && <MarkdownRenderer content={content.text} allowHtml={false} />}
       </DialogContent>
       <DialogActions>

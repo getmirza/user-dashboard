@@ -215,8 +215,8 @@ export function LibraryView() {
             sx={{
               gap: 2,
               display: 'grid',
-              // The page's own header, title and tabs take the rest.
-              height: { xs: 'calc(100dvh - 290px)', lg: 'calc(100dvh - 230px)' },
+              // The rest: header, title, tabs, and the floating button below.
+              height: { xs: 'calc(100dvh - 335px)', lg: 'calc(100dvh - 275px)' },
               minHeight: 380,
               gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '300px minmax(0, 1fr) 240px' },
               gridTemplateRows: 'minmax(0, 1fr)',

@@ -49,6 +49,8 @@ function Answer({ text, onOpen }) {
         remarkPlugins={[remarkGfm]}
         urlTransform={urlTransform}
         components={components}
+        // A picture address could carry the user's words out without a tap.
+        disallowedElements={['img']}
       >
         {text}
       </ReactMarkdown>
@@ -158,7 +160,12 @@ export function ChatPane({ agent, askLabel, scopeLabelOf, onAsk, onOpen }) {
 
   return (
     <Stack spacing={1.5} sx={{ height: 1, minHeight: 0 }}>
-      <Stack ref={list} spacing={2} sx={{ flexGrow: 1, overflowY: 'auto', minHeight: 160 }}>
+      <Stack
+        ref={list}
+        role="log"
+        spacing={2}
+        sx={{ flexGrow: 1, overflowY: 'auto', minHeight: 160 }}
+      >
         {agent.status === 'loading' && <CircularProgress size={22} sx={{ m: 'auto' }} />}
         {agent.status === 'ready' && !count && (
           <Typography color="text.secondary">{t('libraryPage.start')}</Typography>
