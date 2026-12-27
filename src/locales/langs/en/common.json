@@ -1002,6 +1002,7 @@
     "steps": "What it did: {{n}} steps",
     "standing": "Standing order",
     "notMeant": "This file was not what the order is about; nothing was done.",
+    "switchedOff": "The order was switched off before it started; nothing was done.",
     "did": {
       "library_list": "Looked through the files",
       "library_search": "Searched the files",
@@ -1022,12 +1023,13 @@
       },
       "notYet": "Has not run yet.",
       "noCredit": "Credit ran out, so this is off. Switch it on after buying more.",
-      "limit": "Today’s limit is reached; the rest is done tomorrow.",
+      "limit": "Today’s limit is reached; the files left are done tomorrow.",
       "last": {
         "given": "Waiting",
         "running": "Running",
         "done": "Last run done",
         "skipped": "Last file was not relevant",
+        "switchedOff": "Switched off before it started",
         "failed": "Last run failed"
       }
     },

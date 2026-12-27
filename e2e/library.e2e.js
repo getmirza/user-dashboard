@@ -252,11 +252,13 @@ test('what an order did by itself is in the talk, and a first order is one tap a
   await openMirza(page, {
     items: [
       { ...run, ref: 'r1', text: 'صورت‌جلسه بساز\n«درس»', reason: 'not_meant', at: 5 },
+      { ...run, ref: 'r2', text: 'صورت‌جلسه بساز\n«جلسه»', reason: 'switched_off', at: 5 },
       { ref: 'f1', role: 'assistant', kind: 'file', title: 'صورت‌جلسه.pdf', state: 'done', at: 6 },
     ],
   });
-  await expect(page.getByText('کار همیشگی', { exact: true })).toBeVisible();
+  await expect(page.getByText('کار همیشگی', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('ربطی نداشت')).toBeVisible();
+  await expect(page.getByText('پیش از شروع، دستور خاموش شد')).toBeVisible();
   await expect(page.getByRole('button', { name: 'صورت‌جلسه.pdf' })).toBeVisible();
   await show(page, isMobile, 'کارهای همیشگی');
   await page.getByRole('button', { name: 'هر جلسه‌ی تازه را صورت‌جلسه کن' }).click();

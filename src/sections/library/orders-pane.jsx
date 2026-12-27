@@ -53,7 +53,9 @@ function Order({ order, onSwitch }) {
         {!order.why && !order.last && t('libraryPage.orders.notYet')}
         {!order.why && order.last && (
           <>
-            {t(`libraryPage.orders.last.${order.last.state}`)}
+            {t(
+              `libraryPage.orders.last.${order.last.reason === 'switched_off' ? 'switchedOff' : order.last.state}`
+            )}
             {order.last.title && (
               <>
                 : <bdi>{order.last.title}</bdi>

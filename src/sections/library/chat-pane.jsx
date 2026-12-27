@@ -154,9 +154,9 @@ function Work({ message, live, number, onOpen, onRetry }) {
           ))}
         </Box>
       )}
-      {message.reason === 'not_meant' && (
+      {['not_meant', 'switched_off'].includes(message.reason) && (
         <Typography variant="body2" color="text.secondary">
-          {t('libraryPage.notMeant')}
+          {t(message.reason === 'not_meant' ? 'libraryPage.notMeant' : 'libraryPage.switchedOff')}
         </Typography>
       )}
       {message.state === 'failed' && (
