@@ -49,8 +49,8 @@ export const legalContent = {
     label: 'حریم خصوصی',
     title: 'سیاست حفظ حریم خصوصی کیبرد صوتی میرزا',
     intro:
-      'این صفحه فقط دربارهٔ برنامهٔ «کیبرد صوتی میرزا» است. می‌گوید برنامه چه چیزی از شما می‌گیرد، چرا، به کجا می‌فرستد، تا کی نگه می‌دارد و شما چه کنترلی دارید. چیزهایی را که هنوز مشخص نکرده‌ایم هم صریح نوشته‌ایم.',
-    updatedAt: 'آخرین به‌روزرسانی: ۱ دی ۱۴۰۵',
+      'این صفحه فقط درباره‌ی برنامه‌ی «کیبرد صوتی میرزا» است. می‌گوید برنامه چه چیزی از شما می‌گیرد، چرا، به کجا می‌فرستد، تا کی نگه می‌دارد و شما چه کنترلی دارید. چیزهایی را که هنوز مشخص نکرده‌ایم هم صریح نوشته‌ایم.',
+    updatedAt: 'آخرین به‌روزرسانی: ۵ دی ۱۴۰۵',
     related: [
       { label: 'سیاست حریم خصوصی کلی میرزا', href: '/privacy' },
       { label: 'English', href: '/privacy/keyboard/en' },
@@ -60,7 +60,7 @@ export const legalContent = {
         topic: 'what it does',
         title: 'برنامه چه کار می‌کند',
         paragraphs: [
-          'کیبرد صوتی میرزا یک صفحه‌کلید است. شما حرف می‌زنید و برنامه حرفتان را به متن فارسی می‌نویسد. دو روش دارد: «آنلاین» با حساب میرزا و «آفلاین» روی خود گوشی.',
+          'کیبرد صوتی میرزا یک صفحه‌کلید است. با آن تایپ می‌کنید یا حرف می‌زنید و برنامه حرفتان را به متن فارسی می‌نویسد. برای دیکته دو روش دارد: «آنلاین» با حساب میرزا و «آفلاین» روی خود گوشی.',
         ],
       },
       {
@@ -68,24 +68,30 @@ export const legalContent = {
         title: 'چه اطلاعاتی می‌گیریم و چرا',
         paragraphs: [
           'صدا: فقط وقتی دیکته را شروع می‌کنید ضبط می‌شود. برای تبدیل حرف شما به متن لازم است.',
-          'متن دیکته: متنی که از صدای شما ساخته می‌شود و نسخهٔ مرتب‌شدهٔ آن. اگر در حساب‌تان واژه‌های شخصی ثبت کرده باشید، آن واژه‌ها هم برای درست‌نوشتن نام‌ها و اصطلاحات استفاده می‌شوند.',
-          'حساب: در حالت آنلاین با حساب میرزا وارد می‌شوید؛ ورود با تلگرام یا گوگل هم ممکن است. حساب میرزا اطلاعاتی را که برای ورود می‌دهید نگه می‌دارد، و شناسهٔ حساب شما همراه درخواست‌ها می‌رود تا اعتبار و نوشته‌هایتان به حساب خودتان برسد.',
-          'گزارش خطا: اگر برنامه به مشکل بخورد، گزارش فنی به سرور خودمان می‌رود. در آن نسخهٔ برنامه، اطلاعات فنی دستگاه مثل نسخهٔ اندروید، نام صفحه‌ای که باز بود و شناسهٔ حساب شما هست. توکن ورود، ایمیل و شمارهٔ موبایل پیش از ارسال از متن گزارش پاک می‌شوند. عکس صفحه، متن دیکته و صدا در گزارش نمی‌رود.',
-          'شمارش استفاده: رویدادهای ساده مثل «برنامه باز شد» یا «دیکته شروع شد»، فقط با نام رویداد، شمارش و مدت. این رویدادها با یک شناسهٔ ناشناس که برای همین نصب ساخته می‌شود فرستاده می‌شوند و اگر وارد شده باشید، شناسهٔ حساب هم کنارشان است. متن و صدا در آن‌ها نیست. بعضی از این رویدادها نام برنامه‌ای را که در آن می‌نویسید هم دارند. برای دیدن این است که کاربران کجا گیر می‌کنند.',
+          'متن دیکته: متنی که از صدای شما ساخته می‌شود و نسخه‌ی مرتب‌شده‌ی آن. اگر در حساب‌تان واژه‌های شخصی ثبت کرده باشید، آن واژه‌ها هم برای درست‌نوشتن نام‌ها و اصطلاحات استفاده می‌شوند.',
+          'حساب: در حالت آنلاین با حساب میرزا وارد می‌شوید؛ ورود با تلگرام یا گوگل هم ممکن است. حساب میرزا اطلاعاتی را که برای ورود می‌دهید نگه می‌دارد، و شناسه‌ی حساب شما همراه درخواست‌ها می‌رود تا اعتبار و نوشته‌هایتان به حساب خودتان برسد.',
+          'گزارش خطا: اگر برنامه به مشکل بخورد، گزارش فنی به سرور خودمان می‌رود. در آن نسخه‌ی برنامه، اطلاعات فنی دستگاه مثل نسخه‌ی اندروید، نام صفحه‌ای که باز بود و شناسه‌ی حساب شما هست. توکن ورود، ایمیل و شماره‌ی موبایل پیش از ارسال از متن گزارش پاک می‌شوند. عکس صفحه، متن دیکته و صدا در گزارش نمی‌رود.',
+          'شمارش استفاده: رویدادهای ساده مثل «برنامه باز شد» یا «دیکته شروع شد»، فقط با نام رویداد، شمارش و مدت. این رویدادها با یک شناسه‌ی ناشناس که برای همین نصب ساخته می‌شود فرستاده می‌شوند و اگر وارد شده باشید، شناسه‌ی حساب هم کنارشان است. متن و صدا در آن‌ها نیست. بعضی از این رویدادها نام برنامه‌ای را که در آن می‌نویسید هم دارند. برای دیدن این است که کاربران کجا گیر می‌کنند.',
           'آمار کیفیت تایپ (کیبورد کامل، فقط برای واردشده‌ها): چند عدد ساده از تایپ شما، مثل تعداد حرف‌های تایپ‌شده، تعداد پاک‌کردن‌ها، مدت تایپ، و اینکه پاک‌کردن بعد از چه کاری بود (حرف، فاصله، سوایپ، کلمه‌ی پیشنهادی، دیکته یا چسباندن). هیچ حرف، کلمه، متن، نام برنامه‌ی مقصد یا صدایی در آن نیست و در کادر رمز و کادرهای حساس ثبت نمی‌شود. از نسخه‌ی ۱.۲.۵ برای واردشده‌ها به‌صورت پیش‌فرض روشن است و از «حریم خصوصی» در تنظیمات کیبورد خاموش می‌شود. برای دیدن این است که تایپ کجا برای شما سخت است.',
           'واژه‌ها برای بهتر شدن پیشنهادها (کیبورد کامل): واژه‌ای که تایپ کردید، واژه‌ای که کیبورد پیشنهاد داد و واژه‌ای که نگه داشتید، با یک شناسه‌ی جدا از حساب شما به سرور میرزا فرستاده می‌شود. متن کامل و جمله‌ها نمی‌رود. کادر رمز، کد یک‌بارمصرف، شماره‌ی کارت و شبا، واژه‌ی دارای عدد، حالت خصوصی و متن چسبانده‌شده هرگز فرستاده نمی‌شود. از نسخه‌ی ۱.۲.۹ پیش‌فرض روشن است؛ با «مخالفم» بالای تنظیمات یا از «حریم خصوصی» خاموش می‌شود و می‌توانید پاک شدن داده‌هایتان را بخواهید. حداکثر یک سال نگه داشته می‌شود.',
           'کمک به بهبود کیفیت میرزا، به‌صورت ناشناس (اختیاری، کیبورد کامل): از نسخه‌ی ۱.۲.۶ در شروع کار پرسیده می‌شود و روشن است؛ با یک کلید در «حریم خصوصی» خاموش می‌شود. آمار استفاده و خطاها و ردپای تایپ، یعنی محل لمس کلیدها و عبارت‌های کوتاهی که اصلاح می‌کنید، بی‌نام فرستاده می‌شود. در کادر رمز، ایمیل و شماره و حالت خصوصی هیچ چیز ثبت نمی‌شود.',
           'چیزهایی که نمی‌گیریم: برنامه اجازه‌ی دسترسی به مکان و پیامک را ندارد. مخاطبان را فقط در نسخه‌های بازار و مایکت و فقط وقتی خودتان «نام مخاطبین در پیشنهادها» را روشن کنید می‌خواند؛ فقط نام‌ها روی گوشی خوانده می‌شوند و جایی فرستاده نمی‌شوند. عکس‌ها را هم فقط وقتی خودتان در صفحه‌ی کلیپ‌بورد اجازه بدهید می‌خواند، تا اسکرین‌شات‌ها را همان‌جا نشان بدهد؛ این عکس‌ها فقط روی گوشی می‌مانند و جایی فرستاده نمی‌شوند.',
+          'رمزها و مشخصات (از نسخه‌ی ۱.۲.۱۰): کیبورد فقط وقتی خودتان دکمه‌ی «ذخیره» را بزنید رمز یک برنامه و نام کاربری آن، ایمیل، شماره‌ی موبایل یا کد ملی را نگه می‌دارد. این‌ها رمزشده روی گوشی می‌مانند. رمز فقط در کادر رمز خود برنامه‌ها پیشنهاد می‌شود، نه در صفحه‌های وب، و اگر گوشی قفل داشته باشد، پیش از پر شدن، قفل یا اثر انگشت خواسته می‌شود.',
+          'پشتیبان رمزها: اگر وارد حساب باشید، با اولین چیزی که ذخیره می‌کنید پشتیبان خودش روشن می‌شود. نسخه‌ای که به حساب می‌رود پیش از رفتن، روی گوشی شما با کلیدی قفل می‌شود که از «عبارت بازیابی» ساخته می‌شود. این عبارت فقط روی گوشی شما می‌ماند و سرور ما نمی‌تواند آن نسخه را باز کند. اگر گوشی و عبارت هر دو گم شوند، ما هم نمی‌توانیم رمزها را برگردانیم. پشتیبان را می‌توانید خاموش کنید.',
+          'تنظیمات کیبورد: وقتی وارد حساب شده‌اید، چیدمان، اندازه‌ها، کلیدهای روشن و خاموش و زبان‌ها روی حساب نگه داشته می‌شود تا روی گوشی تازه هم همان باشد. متن شما، واژه‌هایی که کیبورد یاد گرفته و سابقه‌ی کلیپ‌بورد در آن نیست. متن‌های سنجاق‌شده‌ی کلیپ‌بورد و شکلک‌های سنجاق‌شده هم به حساب می‌رود، مگر همگام‌سازی آن‌ها را خاموش کنید.',
+          'هشدارهای امنیتی: کیبورد روی خود گوشی بررسی می‌کند برنامه‌ای که در آن می‌نویسید مرورگر است یا بیرون از فروشگاه نصب شده است. برنامه‌های دیگر گوشی را بررسی نمی‌کند. چیزی فرستاده نمی‌شود جز شمارش اینکه هشدار نشان داده شد. هشداری که ببندید دیگر تکرار نمی‌شود.',
+          'مشخصات نصب (از نسخه‌ی ۱.۲.۱۰، وقتی وارد حساب شده‌اید): مدل گوشی، نسخه‌ی اندروید، نسخه‌ی برنامه، محل نصب برنامه، زبان، اندازه‌ی صفحه، حافظه و یک شناسه‌ی نصب با حساب شما فرستاده می‌شود تا در پشتیبانی بدانیم مشکل روی کدام گوشی و نسخه است. متن شما در آن نیست.',
         ],
       },
       {
         topic: 'where it goes',
         title: 'اطلاعات به کجا می‌رود (حالت آنلاین)',
         paragraphs: [
-          'همهٔ درخواست‌های برنامه به سرورهای میرزا (getmirza.ir) می‌رود.',
+          'همه‌ی درخواست‌های برنامه به سرورهای میرزا (getmirza.ir) می‌رود.',
           'تبدیل صدا به متن: با موتور تشخیص گفتار خودمان و یک سرویس تشخیص گفتار بیرونی به نام Soniox انجام می‌شود. صدای شما برای همین کار به آن‌ها فرستاده می‌شود. گاهی هر دو را هم‌زمان به کار می‌گیریم و جوابی را که زودتر برسد برمی‌داریم.',
           'مرتب‌کردن متن: متن دیکته، و واژه‌های شخصی شما اگر ثبت کرده باشید، به یک سرویس مدل زبانی بیرونی فرستاده می‌شود. چند سرویس از این نوع داریم و بر اساس در دسترس بودن و هزینه یکی را انتخاب می‌کنیم. صدا به این سرویس‌ها نمی‌رسد.',
           'اطلاعات شما را نمی‌فروشیم و برای تبلیغات به کسی نمی‌دهیم. برنامه تبلیغات ندارد و ردیاب تبلیغاتی در آن نیست.',
+          'بازنویسی، ترجمه و لحن: فقط وقتی خودتان دکمه‌اش را بزنید، متن انتخاب‌شده (یا اگر چیزی انتخاب نشده، کل متن کادر) به سرور میرزا و از آن‌جا به یک سرویس مدل زبانی بیرونی می‌رود. در «مثل خودم» یک توصیف کوتاه از لحن شما هم همراه آن است؛ نوشته‌های قبلی شما در آن نیست.',
         ],
       },
       {
@@ -104,6 +110,7 @@ export const legalContent = {
           'هنگام دیکته، صدا موقتاً روی گوشی نگه داشته می‌شود تا اگر برنامه بسته شد یا اینترنت قطع شد، از دست نرود. بعد از تحویل متن پاک می‌شود. اگر کسی سراغش نیامد، بعد از ۷ روز پاک می‌شود.',
           'توکن ورود روی گوشی می‌ماند تا هر بار مجبور به ورود دوباره نباشید.',
           'برای گذاشتن متن در بعضی برنامه‌ها، متن دیکته‌شده روی کلیپ‌بورد گوشی کپی می‌شود تا بتوانید خودتان هم بچسبانید.',
+          'واژه‌هایی که کیبورد یاد می‌گیرد، شمارش‌های «لحن‌یاد» (اگر روشنش کنید) و سابقه‌ی کلیپ‌بورد فقط روی گوشی می‌ماند. چیزی که از کادر رمز، کد، شماره کارت و شبا، تلفن یا ایمیل، یا در حالت خصوصی کپی شود در سابقه نگه داشته نمی‌شود.',
         ],
       },
       {
@@ -115,6 +122,8 @@ export const legalContent = {
           'صدا و متنِ ذخیره‌شده در سرورهای میرزا: در حساب شما می‌مانند تا خودتان یا ما حذفشان کنیم. هنوز حذف خودکار با زمان مشخص نداریم.',
           'گزارش‌های خطا: ۳۰ روز.',
           'شمارش ناشناس استفاده و آمار کیفیت تایپ: هنوز مدت نگهداری مشخصی برایشان تعیین نکرده‌ایم.',
+          'پشتیبان رمزها: تا وقتی خاموشش کنید یا حذفش را بخواهید.',
+          'تنظیمات کیبورد روی حساب: تا وقتی حذفش را بخواهید.',
         ],
       },
       {
@@ -123,28 +132,30 @@ export const legalContent = {
         paragraphs: [
           'میکروفون: برای ضبط حرف شما. فقط وقتی دیکته را شروع می‌کنید.',
           'اینترنت: برای فرستادن صدا و متن در حالت آنلاین، فرستادن گزارش خطا و دانلود موتور آفلاین.',
-          'نمایش روی برنامه‌های دیگر: فقط برای دکمهٔ میکروفونِ شناور. اختیاری است و پیش‌فرض خاموش است.',
-          'دسترس‌پذیری: فقط برای دکمهٔ شناور. اختیاری است و پیش‌فرض خاموش است. با آن برنامه می‌فهمد روی کدام کادر متن هستید و متن دیکته‌شده را در همان کادر می‌نویسد. برای گذاشتنِ درست متن در جای مکان‌نما، متنی را که از قبل در همان کادر هست فقط روی گوشی می‌خواند. آن را ذخیره یا ارسال نمی‌کند. کادر رمز عبور را نمی‌خواند.',
-          'اعلان‌ها: برای خبردادن وقتی دیکتهٔ قطع‌شده بعداً کامل شد.',
+          'نمایش روی برنامه‌های دیگر: فقط برای دکمه‌ی میکروفونِ شناور. اختیاری است و پیش‌فرض خاموش است.',
+          'دسترس‌پذیری: فقط برای دکمه‌ی شناور. اختیاری است و پیش‌فرض خاموش است. با آن برنامه می‌فهمد روی کدام کادر متن هستید و متن دیکته‌شده را در همان کادر می‌نویسد. برای گذاشتنِ درست متن در جای مکان‌نما، متنی را که از قبل در همان کادر هست فقط روی گوشی می‌خواند. آن را ذخیره یا ارسال نمی‌کند. کادر رمز عبور را نمی‌خواند.',
+          'اعلان‌ها: برای خبردادن وقتی دیکته‌ی قطع‌شده بعداً کامل شد.',
           'کار در پس‌زمینه و راه‌اندازی بعد از روشن‌شدن گوشی: برای کامل‌کردن دیکته‌های نیمه‌تمام.',
+          'قفل گوشی و اثر انگشت: برای پر کردن رمز و دیدن عبارت بازیابی، اگر گوشی قفل داشته باشد. اثر انگشت را خود اندروید بررسی می‌کند و به برنامه نمی‌رسد.',
         ],
       },
       {
         topic: 'your control',
         title: 'کنترل شما',
         paragraphs: [
-          'هر وقت بخواهید می‌توانید دکمهٔ شناور و دسترس‌پذیری را در تنظیمات گوشی خاموش کنید. کیبرد بدون آن‌ها هم کار می‌کند.',
+          'هر وقت بخواهید می‌توانید دکمه‌ی شناور و دسترس‌پذیری را در تنظیمات گوشی خاموش کنید. کیبرد بدون آن‌ها هم کار می‌کند.',
           'اگر نمی‌خواهید صدایتان به سرور برود، از حالت آفلاین استفاده کنید.',
           'برای دیدن، اصلاح یا حذف حساب و نوشته‌ها و صداهای ذخیره‌شده، به support@getmirza.ir ایمیل بدهید.',
-          'با حذف برنامه، همهٔ داده‌های روی گوشی پاک می‌شود. داده‌های سرور با درخواست حذف پاک می‌شود.',
+          'با حذف برنامه، همه‌ی داده‌های روی گوشی پاک می‌شود. داده‌های سرور با درخواست حذف پاک می‌شود.',
+          'خاموش کردن «پشتیبان» در «رمزها و پشتیبان» نسخه‌ای را که همین گوشی روی حساب گذاشته پاک می‌کند و دیگر خودش روشن نمی‌شود. «فراموش کردن رمزها و مشخصات» آن‌ها را از گوشی و همان نسخه را از حساب پاک می‌کند؛ اگر اینترنت نباشد، برنامه می‌گوید که نسخه‌ی حساب مانده است.',
         ],
       },
       {
         topic: 'contact',
         title: 'تماس و تغییرها',
         paragraphs: [
-          'برای هر پرسش دربارهٔ حریم خصوصی به support@getmirza.ir ایمیل بدهید.',
-          'اگر این سیاست تغییر کند، نسخهٔ تازه در همین نشانی قرار می‌گیرد و تاریخ بالای صفحه عوض می‌شود.',
+          'برای هر پرسش درباره‌ی حریم خصوصی به support@getmirza.ir ایمیل بدهید.',
+          'اگر این سیاست تغییر کند، نسخه‌ی تازه در همین نشانی قرار می‌گیرد و تاریخ بالای صفحه عوض می‌شود.',
         ],
       },
     ],
@@ -156,7 +167,7 @@ export const legalContent = {
     title: 'Mirza Voice Keyboard privacy policy',
     intro:
       'This page is only about the app “Mirza Voice Keyboard”. It says what the app takes from you, why, where it sends it, how long we keep it, and what control you have. Where we have not decided something yet, we say so.',
-    updatedAt: 'Last updated: 19 December 2026',
+    updatedAt: 'Last updated: 26 December 2026',
     related: [
       { label: 'Mirza privacy policy (all services)', href: '/privacy' },
       { label: 'فارسی', href: '/privacy/keyboard' },
@@ -166,7 +177,7 @@ export const legalContent = {
         topic: 'what it does',
         title: 'What the app does',
         paragraphs: [
-          'Mirza Voice Keyboard is a keyboard. You speak and the app writes your words as Persian text. It has two modes: “online” with a Mirza account, and “offline” on your phone.',
+          'Mirza Voice Keyboard is a keyboard. You type on it, or you speak and the app writes your words as Persian text. Dictation has two modes: “online” with a Mirza account, and “offline” on your phone.',
         ],
       },
       {
@@ -182,6 +193,11 @@ export const legalContent = {
           'Typing quality stats (full keyboard, signed-in users only): a few simple numbers about your typing, such as how many characters you typed, how many deletions, how long you typed, and what a deletion followed (a letter, a space, a swipe, a suggested word, dictation or a paste). They contain no letters, words, text, destination app name or audio, and nothing is recorded in password or other sensitive fields. From version 1.2.5 they are on by default for signed-in users, and you can turn them off under “Privacy” in the keyboard settings. We use them to see where typing is hard for you.',
           'Help improve Mirza\'s quality, anonymously (optional, full keyboard): from version 1.2.6 it is asked on first run and is on; one switch under “Privacy” turns it off. Usage counts, errors and the typing trace, meaning where keys are touched and the short phrases you correct, are sent anonymously. Nothing is recorded in password, e-mail or phone fields, or in private mode.',
           'What we do not take: the app has no permission to read your location or text messages. It reads contacts only in the Bazaar and Myket versions, and only when you turn on “Contact names in suggestions”; only names are read, on the phone, and never sent anywhere. It reads photos only if you allow it on the clipboard page, to show your screenshots there; those photos stay on the phone and are not sent anywhere.',
+          'Passwords and details (from version 1.2.10): the keyboard keeps an app’s password and user name, an e-mail address, a mobile number or a national code only when you tap “Keep”. They stay encrypted on the phone. A password is offered only in an app’s own password field, not on web pages, and if the phone has a screen lock, it or your fingerprint is asked before the password is filled.',
+          'Password backup: if you are signed in, the backup turns itself on with the first thing you keep. The copy that goes to your account is locked on your phone first, with a key made from your recovery phrase. The phrase stays on your phone, and our server cannot open the copy. If you lose both the phone and the phrase, we cannot bring the passwords back either. You can turn the backup off.',
+          'Keyboard settings: when you are signed in, layout, sizes, switches and languages are kept on your account so a new phone has the same. Your text, learned words and clipboard history are not in it. Pinned clipboard texts and pinned emoji also go to your account, unless you turn their sync off.',
+          'Security warnings: on the phone itself, the keyboard checks whether the app you are typing in is a browser or was installed outside a store. It does not check other apps. Nothing is sent except a count that a warning was shown. A warning you close does not come back.',
+          'Installation details (from version 1.2.10, when you are signed in): phone model, Android version, app version, where the app was installed from, language, screen size, memory and an install ID are sent with your account, so that support knows which phone and version a problem is on. Your text is not in it.',
         ],
       },
       {
@@ -192,6 +208,7 @@ export const legalContent = {
           'Speech to text: done by our own speech engine and by an outside speech service called Soniox. Your audio is sent to them for this. Sometimes we use both at once and take whichever answer arrives first.',
           'Text tidying: the dictated text, and your personal words if you saved any, is sent to an outside language-model service. We have several of these and pick one by availability and cost. Audio does not go to these services.',
           'We do not sell your information and we do not give it to anyone for advertising. The app has no ads and no advertising trackers.',
+          'Rewrite, translate and tone: only when you tap the button, the selected text (or the whole field if nothing is selected) goes to the Mirza server and from there to an outside language-model service. With “Like me” a short description of your tone goes along; your earlier texts are not in it.',
         ],
       },
       {
@@ -210,6 +227,7 @@ export const legalContent = {
           'While you dictate, audio is kept briefly on the phone so that nothing is lost if the app closes or the connection drops. It is deleted after the text is delivered. If nobody comes back for it, it is deleted after 7 days.',
           'The sign-in token stays on the phone so you do not have to sign in every time.',
           'To place text into some apps, the dictated text is copied to the phone clipboard so you can also paste it yourself.',
+          'Words the keyboard learns, tone counts (if you turn tone learning on) and clipboard history stay on the phone. Anything copied from password, code, bank card, phone or e-mail fields, or in private mode, is not kept in the history.',
         ],
       },
       {
@@ -221,6 +239,8 @@ export const legalContent = {
           'Audio and text stored on Mirza servers: they stay in your account until you or we delete them. We do not yet have automatic deletion after a set time.',
           'Error reports: 30 days.',
           'Anonymous usage counts and typing quality stats: we have not yet set a fixed retention period.',
+          'Password backup: until you turn it off or ask us to delete it.',
+          'Keyboard settings on your account: until you ask us to delete them.',
         ],
       },
       {
@@ -233,6 +253,7 @@ export const legalContent = {
           'Accessibility: only for the floating button. Optional, off by default. With it the app learns which text box you are in and writes the dictated text there. To put the text at the cursor correctly, it reads the text already in that box, on the phone only. It does not store or send it. It does not read password fields.',
           'Notifications: to tell you when an interrupted dictation was completed later.',
           'Background work and start after the phone boots: to finish unfinished dictations.',
+          'Screen lock and fingerprint: to fill a password and to show the recovery phrase, if the phone has a lock. Android checks the fingerprint itself; the app does not receive it.',
         ],
       },
       {
@@ -243,6 +264,7 @@ export const legalContent = {
           'If you do not want your audio to go to a server, use offline mode.',
           'To see, correct or delete your account and the stored texts and audio, email support@getmirza.ir.',
           'Uninstalling the app removes all data on the phone. Data on our servers is removed when you ask us to delete it.',
+          'Turning the backup off under “Passwords and backup” removes the copy this phone put on your account, and it does not turn itself on again. “Forget passwords and details” removes them from the phone and that copy from the account; without a connection the app tells you the account copy remains.',
         ],
       },
       {
