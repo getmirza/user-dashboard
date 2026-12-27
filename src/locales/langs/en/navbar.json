@@ -8,6 +8,7 @@
   "items": {
     "home": "Home",
     "myFiles": "My Files",
+    "library": "Library",
     "chat": "Chat",
     "imageToText": "Image to Text",
     "voice": "Voice / Transcribe",

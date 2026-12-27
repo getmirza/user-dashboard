@@ -25,3 +25,9 @@ export async function listSources() {
   }
   return items;
 }
+
+/** One page of an item's text: sentences with times, or plain text. */
+export async function readSourceText(id, offset = 0) {
+  const { data } = await toolkitClient.get(`/library/sources/${id}/text`, { params: { offset } });
+  return data;
+}

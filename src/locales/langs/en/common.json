@@ -931,5 +931,87 @@
     "loadingRest": "Loading the rest of your files: {{loaded}} of {{total}}",
     "rowsPerPage": "Per page",
     "pageRange": "{{from}}–{{to}} of {{count}}"
+  },
+  "libraryPage": {
+    "title": "Library",
+    "libraries": "Libraries",
+    "all": "All",
+    "mainLibrary": "Main library",
+    "panes": {
+      "sources": "Files",
+      "ask": "Ask",
+      "made": "Made"
+    },
+    "search": "Search file names",
+    "picked": "{{n}} files picked",
+    "clear": "Clear",
+    "pick": "Pick “{{name}}”",
+    "untitled": "Untitled",
+    "minutes": "{{n}} min",
+    "comma": ", ",
+    "more": "{{n}} more files",
+    "noMatch": "No file has this name.",
+    "empty": "No files yet. Send a voice or a document from Qalam or Mirza's bot.",
+    "kinds": {
+      "recording": "Recording",
+      "document": "Document",
+      "link": "Link",
+      "file": "File",
+      "text": "Text",
+      "voice": "Voice"
+    },
+    "states": {
+      "failed": "No text came out",
+      "local_only": "Only on the phone",
+      "uploading": "Sending",
+      "synced": "No text",
+      "text_pending": "Text is being written",
+      "server_only": "Only on the server"
+    },
+    "fromAll": "all files",
+    "fromFiles": "{{n}} files",
+    "fromLibrary": "the library “{{name}}”",
+    "askFrom": "Ask {{from}}",
+    "ask": "Ask",
+    "start": "Ask anything your files know. The answer shows which file and which moment it came from.",
+    "thinking": "Mirza is reading the files…",
+    "again": "Try again",
+    "failed": "No answer came.",
+    "noCredit": "The account has too little credit.",
+    "yes": "Yes",
+    "no": "No",
+    "notSent": "Not sent. Tap again.",
+    "down": "Mirza cannot be reached now. The talk is kept.",
+    "noAgent": "Asking is not open for this account yet. You can read and play your files.",
+    "makeHint": "Make something from the picked files. It is paid from your credit.",
+    "makePickFirst": "Pick files first, or tell Mirza what to make in “Ask”.",
+    "outputs": {
+      "summary": "Summary",
+      "minutes": "Minutes",
+      "notes": "Study notes",
+      "quiz": "Quiz"
+    },
+    "orders": {
+      "summary": "Make a summary of these files.",
+      "minutes": "Make minutes of these files.",
+      "notes": "Make study notes of these files.",
+      "quiz": "Make a quiz from these files."
+    },
+    "made": "Made so far",
+    "making": "Making {{what}} from “{{title}}”",
+    "nothingMade": "Nothing made yet.",
+    "downloadFailed": "The file did not come. Tap again.",
+    "fileMissing": "This file is no longer in the library.",
+    "sound": "Play the sound",
+    "noSound": "The account does not have this sound; you can read its text.",
+    "openLink": "Open the link",
+    "reading": "Loading",
+    "textFailed": "The whole text did not come.",
+    "texts": {
+      "pending": "The text is not ready yet.",
+      "none": "This file has no text."
+    },
+    "close": "Close",
+    "loadFailed": "The library did not open."
   }
 }

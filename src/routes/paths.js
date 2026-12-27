@@ -27,6 +27,7 @@ export const paths = {
     chat: `${ROOTS.DASHBOARD}/ai/chat`,
     ocr: `${ROOTS.DASHBOARD}/ai/ocr`,
     voice: `${ROOTS.DASHBOARD}/ai/voice`,
+    library: `${ROOTS.DASHBOARD}/library`,
     // Files (phase 2)
     files: {
       root: `${ROOTS.DASHBOARD}/files`,

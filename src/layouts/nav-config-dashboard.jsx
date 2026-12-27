@@ -65,6 +65,10 @@ export function useNavData() {
           path: paths.dashboard.root,
           icon: ICONS.dashboard,
         },
+        // Trial: shown only in a build that knows the agent's address.
+        ...(CONFIG.agentUrl
+          ? [{ title: t('items.library'), path: paths.dashboard.library, icon: ICONS.file }]
+          : []),
         {
           title: t('items.myFiles'),
           path: paths.dashboard.files.root,

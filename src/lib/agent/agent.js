@@ -1,0 +1,36 @@
+import { paths } from 'src/routes/paths';
+
+import { CONFIG } from 'src/global-config';
+import { createClient } from 'src/lib/http/create-client';
+
+// ----------------------------------------------------------------------
+
+// Mirza's agent, the same talk as in the Qalam app and the bot. Contract: hub
+// docs/LIBRARY_WORKSPACE_PLAN_2026-12.md. Trial builds only: with no address
+// the library page shows files and no question box.
+const client = createClient({ baseURL: CONFIG.agentUrl, loginUrl: paths.auth.signIn });
+
+export const hasAgent = () => !!CONFIG.agentUrl;
+
+/** What changed after `since` (0: the latest messages). */
+export async function readFeed(since = 0) {
+  const { data } = await client.get('/feed', { params: { since } });
+  return data;
+}
+
+/** Safe to repeat: one `ref` is asked once. `retry` asks a failed one again. */
+export async function askAgent({ ref, text, scope, retry = false }) {
+  const { data } = await client.put(`/messages/${ref}`, { text, retry, ...(scope && { scope }) });
+  return data;
+}
+
+/** The tap on a yes/no question of the agent. */
+export async function answerAgent(ref, yes) {
+  const { data } = await client.post(`/messages/${ref}/answer`, { yes });
+  return data;
+}
+
+export async function downloadAgentFile(ref) {
+  const { data } = await client.get(`/files/${ref}`, { responseType: 'blob' });
+  return data;
+}
