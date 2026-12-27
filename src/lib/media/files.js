@@ -95,6 +95,40 @@ export async function listFiles({
   };
 }
 
+const LIST_PAGE = 100; // the API's maximum
+const LIST_PARALLEL = 4;
+
+/**
+ * Every file of the user, so sorting and filters cover all of them.
+ * `onFirstPage` gets the newest files early; a failed later page leaves
+ * `items` shorter than `total` instead of failing the whole list.
+ */
+export async function listAllFiles({ onFirstPage } = {}) {
+  const first = await listFiles({ limit: LIST_PAGE });
+  const pages = [first.items];
+  const offsets = [];
+  for (let offset = LIST_PAGE; offset < first.total; offset += LIST_PAGE) offsets.push(offset);
+  if (offsets.length) onFirstPage?.(first);
+
+  let failed = false;
+  const worker = async () => {
+    while (offsets.length) {
+      const offset = offsets.shift();
+      try {
+        const { items } = await listFiles({ offset, limit: LIST_PAGE });
+        pages[offset / LIST_PAGE] = items;
+      } catch {
+        failed = true;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: LIST_PARALLEL }, worker));
+
+  // A file added while reading shifts the pages; keep each file once.
+  const items = [...new Map(pages.flat().map((file) => [file.uid, file])).values()];
+  return { items, total: first.total, failed };
+}
+
 export async function getFile(uid, { details = true } = {}) {
   const { data } = await mediaClient.get(`/f/${uid}`, {
     params: details ? { details: 1 } : undefined,
