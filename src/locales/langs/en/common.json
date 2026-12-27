@@ -1011,6 +1011,7 @@
       "web_search": "Searched the web",
       "library_edit": "Change in the library",
       "standing_order": "Standing orders",
+      "wants": "Learned what you are after",
       "bot": "Account and settings",
       "make": "Ordered: {{what}}",
       "failed": "did not work"
