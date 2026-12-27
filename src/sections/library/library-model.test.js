@@ -3,8 +3,9 @@ import { test, expect, describe } from 'bun:test';
 import {
   clock,
   newRef,
-  scopeOf,
+  withFiles,
   sentenceAt,
+  splitFiles,
   mergeMessages,
   parseFileLink,
   visibleSources,
@@ -36,22 +37,20 @@ describe('visibleSources', () => {
   });
 });
 
-describe('scopeOf', () => {
-  const picked = new Set(['a', 'b']);
-  test('picked files win over the open library', () => {
-    expect(scopeOf({ picked, library: 'work', canScope: true })).toEqual({
-      source_ids: ['a', 'b'],
-    });
-  });
-  test('the open library, or everything', () => {
-    expect(scopeOf({ picked: new Set(), library: 'work', canScope: true })).toEqual({
-      library_id: 'work',
-    });
-    expect(scopeOf({ picked: new Set(), library: 'all', canScope: true })).toBeNull();
-  });
-  test('a server that cannot apply a choice is never sent one', () => {
-    expect(scopeOf({ picked, library: 'work', canScope: false })).toBeNull();
-  });
+test('files handed over are links the agent reads, and come back as names', () => {
+  const text = withFiles('خلاصه کن', [
+    { id: 's1', name: 'جلسه [۲] (فروش)' },
+    { id: 'doc-7', name: 'نامه' },
+  ]);
+  expect(text).toBe('[جلسه  ۲   فروش](file:s1)، [نامه](file:doc-7)\nخلاصه کن');
+  const pieces = splitFiles(text);
+  expect(pieces.filter((p) => p.id).map((p) => p.id)).toEqual(['s1', 'doc-7']);
+  expect(pieces.at(-1)).toBe('\nخلاصه کن');
+  expect(withFiles('فقط متن', [])).toBe('فقط متن');
+  // Other links and marks stay as they were typed.
+  expect(splitFiles('1. *x* [a](http://b) [c](file:<d>)')).toEqual([
+    '1. *x* [a](http://b) [c](file:<d>)',
+  ]);
 });
 
 test('a newer copy of a message replaces the old one and unsent ones stay last', () => {

@@ -1,5 +1,6 @@
+import { toast } from 'sonner';
 import remarkGfm from 'remark-gfm';
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useMemo, useState, useEffect } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 
 import Box from '@mui/material/Box';
@@ -11,9 +12,13 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 
+import { track } from 'src/lib/track';
 import { useTranslate } from 'src/locales';
+import { downloadAgentFile } from 'src/lib/agent/agent';
 
-import { isWorking, parseFileLink } from './library-model';
+import { Iconify } from 'src/components/iconify';
+
+import { isWorking, splitFiles, parseFileLink } from './library-model';
 
 // ----------------------------------------------------------------------
 
@@ -58,27 +63,101 @@ function Answer({ text, onOpen }) {
   );
 }
 
-function Question({ message, scopeLabel, onRetry }) {
+/** "Read", "Searched the files", "Ordered: minutes" and what it was about. */
+function Step({ step, onOpen }) {
   const { t } = useTranslate();
+  const [, kind] = /^make_(.+)$/.exec(step.tool) ?? [];
+  const what = kind && t(`libraryPage.made.${kind}`);
   return (
-    <Box sx={{ alignSelf: 'flex-start', maxWidth: 0.9 }}>
-      <Box sx={{ px: 1.75, py: 1, borderRadius: 1.5, bgcolor: 'background.neutral' }}>
-        <Typography dir="auto" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-          {message.text}
-        </Typography>
-      </Box>
-      {scopeLabel && (
+    <Typography component="li" variant="body2" color="text.secondary">
+      {t(`libraryPage.did.${kind ? 'make' : step.tool}`, { what })}
+      {step.about && ': '}
+      {step.file ? (
+        <Link component="button" type="button" variant="body2" onClick={() => onOpen(step.file)}>
+          <bdi>{step.about}</bdi>
+        </Link>
+      ) : (
+        <bdi>{step.about}</bdi>
+      )}
+      {step.state === 'failed' && ` (${t('libraryPage.did.failed')})`}
+    </Typography>
+  );
+}
+
+/** What the user asked, or a standing order started, and how Mirza works on it. */
+function Work({ message, live, number, onOpen, onRetry }) {
+  const { t } = useTranslate();
+  const [open, setOpen] = useState(false);
+  const working = message.state === 'local' || isWorking(message);
+  const steps = (working ? live?.steps : message.steps) ?? [];
+
+  return (
+    <Box sx={{ alignSelf: 'flex-start', maxWidth: 0.9, minWidth: 0 }}>
+      {message.order && (
         <Typography variant="caption" color="text.secondary">
-          {scopeLabel}
+          {t('libraryPage.standing')}
         </Typography>
       )}
-      {(message.state === 'local' || isWorking(message)) && (
+      <Typography
+        dir="auto"
+        sx={{
+          py: 1,
+          px: 1.75,
+          borderRadius: 1.5,
+          bgcolor: 'background.neutral',
+          whiteSpace: 'pre-wrap',
+          overflowWrap: 'anywhere',
+        }}
+      >
+        {splitFiles(message.text).map((piece, index) =>
+          piece.id ? (
+            <Link
+              key={index}
+              component="button"
+              type="button"
+              onClick={() => onOpen(piece.id, piece.second)}
+              sx={{ font: 'inherit', verticalAlign: 'baseline', textAlign: 'start' }}
+            >
+              <bdi>{piece.name}</bdi>
+            </Link>
+          ) : (
+            piece
+          )
+        )}
+      </Typography>
+      {working && (
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1 }} role="status">
           <CircularProgress size={14} />
           <Typography variant="body2" color="text.secondary">
-            {t('libraryPage.thinking')}
+            {t('libraryPage.working')}
           </Typography>
         </Stack>
+      )}
+      {!working && steps.length > 0 && (
+        <Button
+          size="small"
+          color="inherit"
+          aria-expanded={open}
+          onClick={() => {
+            if (!open) track('agent_steps_opened', { steps: steps.length });
+            setOpen(!open);
+          }}
+          sx={{ color: 'text.secondary', fontWeight: 'normal' }}
+        >
+          {t('libraryPage.steps', { n: number.format(steps.length) })}
+        </Button>
+      )}
+      {(working || open) && steps.length > 0 && (
+        <Box component="ol" sx={{ m: 0, ps: 3 }}>
+          {steps.map((step, index) => (
+            <Step key={index} step={step} onOpen={onOpen} />
+          ))}
+        </Box>
+      )}
+      {message.reason === 'not_meant' && (
+        <Typography variant="body2" color="text.secondary">
+          {t('libraryPage.notMeant')}
+        </Typography>
       )}
       {message.state === 'failed' && (
         <Alert
@@ -97,6 +176,37 @@ function Question({ message, scopeLabel, onRetry }) {
   );
 }
 
+/** A finished file, where the talk is: that is where it was asked for. */
+function Made({ message }) {
+  const { t } = useTranslate();
+  const download = async () => {
+    const kind = message.file?.kind ?? '';
+    try {
+      const url = URL.createObjectURL(await downloadAgentFile(message.ref));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = message.title || 'file';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      track('library_output_opened', { kind, ok: true });
+    } catch {
+      track('library_output_opened', { kind, ok: false });
+      toast.error(t('libraryPage.downloadFailed'));
+    }
+  };
+  return (
+    <Button
+      variant="outlined"
+      color="inherit"
+      onClick={download}
+      startIcon={<Iconify icon="solar:download-bold" />}
+      sx={{ alignSelf: 'flex-start', textAlign: 'start', overflowWrap: 'anywhere' }}
+    >
+      <bdi>{message.title || t('libraryPage.untitled')}</bdi>
+    </Button>
+  );
+}
+
 function Confirm({ message, onAnswer }) {
   const { t } = useTranslate();
   const [state, setState] = useState('idle');
@@ -110,7 +220,9 @@ function Confirm({ message, onAnswer }) {
   };
   return (
     <Alert severity="info" icon={false}>
-      <Typography dir="auto">{message.text}</Typography>
+      <Typography dir="auto" sx={{ whiteSpace: 'pre-wrap' }}>
+        {message.text}
+      </Typography>
       {message.state === 'open' && (
         <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
           <Button
@@ -137,25 +249,33 @@ function Confirm({ message, onAnswer }) {
 
 // ----------------------------------------------------------------------
 
-export function ChatPane({ agent, askLabel, scopeLabelOf, onAsk, onOpen }) {
+const JOBS = ['meeting', 'tasks', 'compare'];
+
+/**
+ * The talk with Mirza: work is given here, seen going on, and handed back.
+ * `draft` is the message being written: { text, files: [{ id, name }] }.
+ */
+export function ChatPane({ agent, draft, onDraft, onSend, onOpen, locale }) {
   const { t } = useTranslate();
-  const [text, setText] = useState('');
   const list = useRef(null);
+  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const count = agent.messages.length;
 
+  // Follow the end of the talk, new steps too, unless the user has gone up to read.
+  const follow = useRef(true);
   useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [count]);
+    if (follow.current) list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [count, agent.now, agent.jobs.length]);
 
   if (agent.status === 'none') {
     return <Alert severity="info">{t('libraryPage.noAgent')}</Alert>;
   }
 
+  const ready = !!draft.text.trim();
   const send = () => {
-    const question = text.trim();
-    if (!question) return;
-    setText('');
-    onAsk(question);
+    if (!ready) return;
+    follow.current = true;
+    onSend();
   };
 
   return (
@@ -163,20 +283,38 @@ export function ChatPane({ agent, askLabel, scopeLabelOf, onAsk, onOpen }) {
       <Stack
         ref={list}
         role="log"
+        onScroll={({ currentTarget: el }) => {
+          follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+        }}
         spacing={2}
         sx={{ flexGrow: 1, overflowY: 'auto', minHeight: 160 }}
       >
         {agent.status === 'loading' && <CircularProgress size={22} sx={{ m: 'auto' }} />}
         {agent.status === 'ready' && !count && (
-          <Typography color="text.secondary">{t('libraryPage.start')}</Typography>
+          <Stack spacing={1} alignItems="flex-start">
+            <Typography color="text.secondary">{t('libraryPage.start')}</Typography>
+            {JOBS.map((id) => (
+              <Button
+                key={id}
+                variant="outlined"
+                color="inherit"
+                onClick={() => onDraft({ ...draft, text: t(`libraryPage.jobs.${id}`) })}
+                sx={{ textAlign: 'start' }}
+              >
+                {t(`libraryPage.jobs.${id}`)}
+              </Button>
+            ))}
+          </Stack>
         )}
         {agent.messages.map((m) => {
           if (m.role === 'user') {
             return (
-              <Question
+              <Work
                 key={m.ref}
                 message={m}
-                scopeLabel={scopeLabelOf(m.scope)}
+                live={agent.now?.ref === m.ref ? agent.now : null}
+                number={number}
+                onOpen={onOpen}
                 onRetry={agent.retry}
               />
             );
@@ -184,9 +322,17 @@ export function ChatPane({ agent, askLabel, scopeLabelOf, onAsk, onOpen }) {
           if (m.kind === 'confirm') {
             return <Confirm key={m.ref} message={m} onAnswer={agent.answer} />;
           }
-          // Made files are listed in their own pane.
-          return m.kind === 'file' ? null : <Answer key={m.ref} text={m.text} onOpen={onOpen} />;
+          return m.kind === 'file' ? (
+            <Made key={m.ref} message={m} />
+          ) : (
+            <Answer key={m.ref} text={m.text} onOpen={onOpen} />
+          );
         })}
+        {agent.jobs.map((job) => (
+          <Typography key={job.id} variant="body2" color="text.secondary" role="status">
+            {t('libraryPage.making', { what: job.label, title: job.title })}
+          </Typography>
+        ))}
       </Stack>
       {agent.status === 'down' && (
         <Alert
@@ -200,27 +346,49 @@ export function ChatPane({ agent, askLabel, scopeLabelOf, onAsk, onOpen }) {
           {t('libraryPage.down')}
         </Alert>
       )}
+      {draft.files.length > 0 && (
+        <Stack direction="row" flexWrap="wrap" gap={1}>
+          {draft.files.map((file) => (
+            <Button
+              key={file.id}
+              size="small"
+              variant="soft"
+              color="inherit"
+              aria-label={t('libraryPage.ungive', { name: file.name })}
+              endIcon={<Iconify width={14} icon="mingcute:close-line" />}
+              onClick={() =>
+                onDraft({ ...draft, files: draft.files.filter((f) => f.id !== file.id) })
+              }
+              sx={{ maxWidth: 1 }}
+            >
+              <Box component="bdi" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {file.name}
+              </Box>
+            </Button>
+          ))}
+        </Stack>
+      )}
       <Stack direction="row" spacing={1} alignItems="flex-end">
         <TextField
           fullWidth
           multiline
           maxRows={5}
           size="small"
-          value={text}
-          onChange={(event) => setText(event.target.value)}
+          value={draft.text}
+          onChange={(event) => onDraft({ ...draft, text: event.target.value })}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
               send();
             }
           }}
-          placeholder={askLabel}
+          placeholder={t('libraryPage.say')}
           slotProps={{
-            htmlInput: { 'aria-label': askLabel, maxLength: 20_000, dir: 'auto' },
+            htmlInput: { 'aria-label': t('libraryPage.say'), maxLength: 18_000, dir: 'auto' },
           }}
         />
-        <Button variant="contained" onClick={send} disabled={!text.trim()}>
-          {t('libraryPage.ask')}
+        <Button variant="contained" onClick={send} disabled={!ready}>
+          {t('libraryPage.send')}
         </Button>
       </Stack>
     </Stack>

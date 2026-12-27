@@ -1,34 +1,33 @@
-import { useState } from 'react';
+import { useMemo, useState, useDeferredValue } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
-import Checkbox from '@mui/material/Checkbox';
+import Tooltip from '@mui/material/Tooltip';
+import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import ButtonBase from '@mui/material/ButtonBase';
+import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
 import { useTranslate } from 'src/locales';
 
-import { MAX_PICKED } from './library-model';
+import { Iconify } from 'src/components/iconify';
+
+import { ALL, visibleSources } from './library-model';
 
 // ----------------------------------------------------------------------
 
 const STEP = 60;
 
-export function SourcesPane({
-  sources,
-  total,
-  search,
-  onSearch,
-  picked,
-  onPick,
-  onClear,
-  canPick,
-  onOpen,
-  locale,
-}) {
+/** The user's files: to read, and to hand over to Mirza. `onGive` is missing without an agent. */
+export function SourcesPane({ data, libraryName, onOpen, onGive, locale }) {
   const { t } = useTranslate();
+  const [library, setLibrary] = useState(ALL);
+  const [search, setSearch] = useState('');
+  const words = useDeferredValue(search);
+  const inLibrary = useMemo(() => visibleSources(data.sources, { library }), [data, library]);
+  const sources = useMemo(() => visibleSources(inLibrary, { search: words }), [inLibrary, words]);
   const [shown, setShown] = useState(STEP);
   const number = new Intl.NumberFormat(locale);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
@@ -41,47 +40,46 @@ export function SourcesPane({
         value={search}
         onChange={(event) => {
           setShown(STEP);
-          onSearch(event.target.value);
+          setSearch(event.target.value);
         }}
         placeholder={t('libraryPage.search')}
         slotProps={{ htmlInput: { 'aria-label': t('libraryPage.search') } }}
       />
-
-      {picked.size > 0 && (
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Typography variant="body2">
-            {t('libraryPage.picked', { n: number.format(picked.size) })}
-          </Typography>
-          <Button size="small" onClick={onClear}>
-            {t('libraryPage.clear')}
-          </Button>
-        </Stack>
+      {data.libraries.length > 1 && (
+        <TextField
+          select
+          size="small"
+          value={library}
+          onChange={(event) => {
+            setShown(STEP);
+            setLibrary(event.target.value);
+          }}
+          slotProps={{
+            select: { SelectDisplayProps: { 'aria-label': t('libraryPage.libraries') } },
+          }}
+        >
+          <MenuItem value={ALL}>{t('libraryPage.all')}</MenuItem>
+          {data.libraries.map((l) => (
+            <MenuItem key={l.id} value={l.id}>
+              {libraryName(l)}
+            </MenuItem>
+          ))}
+        </TextField>
       )}
 
       <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', overflowY: 'auto', flexGrow: 1 }}>
         {sources.slice(0, shown).map((source) => {
           const name = source.title || source.url || t('libraryPage.untitled');
           const ready = source.state === 'text_ready';
-          const on = picked.has(source.id);
           return (
             <Box
               component="li"
               key={source.id}
               sx={{ display: 'flex', borderTop: 1, borderColor: 'divider' }}
             >
-              {canPick && (
-                <Checkbox
-                  size="small"
-                  checked={on}
-                  disabled={!ready || (!on && picked.size >= MAX_PICKED)}
-                  onChange={() => onPick(source.id)}
-                  slotProps={{ input: { 'aria-label': t('libraryPage.pick', { name }) } }}
-                  sx={{ alignSelf: 'flex-start' }}
-                />
-              )}
               <ButtonBase
                 onClick={() => onOpen(source.id)}
-                sx={{ py: 1, px: canPick ? 0 : 0.5, flexGrow: 1, minWidth: 0, textAlign: 'start' }}
+                sx={{ py: 1, px: 0.5, flexGrow: 1, minWidth: 0, textAlign: 'start' }}
               >
                 <Box sx={{ width: 1, minWidth: 0 }}>
                   <Typography variant="subtitle2" noWrap title={name}>
@@ -102,12 +100,24 @@ export function SourcesPane({
                   </Typography>
                 </Box>
               </ButtonBase>
+              {onGive && ready && (
+                <Tooltip title={t('libraryPage.giveShort')}>
+                  <IconButton
+                    size="small"
+                    aria-label={t('libraryPage.give', { name })}
+                    onClick={() => onGive({ id: source.id, name })}
+                    sx={{ alignSelf: 'center' }}
+                  >
+                    <Iconify width={18} icon="mingcute:add-line" />
+                  </IconButton>
+                </Tooltip>
+              )}
             </Box>
           );
         })}
         {!sources.length && (
           <Typography component="li" variant="body2" color="text.secondary" sx={{ py: 3 }}>
-            {t(total ? 'libraryPage.noMatch' : 'libraryPage.empty')}
+            {t(inLibrary.length ? 'libraryPage.noMatch' : 'libraryPage.empty')}
           </Typography>
         )}
         {sources.length > shown && (

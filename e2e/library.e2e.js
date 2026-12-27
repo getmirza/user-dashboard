@@ -1,4 +1,4 @@
-// The library page with a mocked account and agent. The agent's contract is in
+// Mirza's page with a mocked account and agent. The agent's contract is in
 // the hub: docs/LIBRARY_WORKSPACE_PLAN_2026-12.md.
 import { expect, test } from '@playwright/test';
 
@@ -39,6 +39,23 @@ const segments = Array.from({ length: 450 }, (_, i) => ({
   text: `جمله‌ی ${i}`,
 }));
 
+// What the agent did: two files read, one output ordered.
+const steps = [
+  { tool: 'library_search', about: 'تخفیف', state: 'done' },
+  { tool: 'library_read', about: 'جلسه‌ی فروش', file: 's1', state: 'done' },
+  { tool: 'make_minutes', about: 'جلسه‌ی فروش', file: 's1', state: 'failed' },
+];
+const order = {
+  id: 's1',
+  when: 'هر ضبط تازه',
+  task: 'صورت‌جلسه بساز',
+  place: 'app',
+  state: 'on',
+  why: null,
+  runs: 1,
+  last: { at: '2026-12-20T08:00:00Z', title: 'جلسه‌ی فروش', state: 'done', reason: null },
+};
+
 const origin = new URL(process.env.BASE_URL ?? 'http://127.0.0.1:3033').origin;
 const headers = {
   'access-control-allow-origin': origin,
@@ -49,8 +66,10 @@ const headers = {
 const json = (body, status = 200) => ({ status, headers, json: body });
 
 /** A small agent: keeps what is said and answers on the next look. */
-async function openLibrary(page, { canScope = true, agent = 'ok', items = [] } = {}) {
+async function openMirza(page, { agent = 'ok', items = [], orders = [], slow = false } = {}) {
   const said = [];
+  const switched = [];
+  let working = null;
   const rows = [...items];
   let rev = 10;
   await page.addInitScript(() => {
@@ -85,13 +104,28 @@ async function openLibrary(page, { canScope = true, agent = 'ok', items = [] } =
     if (agent === 'none') return route.fulfill(json({ detail: 'No agent for this account' }, 404));
     if (agent === 'down') return route.fulfill(json({ detail: 'Not Found' }, 404));
     if (path.startsWith('/feed')) {
-      const body = { items: rows, cursor: rev, more: false, jobs: [] };
-      return route.fulfill(json(canScope ? { ...body, can_scope: true } : body));
+      return route.fulfill(
+        json({
+          items: rows,
+          cursor: rev,
+          more: false,
+          jobs: [],
+          now: working && { ref: working, steps: steps.slice(0, 1) },
+          ...(orders && { orders, orders_left_today: 9 }),
+        })
+      );
     }
     if (path.endsWith('/answer')) {
       const row = rows.find((m) => path.includes(m.ref));
       Object.assign(row, { state: 'closed', text: 'پاک نشد.' });
       return route.fulfill(json(row));
+    }
+    if (path.startsWith('/orders/')) {
+      const { on } = request.postDataJSON();
+      switched.push([path, on]);
+      return route.fulfill(
+        json({ orders: orders.map((o) => ({ ...o, state: on ? 'on' : 'off' })) })
+      );
     }
     const ref = path.split('/').at(-1);
     const body = request.postDataJSON();
@@ -106,16 +140,20 @@ async function openLibrary(page, { canScope = true, agent = 'ok', items = [] } =
       at: Date.now(),
       rev,
     };
-    // One of the picked files is gone: the server says what it really used.
-    if (body.scope) {
-      question.scope = body.scope.source_ids
-        ? { source_ids: body.scope.source_ids.slice(0, 1) }
-        : body.scope;
+    if (slow) {
+      working = ref;
+      rows.push({ ...question, state: 'answering' });
+      return route.fulfill(json(question, 202));
     }
     const failed = agent === 'fails' && !body.retry;
     const known = rows.findIndex((m) => m.ref === ref);
     if (known >= 0) rows.splice(known, 1);
-    rows.push({ ...question, state: failed ? 'failed' : 'done', reason: failed ? 'x' : null });
+    rows.push({
+      ...question,
+      state: failed ? 'failed' : 'done',
+      reason: failed ? 'x' : null,
+      steps: failed ? null : steps,
+    });
     if (!failed) {
       rows.push({
         ref: `${ref}-a`,
@@ -130,39 +168,110 @@ async function openLibrary(page, { canScope = true, agent = 'ok', items = [] } =
     return route.fulfill(json(question, 202));
   });
   await page.goto('/dashboard/library/');
-  await expect(page.getByRole('heading', { name: 'کتابخانه', level: 1 })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'میرزا', level: 1 })).toBeVisible({
     timeout: 20_000,
   });
-  return said;
+  return { said, switched };
 }
 
 const show = async (page, isMobile, pane) => {
   if (isMobile) await page.getByRole('tab', { name: pane, exact: true }).click();
 };
+const box = (page) => page.getByRole('textbox', { name: 'چه کاری را به میرزا می‌سپاری؟' });
 const ask = async (page, text) => {
-  await page.getByRole('textbox', { name: /بپرس$/ }).fill(text);
-  await page.getByRole('button', { name: 'بپرس', exact: true }).click();
+  await box(page).fill(text);
+  await page.getByRole('button', { name: 'بفرست', exact: true }).click();
 };
+const ANSWER = 'سقف تخفیف ۱۵ درصد شد';
 
-test('asks only the picked files and shows how many were really used', async ({
+test('work is given in words alone, and what Mirza did can be opened', async ({ page }) => {
+  const { said } = await openMirza(page);
+  await page.getByRole('button', { name: /برای جلسه‌ی بعدی آماده‌ام کن/ }).click();
+  expect(said).toHaveLength(0); // an example only fills the box
+  await page.getByRole('button', { name: 'بفرست', exact: true }).click();
+  await expect(page.getByText(ANSWER)).toBeVisible();
+  expect(said[0].text).toMatch(/^برای جلسه‌ی بعدی/);
+  await page.getByRole('button', { name: 'چه کرد: ۳ قدم' }).click();
+  await expect(page.getByText('در پرونده‌ها گشت: تخفیف')).toBeVisible();
+  await expect(page.getByText(/سفارش ساخت: صورت‌جلسه: .*\(نشد\)/)).toBeVisible();
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'خواند' })
+    .getByRole('button', { name: 'جلسه‌ی فروش' })
+    .click();
+  await expect(page.getByRole('dialog', { name: 'جلسه‌ی فروش' })).toBeVisible();
+});
+
+test('the steps are seen while the work goes on', async ({ page }) => {
+  const long = Array.from({ length: 12 }, (_, i) => ({
+    ref: `a${i}`,
+    role: 'assistant',
+    kind: 'text',
+    text: `جواب ${i}`,
+    state: 'done',
+    at: i,
+  }));
+  await openMirza(page, { slow: true, items: long });
+  await ask(page, 'سقف تخفیف؟');
+  await expect(page.getByText('میرزا دارد کار می‌کند…')).toBeVisible();
+  await expect(page.getByText('در پرونده‌ها گشت: تخفیف')).toBeInViewport({ ratio: 1 });
+});
+
+test('a file is handed over from the list and from the open file', async ({ page, isMobile }) => {
+  const { said } = await openMirza(page);
+  await show(page, isMobile, 'پرونده‌ها');
+  await expect(page.getByRole('button', { name: 'سپردن «ضبط خراب» به میرزا' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'سپردن «پیام قرارداد» به میرزا' }).click();
+  await show(page, isMobile, 'پرونده‌ها');
+  await page.getByRole('button', { name: /^جلسه‌ی فروش/ }).click();
+  await page.getByRole('button', { name: 'به میرزا بسپار', exact: true }).click();
+  await page.getByRole('button', { name: 'برداشتن «پیام قرارداد»' }).click();
+  await expect(page.getByRole('button', { name: 'بفرست', exact: true })).toBeDisabled();
+  await ask(page, 'خلاصه کن');
+  await expect(page.getByText(ANSWER)).toBeVisible();
+  expect(said[0].text).toBe('[جلسه‌ی فروش](file:s1)\nخلاصه کن');
+  await expect(page.getByRole('log').getByText('file:s1')).toHaveCount(0);
+});
+
+test('a standing order is seen and switched off', async ({ page, isMobile }) => {
+  const { switched } = await openMirza(page, { orders: [order] });
+  await show(page, isMobile, 'کارهای همیشگی');
+  await expect(page.getByText('آخرین بار انجام شد: جلسه‌ی فروش')).toBeVisible();
+  const toggle = page.getByRole('switch', { name: 'هر ضبط تازه: صورت‌جلسه بساز' });
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  expect(switched).toEqual([['/orders/s1', false]]);
+});
+
+test('what an order did by itself is in the talk, and a first order is one tap away', async ({
   page,
   isMobile,
 }) => {
-  const said = await openLibrary(page);
-  await show(page, isMobile, 'پرونده‌ها');
-  await page.getByRole('checkbox', { name: 'انتخاب «جلسه‌ی فروش»' }).check();
-  await page.getByRole('checkbox', { name: 'انتخاب «پیام قرارداد»' }).check();
-  await expect(page.getByRole('checkbox', { name: 'انتخاب «ضبط خراب»' })).toBeDisabled();
-  await show(page, isMobile, 'پرسش');
-  await expect(page.getByRole('textbox', { name: 'از ۲ پرونده بپرس' })).toBeVisible();
-  await ask(page, 'سقف تخفیف؟');
-  await expect(page.getByText('سقف تخفیف ۱۵ درصد شد')).toBeVisible();
-  expect(said[0].scope).toEqual({ source_ids: ['s1', 's2'] });
-  await expect(page.getByText('۱ پرونده', { exact: true })).toBeVisible();
+  const run = { role: 'user', kind: 'text', state: 'done', order: 's1', rev: 1 };
+  await openMirza(page, {
+    items: [
+      { ...run, ref: 'r1', text: 'صورت‌جلسه بساز\n«درس»', reason: 'not_meant', at: 5 },
+      { ref: 'f1', role: 'assistant', kind: 'file', title: 'صورت‌جلسه.pdf', state: 'done', at: 6 },
+    ],
+  });
+  await expect(page.getByText('کار همیشگی', { exact: true })).toBeVisible();
+  await expect(page.getByText('ربطی نداشت')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'صورت‌جلسه.pdf' })).toBeVisible();
+  await show(page, isMobile, 'کارهای همیشگی');
+  await page.getByRole('button', { name: 'هر جلسه‌ی تازه را صورت‌جلسه کن' }).click();
+  await expect(box(page)).toHaveValue('هر جلسه‌ی تازه را صورت‌جلسه کن');
+});
+
+test('an agent without standing orders promises none', async ({ page }) => {
+  await openMirza(page, { orders: null });
+  await ask(page, 'سلام');
+  await expect(page.getByText(ANSWER)).toBeVisible();
+  await expect(page.getByText('کارهای همیشگی')).toHaveCount(0);
 });
 
 test('a moment in the answer opens the file at that sentence', async ({ page }) => {
-  await openLibrary(page);
+  await openMirza(page);
   await ask(page, 'سقف تخفیف؟');
   // Really clickable: nothing floats over the button on a phone.
   await page.getByRole('button', { name: 'دقیقه‌ی ۵۰' }).click();
@@ -174,46 +283,14 @@ test('a moment in the answer opens the file at that sentence', async ({ page }) 
 });
 
 test('an unsafe link in an answer goes nowhere', async ({ page }) => {
-  await openLibrary(page);
+  await openMirza(page);
   await ask(page, 'سلام');
   await expect(page.getByText('بد', { exact: true })).not.toHaveAttribute('href', /javascript/);
   await expect(page.locator('img[src*=evil]')).toHaveCount(0);
 });
 
-test('an agent that cannot limit files offers no ticks and says "all"', async ({
-  page,
-  isMobile,
-}) => {
-  const said = await openLibrary(page, { canScope: false });
-  await page.getByRole('tab', { name: 'جلسات کاری' }).click();
-  await show(page, isMobile, 'پرونده‌ها');
-  await expect(page.getByRole('button', { name: /جلسه‌ی فروش/ })).toBeVisible();
-  await expect(page.getByRole('checkbox')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'صورت‌جلسه' })).toHaveCount(0);
-  await show(page, isMobile, 'پرسش');
-  await expect(page.getByRole('textbox', { name: 'از همه‌ی پرونده‌ها بپرس' })).toBeVisible();
-  await ask(page, 'سلام');
-  await expect(page.getByText('سقف تخفیف ۱۵ درصد شد')).toBeVisible();
-  expect(said[0].scope).toBeUndefined();
-});
-
-test('the open library limits the question, and changing it drops the picks', async ({
-  page,
-  isMobile,
-}) => {
-  const said = await openLibrary(page);
-  await show(page, isMobile, 'پرونده‌ها');
-  await page.getByRole('checkbox', { name: 'انتخاب «پیام قرارداد»' }).check();
-  await page.getByRole('tab', { name: 'جلسات کاری' }).click();
-  await expect(page.getByText('پرونده انتخاب شد')).toHaveCount(0);
-  await show(page, isMobile, 'پرسش');
-  await ask(page, 'سلام');
-  await expect(page.getByText('سقف تخفیف ۱۵ درصد شد')).toBeVisible();
-  expect(said[0].scope).toEqual({ library_id: 'work' });
-});
-
 test('a failed question is asked again under the same id', async ({ page }) => {
-  const said = await openLibrary(page, { agent: 'fails' });
+  const { said } = await openMirza(page, { agent: 'fails' });
   await ask(page, 'سقف تخفیف؟');
   await expect(page.getByText('جواب نیامد.')).toBeVisible();
   await page.getByRole('button', { name: 'دوباره' }).click();
@@ -223,7 +300,7 @@ test('a failed question is asked again under the same id', async ({ page }) => {
 });
 
 test('without an agent the files still open', async ({ page, isMobile }) => {
-  await openLibrary(page, { agent: 'none' });
+  await openMirza(page, { agent: 'none' });
   await expect(page.getByText('پرسیدن هنوز برای این حساب باز نشده است')).toBeVisible();
   await show(page, isMobile, 'پرونده‌ها');
   await page.getByRole('button', { name: /پیام قرارداد/ }).click();
@@ -232,13 +309,13 @@ test('without an agent the files still open', async ({ page, isMobile }) => {
 
 test('a broken agent is said and the page stays', async ({ page }) => {
   // A proxy answers a bare 404 while the agent restarts: not "no agent".
-  await openLibrary(page, { agent: 'down' });
+  await openMirza(page, { agent: 'down' });
   await expect(page.getByText('میرزا الان در دسترس نیست')).toBeVisible();
   await expect(page.getByText('پرسیدن هنوز برای این حساب')).toHaveCount(0);
 });
 
 test('a yes/no question is answered on the page', async ({ page }) => {
-  await openLibrary(page, {
+  await openMirza(page, {
     items: [
       { ref: 'c1', role: 'assistant', kind: 'confirm', text: 'پاک شود؟', state: 'open', at: 5 },
     ],
@@ -247,14 +324,12 @@ test('a yes/no question is answered on the page', async ({ page }) => {
   await expect(page.getByText('پاک نشد.')).toBeVisible();
 });
 
-test('making from picked files, no overflow, and private telemetry', async ({ page, isMobile }) => {
-  const said = await openLibrary(page);
+test('no overflow, and private telemetry', async ({ page, isMobile }) => {
+  await openMirza(page, { orders: [order] });
   await show(page, isMobile, 'پرونده‌ها');
-  await page.getByRole('checkbox', { name: 'انتخاب «جلسه‌ی فروش»' }).check();
-  await show(page, isMobile, 'ساخته‌ها');
-  await page.getByRole('button', { name: 'صورت‌جلسه' }).click();
-  await expect(page.getByText('سقف تخفیف ۱۵ درصد شد')).toBeVisible();
-  expect(said[0].text).toContain('صورت‌جلسه');
+  await page.getByRole('button', { name: 'سپردن «جلسه‌ی فروش» به میرزا' }).click();
+  await ask(page, 'سقف تخفیف؟');
+  await expect(page.getByText(ANSWER)).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
   );

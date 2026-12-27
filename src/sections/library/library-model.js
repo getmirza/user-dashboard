@@ -1,9 +1,9 @@
-// Pure logic of the library page: which files a question covers, the talk with
-// the agent, and links to a moment. No React and no network here.
+// Pure logic of Mirza's page: the user's files, the talk with the agent, and
+// links to a file or a moment. No React and no network here.
 
 export const ALL = 'all';
-/** The agent takes at most this many picked files. */
-export const MAX_PICKED = 50;
+/** Files the user may hand over with one message. */
+export const MAX_GIVEN = 10;
 
 const fold = (text) =>
   (text || '').toLowerCase().replaceAll('ي', 'ی').replaceAll('ك', 'ک').replaceAll('\u200c', ' ');
@@ -17,15 +17,24 @@ export function visibleSources(sources, { library = ALL, search = '' } = {}) {
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 }
 
-/**
- * What a question may read: the picked files, else the open library, else
- * everything (null). Without `canScope` the server would ignore a choice, so
- * none is sent and the page says "everything".
- */
-export function scopeOf({ picked, library, canScope }) {
-  if (!canScope) return null;
-  if (picked.size) return { source_ids: [...picked] };
-  return library === ALL ? null : { library_id: library };
+/** The message as the agent reads it: the files handed over, then the words. */
+export function withFiles(text, files) {
+  const links = files.map((f) => `[${f.name.replace(/[[\]()\n]/g, ' ').trim()}](file:${f.id})`);
+  return [links.join('، '), text].filter(Boolean).join('\n');
+}
+
+/** The user's own words again, in pieces: plain text, and { name, id, second } for a file. */
+export function splitFiles(text) {
+  const pieces = [];
+  let from = 0;
+  for (const match of text.matchAll(/\[([^\]\n]*)\]\((file:[^)\s]+)\)/g)) {
+    const file = parseFileLink(match[2]);
+    if (file) {
+      pieces.push(text.slice(from, match.index), { name: match[1], ...file });
+      from = match.index + match[0].length;
+    }
+  }
+  return [...pieces, text.slice(from)].filter(Boolean);
 }
 
 /** A new message id: `app` and 32 hex digits, as the agent expects. */

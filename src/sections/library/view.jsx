@@ -1,7 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
-import { useMemo, useState, useEffect, useCallback, useDeferredValue } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -22,25 +22,25 @@ import { listSources, listLibraries } from 'src/lib/toolkit/library';
 import { Reader } from './reader';
 import { useAgent } from './use-agent';
 import { ChatPane } from './chat-pane';
-import { MadePane } from './made-pane';
+import { OrdersPane } from './orders-pane';
 import { SourcesPane } from './sources-pane';
-import { ALL, scopeOf, MAX_PICKED, visibleSources } from './library-model';
+import { withFiles, MAX_GIVEN } from './library-model';
 
 // ----------------------------------------------------------------------
 
-const PANES = ['sources', 'ask', 'made'];
+const EMPTY = { text: '', files: [] };
+// The rest of the height: header, title, tabs, and the floating button below.
+const HEIGHT = { xs: 'calc(100dvh - 335px)', lg: 'calc(100dvh - 225px)' };
 
+/** Mirza, the agent, on the web: work is given here; the files are its material. */
 export function LibraryView() {
   const { t, currentLang } = useTranslate();
   const locale = currentLang?.value === 'fa' ? 'fa-IR' : 'en-US';
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const isWide = useMediaQuery((theme) => theme.breakpoints.up('lg'));
 
   const [data, setData] = useState(null); // { libraries, sources }
   const [failed, setFailed] = useState(false);
-  const [library, setLibrary] = useState(ALL);
-  const [search, setSearch] = useState('');
-  const [picked, setPicked] = useState(new Set());
+  const [draft, setDraft] = useState(EMPTY);
   const [pane, setPane] = useState('ask');
   const [reading, setReading] = useState(null); // { source, second }
   const agent = useAgent();
@@ -66,43 +66,14 @@ export function LibraryView() {
     load();
   }, [load]);
 
-  const deferredSearch = useDeferredValue(search);
-  const inLibrary = useMemo(
-    () => visibleSources(data?.sources ?? [], { library }),
-    [data, library]
-  );
-  const visible = useMemo(
-    () => visibleSources(inLibrary, { search: deferredSearch }),
-    [inLibrary, deferredSearch]
-  );
-  const libraryName = (id) => {
-    const found = data?.libraries.find((l) => l.id === id);
-    return found?.is_default ? t('libraryPage.mainLibrary') : (found?.name ?? '');
-  };
-
-  /** "from 3 files", "from the library X", or "from everything". */
-  const scopeLabel = (scope) => {
-    if (scope?.source_ids) {
-      return t('libraryPage.fromFiles', { n: number.format(scope.source_ids.length) });
-    }
-    if (scope?.library_id) {
-      return t('libraryPage.fromLibrary', { name: libraryName(scope.library_id) });
-    }
-    return t('libraryPage.fromAll');
-  };
-
-  const scope = scopeOf({ picked, library, canScope: agent.canScope });
-
-  const ask = (text, extra = {}) => {
-    const kind = Object.keys(scope ?? {})[0];
+  const send = () => {
+    const text = withFiles(draft.text.trim(), draft.files);
     track('library_asked', {
-      scope: { source_ids: 'files', library_id: 'library' }[kind] ?? 'all',
-      files: picked.size,
-      again: agent.messages.findLast((m) => m.role === 'user')?.text === text,
-      ...extra,
+      files: draft.files.length,
+      again: agent.messages.findLast((m) => m.role === 'user' && !m.order)?.text === text,
     });
-    agent.ask(text, scope ?? undefined);
-    setPane('ask');
+    agent.ask(text);
+    setDraft(EMPTY);
   };
 
   const open = (id, second = null) => {
@@ -112,46 +83,89 @@ export function LibraryView() {
     else toast.info(t('libraryPage.fileMissing'));
   };
 
-  const togglePick = (id) =>
-    setPicked((old) => {
-      const next = new Set(old);
-      if (!next.delete(id) && next.size < MAX_PICKED) next.add(id);
-      return next;
-    });
+  const give = (file) => {
+    setDraft((old) =>
+      old.files.length >= MAX_GIVEN || old.files.some((f) => f.id === file.id)
+        ? old
+        : { ...old, files: [...old.files, file] }
+    );
+    setReading(null);
+    setPane('ask');
+  };
+  const canGive = agent.status !== 'none';
 
   const panes = {
-    sources: (
-      <SourcesPane
-        sources={visible}
-        total={inLibrary.length}
-        search={search}
-        onSearch={setSearch}
-        picked={picked}
-        onPick={togglePick}
-        onClear={() => setPicked(new Set())}
-        canPick={agent.canScope}
+    ask: (
+      <ChatPane
+        agent={agent}
+        draft={draft}
+        onDraft={setDraft}
+        onSend={send}
         onOpen={open}
         locale={locale}
       />
     ),
-    ask: (
-      <ChatPane
-        agent={agent}
-        askLabel={t('libraryPage.askFrom', { from: scopeLabel(scope) })}
-        // Only a limited question says what it read: the server's own word.
-        scopeLabelOf={(used) => (used ? scopeLabel(used) : '')}
-        onAsk={ask}
-        onOpen={open}
-      />
-    ),
-    made: (
-      <MadePane
-        agent={agent}
-        canMake={agent.canScope && picked.size > 0 && agent.status === 'ready'}
-        onMake={(kind) => ask(t(`libraryPage.orders.${kind}`), { make: kind })}
-      />
+    // An older agent has no standing orders: then nothing is promised.
+    ...(agent.orders && {
+      orders: (
+        <OrdersPane
+          agent={agent}
+          onExample={(text) => {
+            setDraft((old) => ({ ...old, text }));
+            setPane('ask');
+          }}
+        />
+      ),
+    }),
+    sources: (
+      <>
+        {failed && (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={load}>
+                {t('libraryPage.again')}
+              </Button>
+            }
+          >
+            {t('libraryPage.loadFailed')}
+          </Alert>
+        )}
+        {!data && !failed && (
+          <Stack alignItems="center" sx={{ py: 4 }}>
+            <CircularProgress size={24} aria-label={t('libraryPage.reading')} />
+          </Stack>
+        )}
+        {data && (
+          <SourcesPane
+            data={data}
+            libraryName={(l) => (l.is_default ? t('libraryPage.mainLibrary') : l.name)}
+            onOpen={open}
+            onGive={canGive ? give : undefined}
+            locale={locale}
+          />
+        )}
+      </>
     ),
   };
+
+  const card = (id, sx) => (
+    <Card
+      key={id}
+      component="section"
+      aria-label={t(`libraryPage.panes.${id}`)}
+      sx={{ p: 2, minHeight: 0, display: 'flex', flexDirection: 'column', ...sx }}
+    >
+      {isWide && id !== 'ask' && (
+        <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
+          {t(`libraryPage.panes.${id}`)}
+        </Typography>
+      )}
+      <Box sx={{ flexGrow: 1, minHeight: 0, ...(id === 'orders' && { overflowY: 'auto' }) }}>
+        {panes[id]}
+      </Box>
+    </Card>
+  );
 
   return (
     <DashboardContent maxWidth="xl">
@@ -159,85 +173,37 @@ export function LibraryView() {
         {t('libraryPage.title')}
       </Typography>
 
-      {failed && (
-        <Alert
-          severity="error"
-          action={
-            <Button color="inherit" size="small" onClick={load}>
-              {t('libraryPage.again')}
-            </Button>
-          }
+      {isWide ? (
+        <Box
+          sx={{
+            gap: 2,
+            height: HEIGHT,
+            minHeight: 480,
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) 340px',
+            gridTemplateRows: 'minmax(0, 1fr)',
+          }}
         >
-          {t('libraryPage.loadFailed')}
-        </Alert>
-      )}
-      {!data && !failed && (
-        <Stack alignItems="center" sx={{ py: 8 }}>
-          <CircularProgress aria-label={t('libraryPage.reading')} />
-        </Stack>
-      )}
-
-      {data && (
+          {card('ask')}
+          <Stack spacing={2} sx={{ minHeight: 0 }}>
+            {panes.orders && card('orders', { flexShrink: 0, maxHeight: '45%' })}
+            {card('sources', { flexGrow: 1 })}
+          </Stack>
+        </Box>
+      ) : (
         <>
-          {data.libraries.length > 1 && (
-            <Tabs
-              value={library}
-              onChange={(_, value) => {
-                // A file picked in another library would be asked without being seen.
-                setPicked(new Set());
-                setLibrary(value);
-              }}
-              variant="scrollable"
-              allowScrollButtonsMobile
-              aria-label={t('libraryPage.libraries')}
-              sx={{ mb: 2 }}
-            >
-              <Tab value={ALL} label={t('libraryPage.all')} />
-              {data.libraries.map((l) => (
-                <Tab key={l.id} value={l.id} label={libraryName(l.id)} />
-              ))}
-            </Tabs>
-          )}
-          {!isWide && (
-            <Tabs
-              value={pane}
-              onChange={(_, value) => setPane(value)}
-              variant="fullWidth"
-              aria-label={t('libraryPage.title')}
-              sx={{ mb: 2 }}
-            >
-              {PANES.map((id) => (
-                <Tab key={id} value={id} label={t(`libraryPage.panes.${id}`)} />
-              ))}
-            </Tabs>
-          )}
-          <Box
-            sx={{
-              gap: 2,
-              display: 'grid',
-              // The rest: header, title, tabs, and the floating button below.
-              height: { xs: 'calc(100dvh - 335px)', lg: 'calc(100dvh - 275px)' },
-              minHeight: 380,
-              gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '300px minmax(0, 1fr) 240px' },
-              gridTemplateRows: 'minmax(0, 1fr)',
-            }}
+          <Tabs
+            value={panes[pane] ? pane : 'ask'}
+            onChange={(_, value) => setPane(value)}
+            variant="fullWidth"
+            aria-label={t('libraryPage.title')}
+            sx={{ mb: 2 }}
           >
-            {PANES.filter((id) => isWide || id === pane).map((id) => (
-              <Card
-                key={id}
-                component="section"
-                aria-label={t(`libraryPage.panes.${id}`)}
-                sx={{ p: 2, minHeight: 0, display: 'flex', flexDirection: 'column' }}
-              >
-                {isWide && (
-                  <Typography variant="h6" component="h2" sx={{ mb: 1.5 }}>
-                    {t(`libraryPage.panes.${id}`)}
-                  </Typography>
-                )}
-                <Box sx={{ flexGrow: 1, minHeight: 0 }}>{panes[id]}</Box>
-              </Card>
+            {Object.keys(panes).map((id) => (
+              <Tab key={id} value={id} label={t(`libraryPage.panes.${id}`)} />
             ))}
-          </Box>
+          </Tabs>
+          {card(panes[pane] ? pane : 'ask', { height: HEIGHT, minHeight: 380 })}
         </>
       )}
 
@@ -247,6 +213,7 @@ export function LibraryView() {
           source={reading.source}
           second={reading.second}
           onClose={() => setReading(null)}
+          onGive={canGive ? give : undefined}
         />
       )}
     </DashboardContent>

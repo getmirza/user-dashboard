@@ -933,19 +933,11 @@
     "pageRange": "{{from}}–{{to}} of {{count}}"
   },
   "libraryPage": {
-    "title": "Library",
+    "title": "Mirza",
     "libraries": "Libraries",
     "all": "All",
     "mainLibrary": "Main library",
-    "panes": {
-      "sources": "Files",
-      "ask": "Ask",
-      "made": "Made"
-    },
     "search": "Search file names",
-    "picked": "{{n}} files picked",
-    "clear": "Clear",
-    "pick": "Pick “{{name}}”",
     "untitled": "Untitled",
     "minutes": "{{n}} min",
     "comma": ", ",
@@ -968,13 +960,6 @@
       "text_pending": "Text is being written",
       "server_only": "Only on the server"
     },
-    "fromAll": "all files",
-    "fromFiles": "{{n}} files",
-    "fromLibrary": "the library “{{name}}”",
-    "askFrom": "Ask {{from}}",
-    "ask": "Ask",
-    "start": "Ask anything your files know. Tap a file name or a time in the answer to open it there.",
-    "thinking": "Mirza is preparing the answer…",
     "again": "Try again",
     "failed": "No answer came.",
     "noCredit": "The account has too little credit.",
@@ -983,23 +968,7 @@
     "notSent": "Not sent. Tap again.",
     "down": "Mirza cannot be reached now. The talk is kept.",
     "noAgent": "Asking is not open for this account yet. You can read and play your files.",
-    "makeHint": "Make something from the picked files. It is paid from your credit.",
-    "makePickFirst": "Pick files first.",
-    "outputs": {
-      "summary": "Summary",
-      "minutes": "Minutes",
-      "notes": "Study notes",
-      "quiz": "Quiz"
-    },
-    "orders": {
-      "summary": "Make a summary of these files.",
-      "minutes": "Make minutes of these files.",
-      "notes": "Make study notes of these files.",
-      "quiz": "Make a quiz from these files."
-    },
-    "made": "Recently made",
     "making": "Making {{what}} from “{{title}}”",
-    "nothingMade": "Nothing made yet.",
     "downloadFailed": "The file did not come. Tap again.",
     "fileMissing": "This file was not found in the library.",
     "sound": "Play the sound",
@@ -1013,6 +982,69 @@
     },
     "close": "Close",
     "loadFailed": "The library did not open.",
-    "makeByAsking": "Tell Mirza in “Ask” what to make and from which file. It is paid from your credit."
+    "panes": {
+      "ask": "Talk",
+      "orders": "Standing orders",
+      "sources": "Files"
+    },
+    "start": "Say what you want done. Mirza finds the files, reads them and brings the result here.",
+    "jobs": {
+      "meeting": "Get me ready for the next meeting: what was decided before, and what is still open?",
+      "tasks": "Find the tasks given to people in this week’s recordings and make a PDF.",
+      "compare": "Compare the last two meetings: what changed?"
+    },
+    "say": "What should Mirza do?",
+    "send": "Send",
+    "give": "Give “{{name}}” to Mirza",
+    "giveShort": "Give to Mirza",
+    "ungive": "Remove “{{name}}”",
+    "working": "Mirza is working…",
+    "steps": "What it did: {{n}} steps",
+    "standing": "Standing order",
+    "notMeant": "This file was not what the order is about; nothing was done.",
+    "did": {
+      "library_list": "Looked through the files",
+      "library_search": "Searched the files",
+      "library_read": "Read",
+      "chat_history": "Searched earlier talk",
+      "web_search": "Searched the web",
+      "library_edit": "Change in the library",
+      "standing_order": "Standing orders",
+      "bot": "Account and settings",
+      "make": "Ordered: {{what}}",
+      "failed": "did not work"
+    },
+    "orders": {
+      "none": "Say once what you always need; from then on Mirza does it by itself. It asks for your yes before it starts.",
+      "examples": {
+        "minutes": "Make minutes of every new meeting",
+        "evening": "Every night at 9, tell me what was recorded today and what is still open"
+      },
+      "notYet": "Has not run yet.",
+      "noCredit": "Credit ran out, so this is off. Switch it on after buying more.",
+      "limit": "Today’s limit is reached; the rest is done tomorrow.",
+      "last": {
+        "given": "Waiting",
+        "running": "Running",
+        "done": "Last run done",
+        "skipped": "Last file was not relevant",
+        "failed": "Last run failed"
+      }
+    },
+    "made": {
+      "summary": "summary",
+      "notes": "notes",
+      "minutes": "minutes",
+      "quiz": "quiz",
+      "outline": "outline",
+      "highlights": "highlights",
+      "translation": "translation",
+      "as_is": "text file",
+      "voice": "reading aloud",
+      "subtitles": "subtitles",
+      "audio": "audio",
+      "subtitled_video": "subtitled video",
+      "highlight_clip": "clip"
+    }
   }
 }

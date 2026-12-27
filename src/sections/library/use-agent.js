@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from 'react';
 
 import { track } from 'src/lib/track';
-import { hasAgent, readFeed, askAgent, answerAgent } from 'src/lib/agent/agent';
+import { hasAgent, readFeed, askAgent, answerAgent, switchOrder } from 'src/lib/agent/agent';
 
 import { newRef, isWorking, mergeMessages } from './library-model';
 
@@ -22,7 +22,9 @@ export function useAgent() {
   const [status, setStatus] = useState(hasAgent() ? 'loading' : 'none');
   const [messages, setMessages] = useState([]);
   const [jobs, setJobs] = useState([]);
-  const [canScope, setCanScope] = useState(false);
+  const [now, setNow] = useState(null); // { ref, steps } of the work going on
+  const [orders, setOrders] = useState(null); // null: this agent has none to show
+  const [ordersLeft, setOrdersLeft] = useState(null);
   const cursor = useRef(0);
   const reading = useRef(false);
   const askedAt = useRef(new Map());
@@ -35,6 +37,7 @@ export function useAgent() {
       track('library_answered', {
         ok: m.state === 'done',
         reason: m.reason ?? '',
+        steps: m.steps?.length ?? 0,
         ms: Date.now() - start,
       });
     });
@@ -52,7 +55,10 @@ export function useAgent() {
         report(feed.items);
         setMessages((old) => mergeMessages(old, feed.items));
         setJobs(feed.jobs ?? []);
-        setCanScope(feed.can_scope === true);
+        setNow(feed.now ?? null);
+        // null in the feed: not known this time, so what is shown stays.
+        if (feed.orders) setOrders(feed.orders);
+        setOrdersLeft(feed.orders_left_today ?? null);
         more = feed.more && feed.cursor > from;
       }
       setStatus('ready');
@@ -99,8 +105,7 @@ export function useAgent() {
   }, []);
 
   const ask = useCallback(
-    (text, scope) =>
-      send({ ref: newRef(), role: 'user', kind: 'text', text, scope, at: Date.now() }, false),
+    (text) => send({ ref: newRef(), role: 'user', kind: 'text', text, at: Date.now() }, false),
     [send]
   );
 
@@ -112,10 +117,28 @@ export function useAgent() {
     [send]
   );
 
-  const answer = useCallback(async (ref, yes) => {
-    const row = await answerAgent(ref, yes);
-    setMessages((old) => mergeMessages(old, [row]));
-  }, []);
+  const answer = useCallback(
+    async (ref, yes) => {
+      const row = await answerAgent(ref, yes);
+      setMessages((old) => mergeMessages(old, [row]));
+      sync(); // a yes may have started an order
+    },
+    [sync]
+  );
 
-  return { status, messages, jobs, canScope, ask, retry, answer, sync };
+  const change = useCallback(async (id, on) => setOrders(await switchOrder(id, on)), []);
+
+  return {
+    status,
+    messages,
+    jobs,
+    now,
+    orders,
+    ordersLeft,
+    ask,
+    retry,
+    answer,
+    sync,
+    switchOrder: change,
+  };
 }

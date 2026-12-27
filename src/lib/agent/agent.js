@@ -7,7 +7,7 @@ import { createClient } from 'src/lib/http/create-client';
 
 // Mirza's agent, the same talk as in the Qalam app and the bot. Contract: hub
 // docs/LIBRARY_WORKSPACE_PLAN_2026-12.md. Trial builds only: with no address
-// the library page shows files and no question box.
+// the page shows files and nobody to give work to.
 const client = createClient({ baseURL: CONFIG.agentUrl, loginUrl: paths.auth.signIn });
 
 export const hasAgent = () => !!CONFIG.agentUrl;
@@ -19,8 +19,8 @@ export async function readFeed(since = 0) {
 }
 
 /** Safe to repeat: one `ref` is asked once. `retry` asks a failed one again. */
-export async function askAgent({ ref, text, scope, retry = false }) {
-  const { data } = await client.put(`/messages/${ref}`, { text, retry, ...(scope && { scope }) });
+export async function askAgent({ ref, text, retry = false }) {
+  const { data } = await client.put(`/messages/${ref}`, { text, retry });
   return data;
 }
 
@@ -28,6 +28,12 @@ export async function askAgent({ ref, text, scope, retry = false }) {
 export async function answerAgent(ref, yes) {
   const { data } = await client.post(`/messages/${ref}/answer`, { yes });
   return data;
+}
+
+/** Switch a standing order; all of them come back. */
+export async function switchOrder(id, on) {
+  const { data } = await client.post(`/orders/${id}`, { on });
+  return data.orders;
 }
 
 export async function downloadAgentFile(ref) {

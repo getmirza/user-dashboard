@@ -67,7 +67,7 @@ const Sentence = memo(({ segment, on, onPlay }) => (
 ));
 
 /** One library item: its text, its sound, and the moment an answer pointed at. */
-export function Reader({ source, second, onClose }) {
+export function Reader({ source, second, onClose, onGive }) {
   const { t } = useTranslate();
   const fullScreen = useMediaQuery((theme) => theme.breakpoints.down('md'));
   const [content, setContent] = useState(null);
@@ -187,6 +187,11 @@ export function Reader({ source, second, onClose }) {
         {content?.text && <MarkdownRenderer content={content.text} allowHtml={false} />}
       </DialogContent>
       <DialogActions>
+        {onGive && source.state === 'text_ready' && (
+          <Button variant="contained" onClick={() => onGive({ id: source.id, name })}>
+            {t('libraryPage.giveShort')}
+          </Button>
+        )}
         <Button onClick={onClose}>{t('libraryPage.close')}</Button>
       </DialogActions>
     </Dialog>
