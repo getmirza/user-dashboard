@@ -126,7 +126,8 @@ export async function listAllFiles({ onFirstPage } = {}) {
 
   // A file added while reading shifts the pages; keep each file once.
   const items = [...new Map(pages.flat().map((file) => [file.uid, file])).values()];
-  return { items, total: first.total, failed };
+  // Pages are cut by update time only, so files can also slip between two pages.
+  return { items, total: first.total, failed: failed || items.length < first.total };
 }
 
 export async function getFile(uid, { details = true } = {}) {

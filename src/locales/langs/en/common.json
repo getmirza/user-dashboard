@@ -920,7 +920,7 @@
     "delete": "Delete",
     "noFile": "The original of this item is not in your files",
     "confirmDelete": "Delete “{{name}}”?",
-    "confirmDeleteInLibrary": "Delete the file “{{name}}”? Its name stays in the library.",
+    "confirmDeleteInLibrary": "Delete the file “{{name}}”? The item stays in the library, but its file will no longer open.",
     "deleted": "Deleted",
     "deleteFailed": "Not deleted. Try again.",
     "copied": "Link copied",

@@ -166,6 +166,12 @@ test('groups keep every row and come in a sensible order', () => {
   expect(groups.flatMap((g) => g.rows)).toHaveLength(4);
 });
 
+test('a row with a broken date goes last instead of breaking the page', () => {
+  const broken = [...rows, { ...rows[0], key: 'x', date: 'nope' }];
+  const groups = groupRows(broken, 'date', { now: NOW, locale: 'en-US', libraries });
+  expect(groups.at(-1).key).toBe('—');
+});
+
 test('sorting by the grouped field turns the groups around', () => {
   expect(keys('size', { sortBy: 'size', sortDir: 'asc' })).toEqual([
     'small',

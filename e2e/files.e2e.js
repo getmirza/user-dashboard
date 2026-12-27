@@ -55,11 +55,14 @@ const headers = {
 };
 const json = (body, status = 200) => ({ status, headers, json: body });
 
-async function openFiles(page, { librariesDown = false, brokenOffset = null, total = 260 } = {}) {
+async function openFiles(
+  page,
+  { librariesDown = false, brokenOffset = null, total = 260, hold = {} } = {}
+) {
   const deleted = [];
   await page.route('**/auth/me', (route) => route.fulfill(json({ uid: 'u1', user_id: 'u1' })));
   await page.route('**/workspaces/mine**', (route) => route.fulfill(json({ items: [] })));
-  await page.route('**/api/media/v1/f**', (route) => {
+  await page.route('**/api/media/v1/f**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
@@ -68,19 +71,21 @@ async function openFiles(page, { librariesDown = false, brokenOffset = null, tot
       return route.fulfill(json({}));
     }
     const offset = Number(url.searchParams.get('offset'));
+    if (offset > 0) await hold.files;
     if (offset === brokenOffset) return route.fulfill(json({ detail: 'down' }, 500));
     const list = files.slice(0, total);
     return route.fulfill(json({ items: list.slice(offset, offset + 100), total: list.length }));
   });
-  await page.route('**/library/libraries**', (route) =>
-    route.fulfill(librariesDown ? json({ detail: 'down' }, 500) : json(libraries))
-  );
+  await page.route('**/library/libraries**', async (route) => {
+    await hold.libraries;
+    return route.fulfill(librariesDown ? json({ detail: 'down' }, 500) : json(libraries));
+  });
   await page.route('**/library/sources/changes**', (route) =>
     route.fulfill(json({ items: total ? sources : [], next_cursor: 'c', has_more: false }))
   );
   await page.goto('/dashboard/files/');
   await expect(page.getByRole('heading', { name: 'فایل‌های من' })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText('در حال بارگذاری بقیه‌ی فایل‌ها')).toHaveCount(0);
+  if (!hold.files) await expect(page.getByText('در حال بارگذاری بقیه‌ی فایل‌ها')).toHaveCount(0);
   return deleted;
 }
 
@@ -178,8 +183,31 @@ test('deleting a library file removes the file and keeps the item', async ({ pag
   await expect(
     bodyRows(page)
       .first()
-      .getByRole('button', { name: /فایل اصلی این مورد/ })
+      .getByRole('img', { name: /فایل اصلی این مورد/ })
   ).toBeVisible();
+});
+
+test('a file deleted while the rest loads does not come back', async ({ page }) => {
+  let release;
+  const hold = { files: new Promise((resolve) => (release = resolve)) };
+  await openFiles(page, { hold });
+  await expect(page.getByText('در حال بارگذاری بقیه‌ی فایل‌ها')).toBeVisible();
+  page.on('dialog', (dialog) => dialog.accept());
+  const row = bodyRows(page).filter({ hasText: 'voice-5.ogg' });
+  await row.getByRole('button', { name: 'پاک کردن' }).click();
+  await expect(row).toHaveCount(0);
+  release();
+  await expect(page.getByText('در حال بارگذاری بقیه‌ی فایل‌ها')).toHaveCount(0);
+  await expect(row).toHaveCount(0);
+});
+
+test('slow libraries do not hold the files back', async ({ page }) => {
+  let release;
+  const hold = { libraries: new Promise((resolve) => (release = resolve)) };
+  await openFiles(page, { hold });
+  await expect(bodyRows(page)).toHaveCount(50, { timeout: 8000 });
+  release();
+  await expect(page.getByRole('tab', { name: /جلسات کاری/ })).toBeVisible();
 });
 
 test('telemetry has no names, search text or library ids', async ({ page }) => {

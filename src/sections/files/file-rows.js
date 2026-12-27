@@ -150,7 +150,7 @@ function daysAgo(date, now) {
 
 const collator = new Intl.Collator('fa', { numeric: true, sensitivity: 'base' });
 
-const SORT_VALUE = {
+export const SORT_VALUE = {
   name: (row) => normalize(row.name) || null,
   type: (row) => TYPES.indexOf(row.type),
   size: (row) => row.size,
@@ -185,6 +185,7 @@ export function filterAndSort(rows, view, { now = new Date() } = {}) {
 // ---- Group -----------------------------------------------------------------
 
 function dateGroup(row, now, locale) {
+  if (Number.isNaN(new Date(row.date).getTime())) return '—';
   const days = daysAgo(row.date, now);
   if (days <= 0) return 'today';
   if (days === 1) return 'yesterday';
@@ -228,7 +229,9 @@ export function groupRows(rows, groupBy, { now = new Date(), locale, libraries, 
   const natural = groupBy === 'date' || groupBy === 'size' ? 'desc' : 'asc';
   const sign = sortBy === groupBy && sortDir !== natural ? -1 : 1;
   const last = (group) =>
-    (groupBy === 'size' && group.key === 'none') || (groupBy === 'name' && group.key === '#');
+    (groupBy === 'size' && group.key === 'none') ||
+    (groupBy === 'name' && group.key === '#') ||
+    (groupBy === 'date' && group.key === '—');
   return [...groups.values()].sort(
     (a, b) =>
       last(a) - last(b) ||

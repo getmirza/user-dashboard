@@ -42,6 +42,9 @@ const COLUMNS = [
   { id: 'size', width: 128 },
   { id: 'date', width: 128 },
 ];
+/** Newest and largest first; names and types from the start. */
+export const firstSortDir = (column) => (column === 'date' || column === 'size' ? 'desc' : 'asc');
+
 const ACTIONS_WIDTH = 136; // four buttons
 
 const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'];
@@ -187,7 +190,17 @@ function FileRow({ row, libraryName, locale, isPhone, onOpenFolder, onCopy, onDe
             />
           )}
           {!file && !row.url && (
-            <Action title={t('filesPage.noFile')} icon="solar:info-circle-bold" />
+            <Tooltip title={t('filesPage.noFile')}>
+              <Box
+                component="span"
+                role="img"
+                tabIndex={0}
+                aria-label={t('filesPage.noFile')}
+                sx={{ p: 0.625, display: 'inline-flex', color: 'text.disabled' }}
+              >
+                <Iconify icon="solar:info-circle-bold" width={18} />
+              </Box>
+            </Tooltip>
           )}
         </Stack>
       </TableCell>
@@ -233,7 +246,7 @@ export function FilesTable({
                 <TableCell key={column.id} sortDirection={sortBy === column.id ? sortDir : false}>
                   <TableSortLabel
                     active={sortBy === column.id}
-                    direction={sortBy === column.id ? sortDir : 'asc'}
+                    direction={sortBy === column.id ? sortDir : firstSortDir(column.id)}
                     onClick={() => onSort(column.id)}
                   >
                     {t(`filesPage.${column.id}`)}

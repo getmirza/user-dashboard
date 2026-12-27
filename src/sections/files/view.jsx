@@ -24,10 +24,18 @@ import { deleteFile, listAllFiles, filePublicUrl } from 'src/lib/media';
 
 import { Iconify } from 'src/components/iconify';
 
-import { FilesTable } from './files-table';
 import { FilesToolbar } from './files-toolbar';
 import { FilesUploadDialog } from './upload-dialog';
-import { TYPES, buildRows, groupRows, NO_LIBRARY, ALL_LIBRARIES, filterAndSort } from './file-rows';
+import { FilesTable, firstSortDir } from './files-table';
+import {
+  TYPES,
+  buildRows,
+  groupRows,
+  SORT_VALUE,
+  NO_LIBRARY,
+  ALL_LIBRARIES,
+  filterAndSort,
+} from './file-rows';
 
 // ----------------------------------------------------------------------
 
@@ -47,7 +55,10 @@ const VIEW_KEY = 'files-view';
 
 function readSavedView() {
   try {
-    return { ...DEFAULT_VIEW, ...JSON.parse(sessionStorage.getItem(VIEW_KEY)) };
+    const saved = { ...DEFAULT_VIEW, ...JSON.parse(sessionStorage.getItem(VIEW_KEY)) };
+    // Saved by another version of the page: start over.
+    if (!SORT_VALUE[saved.sortBy] || !['', ...GROUPS].includes(saved.groupBy)) return DEFAULT_VIEW;
+    return saved;
   } catch {
     return DEFAULT_VIEW;
   }
@@ -67,6 +78,9 @@ async function loadLibraries() {
 }
 
 const NO_LIBRARIES = { libraries: [], sources: [] };
+
+// Files are shown without their libraries when those take longer than this.
+const LIBRARIES_WAIT_MS = 3000;
 
 // ----------------------------------------------------------------------
 
@@ -90,6 +104,8 @@ export function FilesView() {
   const currentFolderId = folderStack.at(-1)?.uid ?? null;
 
   const loadId = useRef(0);
+  // Files deleted here: a list that was read before the delete still has them.
+  const deletedUids = useRef(new Set());
 
   const load = useCallback(async () => {
     loadId.current += 1;
@@ -103,47 +119,51 @@ export function FilesView() {
       (value) => ({ ok: true, value }),
       () => ({ ok: false, value: NO_LIBRARIES })
     );
-    const showLibraries = async () => {
-      const { ok, value } = await librariesRead;
+    const librariesShown = librariesRead.then(({ ok, value }) => {
       if (isCurrent()) {
         setLibraryData(value);
         setLibrariesFailed(!ok);
       }
       return ok;
-    };
+    });
+    const waitForLibraries = Promise.race([
+      librariesShown,
+      new Promise((resolve) => setTimeout(resolve, LIBRARIES_WAIT_MS)),
+    ]);
+    const notDeleted = (list) => list.filter((file) => !deletedUids.current.has(file.uid));
 
     let result = 'failed';
     let count = 0;
-    let librariesOk = null;
     try {
       const all = await listAllFiles({
         onFirstPage: async (first) => {
-          await showLibraries();
+          await waitForLibraries;
           // The full list may already be here.
-          if (!isCurrent()) return;
+          if (!isCurrent() || result !== 'failed') return;
           setTotal(first.total);
-          setFiles((prev) => (prev.length > first.items.length ? prev : first.items));
-          setStatus((prev) => (prev === 'loading' ? 'rest' : prev));
+          setFiles(notDeleted(first.items));
+          setStatus('rest');
         },
       });
-      librariesOk = await showLibraries();
-      if (!isCurrent()) return;
-      count = all.items.length;
       result = all.failed ? 'partial' : 'ok';
-      setFiles(all.items);
+      count = all.items.length;
+      await waitForLibraries;
+      if (!isCurrent()) return;
+      setFiles(notDeleted(all.items));
       setTotal(all.total);
       setProblem(all.failed ? 'partial' : null);
     } catch {
-      librariesOk = await showLibraries();
       if (!isCurrent()) return;
       setProblem('failed');
     }
     setStatus('ready');
+    const filesMs = Date.now() - startedAt;
     track('files_loaded', {
       result,
-      libraries: librariesOk ? 'ok' : 'failed',
+      libraries: (await librariesShown) ? 'ok' : 'failed',
       files: count,
-      ms: Date.now() - startedAt,
+      ms: filesMs,
+      libraries_ms: Date.now() - startedAt,
     });
   }, []);
 
@@ -291,7 +311,7 @@ export function FilesView() {
   };
 
   const onSort = (column) => {
-    const first = column === 'date' || column === 'size' ? 'desc' : 'asc';
+    const first = firstSortDir(column);
     const other = first === 'desc' ? 'asc' : 'desc';
     changeView({
       sortBy: column,
@@ -319,6 +339,7 @@ export function FilesView() {
       return;
     try {
       await deleteFile(row.file.uid);
+      deletedUids.current.add(row.file.uid);
       toast.success(t('filesPage.deleted'));
       track('files_deleted', { result: 'ok', type: row.type });
       if (row.type === 'folder') load();
