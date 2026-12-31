@@ -21,6 +21,17 @@ export const DECISIONS = [
   { value: 'ignore', label: 'مهم نیست', hint: 'دیگر نشان نده', color: 'inherit' },
 ];
 
+/** Where the problem was met. Keyboard and bot never share a line or a number. */
+export const SURFACES = [
+  { value: 'keyboard', label: 'کیبورد' },
+  { value: 'bot', label: 'بات' },
+  { value: 'other', label: 'قلم و بقیه' },
+  { value: 'server', label: 'سرورهای مشترک' },
+];
+
+export const surfaceLabel = (value) =>
+  SURFACES.find((surface) => surface.value === value)?.label ?? value;
+
 export const PERIODS = [
   { value: 1, label: '۲۴ ساعت' },
   { value: 7, label: '۷ روز' },
@@ -43,7 +54,16 @@ export const stateOf = (problem) =>
 /** Rows as the page shows them: described and in order of harm. */
 export function arrange(items = []) {
   return items
-    .map((item) => ({ ...item, ...describe(item), rawTitle: item.title, state: stateOf(item) }))
+    .map((item) => ({
+      ...item,
+      ...describe(item),
+      rawTitle: item.title,
+      state: stateOf(item),
+      // The same problem on other surfaces: one decision counts for all of them.
+      elsewhere: items
+        .filter((other) => other.key === item.key && other.surface !== item.surface)
+        .map((other) => other.surface),
+    }))
     .sort(
       (a, b) =>
         Number(b.came_back) - Number(a.came_back) ||
@@ -60,11 +80,10 @@ const plain = (text) =>
     .replace(/ي/g, 'ی')
     .replace(/ك/g, 'ک');
 
-/** `side` is "users" (a person met it) or "server" (nobody knows who). */
-export function filterRows(rows, { side, area, impact, query }) {
+export function filterRows(rows, { surface, area, impact, query }) {
   const words = plain(query).split(/\s+/).filter(Boolean);
   return rows.filter((row) => {
-    if ((row.source === 'server') !== (side === 'server')) return false;
+    if (row.surface !== surface) return false;
     if (area && row.area !== area) return false;
     if (impact && row.impact !== impact) return false;
     const text = plain(
@@ -72,6 +91,15 @@ export function filterRows(rows, { side, area, impact, query }) {
     );
     return words.every((word) => text.includes(word));
   });
+}
+
+/** Problems of each surface that wait for a decision. */
+export function countOpen(rows) {
+  const counts = Object.fromEntries(SURFACES.map((surface) => [surface.value, 0]));
+  rows.forEach((row) => {
+    if (row.state === 'open') counts[row.surface] += 1;
+  });
+  return counts;
 }
 
 export function countStates(rows) {
@@ -97,6 +125,12 @@ export function signs(row, { days, now = Date.now() } = {}) {
   const found = [];
   if (row.came_back) {
     found.push({ tone: 'error', text: 'گفته بودی درست شد، ولی دوباره دیده شده است.' });
+  }
+  if (row.elsewhere?.length) {
+    found.push({
+      tone: 'info',
+      text: `در «${row.elsewhere.map(surfaceLabel).join('» و «')}» هم دیده شده است. تصمیم تو برای همه‌ی آن‌ها ثبت می‌شود.`,
+    });
   }
   if (days > 1 && row.first_seen && now - new Date(row.first_seen).getTime() < 2 * DAY) {
     found.push({ tone: 'warning', text: 'تازه است: اولین بار در دو روز اخیر دیده شده.' });

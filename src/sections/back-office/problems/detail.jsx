@@ -128,8 +128,8 @@ function DecisionBar({ row, saving, onDecide, note, setNote }) {
 
 function Detail({ row, days, saving, onClose, onDecide }) {
   const [note, setNote] = useState(row.decision?.note ?? '');
-  const { data, error, loading, reload } = useLoad(`${row.key}:${days}`, () =>
-    getProblemPeople(row.key, days)
+  const { data, error, loading, reload } = useLoad(`${row.key}:${row.surface}:${days}`, () =>
+    getProblemPeople(row.key, days, row.surface)
   );
   const server = row.source === 'server';
   const period = PERIODS.find((option) => option.value === days)?.label;
@@ -244,7 +244,7 @@ export function ProblemDrawer({ row, onClose, ...other }) {
         paper: { sx: { width: { xs: 1, sm: 560 }, display: 'flex', flexDirection: 'column' } },
       }}
     >
-      {row && <Detail key={row.key} row={row} onClose={onClose} {...other} />}
+      {row && <Detail key={`${row.surface}:${row.key}`} row={row} onClose={onClose} {...other} />}
     </Drawer>
   );
 }
