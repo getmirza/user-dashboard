@@ -52,9 +52,24 @@ export function UserDetailView({ userId }) {
         </Typography>
       }
       actions={
-        <Button component={NextLink} href={paths.backOffice.users} variant="outlined" size="small">
-          بازگشت به فهرست
-        </Button>
+        <Stack direction="row" gap={1}>
+          <Button
+            component={NextLink}
+            href={paths.backOffice.journey(userId)}
+            variant="contained"
+            size="small"
+          >
+            مسیر کاربر
+          </Button>
+          <Button
+            component={NextLink}
+            href={paths.backOffice.users}
+            variant="outlined"
+            size="small"
+          >
+            بازگشت به فهرست
+          </Button>
+        </Stack>
       }
     >
       <ApiErrorAlert error={error} onRetry={reload} />

@@ -92,6 +92,12 @@ const APP_PROBLEMS = {
     'صدای مانده روی گوشی به متن تبدیل نشد',
     'دیکته‌ی قبلی روی گوشی مانده بود. برنامه دوباره فرستاد و باز نشد. برای یک صدا ممکن است بارها تکرار شود.'
   ),
+  dictation_recording_lost: p(
+    'dictation',
+    'lost',
+    'صدای ضبط‌شده برای همیشه از دست رفت',
+    'صدا چند روز روی گوشی منتظر ماند، به متن تبدیل نشد و برنامه پاکش کرد.'
+  ),
   dictation_server_error: p(
     'account',
     'lost',
@@ -446,7 +452,10 @@ const STEPS = {
   keyboard_no_credit_offline: 'اعتبار نداشت و به آفلاین رفت',
   keyboard_clipboard: 'از حافظه‌ی کپی استفاده کرد',
   voice_lang: 'زبان دیکته مشخص شد',
+  autocorrect_applied: 'کیبورد کلمه‌ای را خودش اصلاح کرد',
   autocorrect_undone: 'اصلاح خودکار را برگرداند',
+  full_pack_switched: 'بسته‌ی تازه‌ی واژه‌ها فعال شد',
+  keyboard_pin_sync_failed: 'همگام‌سازی سنجاق‌ها نشد',
   settings_section: 'یک بخش تنظیمات را باز کرد',
   full_update_found: 'نسخه‌ی تازه پیدا شد',
   full_update_downloaded: 'نسخه‌ی تازه دانلود شد',
