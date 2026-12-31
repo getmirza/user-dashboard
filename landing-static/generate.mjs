@@ -165,8 +165,8 @@ export const THEME_SCRIPT = `(function () {
 })();`;
 
 // Same tag as src/components/nabz-analytics.jsx, which the static page loses with the app's scripts. The first
-// line ends the pause that a visit to a private page leaves behind.
-const NABZ = `<script>try{localStorage.removeItem('_nz_off')}catch(e){}</script><script async src="https://s.nsinnabz.ir/s.js" data-site="s_vygjk35bW1z0ldQIBQAj" data-edge="1" data-cookie="1" data-api="https://s.nsinnabz.ir/e"></script>`;
+// line keeps session recording off and ends the pause that a visit to a private page leaves behind.
+const NABZ = `<script>window.__nabzRecord=function(){};try{localStorage.removeItem('_nz_off')}catch(e){}</script><script async src="https://s.nsinnabz.ir/s.js" data-site="s_vygjk35bW1z0ldQIBQAj" data-edge="1" data-cookie="1" data-api="https://s.nsinnabz.ir/e"></script>`;
 
 // Keep JSON-LD, analytics (external, defer), and the inline theme restore that applies a
 // saved dark/light choice before paint. Everything else is app code.

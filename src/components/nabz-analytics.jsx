@@ -27,7 +27,12 @@ export function NabzAnalytics() {
   const isPrivate = PRIVATE.test(usePathname() || '');
 
   // Set while rendering: Next changes the address right after the render, and Nabz counts a page at that moment.
-  if (typeof window !== 'undefined' && (loadedHere || !isPrivate)) setPaused(isPrivate);
+  if (typeof window !== 'undefined') {
+    if (loadedHere || !isPrivate) setPaused(isPrivate);
+    // Visitor counts only, no session recording: with this name taken, Nabz does not load its recorder,
+    // which is on in the vendor's settings for every visit and sends page text unmasked.
+    window.__nabzRecord ??= () => undefined;
+  }
 
   useEffect(() => {
     if (!isPrivate) {
