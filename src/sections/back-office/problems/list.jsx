@@ -17,7 +17,8 @@ import { appsLabel, areaLabel, relativeTime } from './model';
 // list is ordered by and what most decisions rest on.
 
 function Affected({ row }) {
-  const server = row.source === 'server';
+  // Without any known person, "0 people" would be a wrong claim.
+  const server = row.source === 'server' || !row.people;
   return (
     <Box sx={{ width: 64, flexShrink: 0, textAlign: 'center' }}>
       <Typography variant="h4" component="div" sx={{ lineHeight: 1.1 }}>
@@ -37,7 +38,7 @@ function VersionSign({ row }) {
 
 function ProblemRow({ row, selected, onOpen }) {
   const facts = [
-    row.source !== 'server' && `${fmtNumber(row.count)} بار`,
+    row.source !== 'server' && row.people > 0 && `${fmtNumber(row.count)} بار`,
     row.area !== 'server' && areaLabel(row.area),
     appsLabel(row.apps),
     `آخرین: ${relativeTime(row.last_seen)}`,

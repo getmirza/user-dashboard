@@ -102,16 +102,24 @@ export function signs(row, { days, now = Date.now() } = {}) {
     found.push({ tone: 'warning', text: 'تازه است: اولین بار در دو روز اخیر دیده شده.' });
   }
   if (row.in_newest === true) {
-    found.push({ tone: 'warning', text: 'در آخرین نسخه‌ی عمومی هم دیده شده است.' });
+    found.push({
+      tone: 'warning',
+      text: 'در تازه‌ترین نسخه‌ی عمومی که از آن گزارش داریم هم دیده شده است.',
+    });
   }
   if (row.in_newest === false) {
     const last = newestVersion(row);
     found.push({
       tone: 'info',
-      text: `در آخرین نسخه‌ی عمومی دیده نشده${last ? `؛ آخرین بار در نسخه‌ی ${last.version}` : ''}. یا درست شده، یا هنوز کم کسی آن نسخه را دارد.`,
+      text: `در تازه‌ترین نسخه‌ی عمومی که از آن گزارش داریم دیده نشده${last ? `؛ آخرین بار در نسخه‌ی ${last.version}` : ''}. یا درست شده، یا هنوز کم کسی آن نسخه را دارد.`,
     });
   }
-  if (row.people === 1 && row.count >= 5) {
+  if (row.unknown_count > 0 && row.source !== 'server') {
+    found.push({
+      tone: 'info',
+      text: `${fmtNumber(row.unknown_count)} بار معلوم نیست برای چه کسی بوده؛ شاید افراد بیشتری درگیر باشند.`,
+    });
+  } else if (row.people === 1 && row.count >= 5) {
     found.push({
       tone: 'info',
       text: `همه‌ی ${fmtNumber(row.count)} بار برای یک نفر بوده است.`,

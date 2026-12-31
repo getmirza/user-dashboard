@@ -148,7 +148,7 @@ export function ProblemsView() {
   };
 
   const decide = async (state, note) => {
-    const { key, title, decision: before } = selected;
+    const { key, title, decision: before, came_back: wasBack } = selected;
     // Taken before saving: the row leaves this tab once it is decided.
     const following = shown.some((row) => row.key === key) ? nextKey(shown, key) : null;
     if (!(await save(key, state, note))) return;
@@ -163,7 +163,8 @@ export function ProblemsView() {
       actionButtonStyle: { flexShrink: 0, whiteSpace: 'nowrap' },
       action: {
         label: 'برگردان',
-        onClick: () => save(key, before?.state ?? null, before?.note),
+        // "Fixed" saved again would silence the alarm that it came back.
+        onClick: () => save(key, wasBack ? null : (before?.state ?? null), before?.note),
       },
     });
     if (state !== tab) open(following);
@@ -249,6 +250,11 @@ export function ProblemsView() {
 
       <ApiErrorAlert error={error} onRetry={reload} />
       {data && <SyncNotice sync={data.sync} />}
+      {data?.truncated && (
+        <Alert severity="warning">
+          گزارش‌های قدیمی‌ترِ این بازه کامل خوانده نشده‌اند. عددها ممکن است کمتر از واقعیت باشند.
+        </Alert>
+      )}
 
       <Tabs
         value={tab}
@@ -275,8 +281,9 @@ export function ProblemsView() {
 
       <ProblemDrawer
         row={selected}
-        days={days}
-        saving={saving}
+        days={data?.days ?? days}
+        // A list being read would bring back the state from before the decision.
+        saving={saving || loading}
         onDecide={decide}
         onClose={() => open(null)}
       />

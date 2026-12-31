@@ -174,7 +174,7 @@ function Detail({ row, days, saving, onClose, onDecide }) {
         <Box>
           <Stack direction="row" alignItems="baseline" gap={2} sx={{ mb: 1 }} flexWrap="wrap">
             <Typography variant="subtitle1">
-              {!server && `${fmtNumber(row.people)} نفر، `}
+              {row.people > 0 && `${fmtNumber(row.people)} نفر، `}
               {fmtNumber(row.count)} بار در {period}
             </Typography>
             <Trend row={row} />

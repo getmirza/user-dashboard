@@ -76,6 +76,15 @@ test('old versions only is said with the last public version that had it', () =>
   expect(texts.join()).not.toContain('alpha');
 });
 
+test('"all for one person" is not said when some reports have no person', () => {
+  const texts = (over) =>
+    signs(row({ count: 9, ...over }), { days: 7 })
+      .map((s) => s.text)
+      .join();
+  expect(texts({ unknown_count: 0 })).toContain('برای یک نفر');
+  expect(texts({ unknown_count: 3 })).not.toContain('برای یک نفر');
+});
+
 test('no trend without a full period before', () => {
   expect(trend(row({ previous_people: null }))).toBeNull();
   expect(trend(row({ people: 4, previous_people: 2 })).direction).toBe('up');
