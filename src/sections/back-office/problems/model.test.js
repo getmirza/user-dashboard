@@ -71,7 +71,20 @@ test('keyboard and bot are apart, and a shared problem says one decision counts 
       .map((s) => s.text)
       .join();
   expect(said('task:x')).toContain('«بات»');
-  expect(said('k')).not.toContain('هم دیده شده است. تصمیم');
+  expect(said('k')).not.toContain('هم دیده شده است');
+});
+
+test('a problem that came back on the bot is known on the keyboard line too', () => {
+  const fixed = { source: 'task', kind: 'task.x', key: 'task:x', decision: { state: 'fixed' } };
+  const rows = arrange([row(fixed), row({ ...fixed, surface: 'bot', came_back: true })]);
+  const keyboard = rows.find((r) => r.surface === 'keyboard');
+  expect(keyboard.back_anywhere).toBe(true);
+  expect(keyboard.state).toBe('fixed');
+  expect(
+    signs(keyboard, { days: 7 })
+      .map((s) => s.text)
+      .join()
+  ).toContain('برگشته');
 });
 
 test('server errors stay apart, and search ignores the half space', () => {

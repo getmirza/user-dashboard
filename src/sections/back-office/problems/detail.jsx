@@ -88,6 +88,11 @@ function DecisionBar({ row, saving, onDecide, note, setNote }) {
         label="یادداشت (اختیاری)"
         slotProps={{ htmlInput: { maxLength: 500 } }}
       />
+      {row.source !== 'server' && (
+        <Typography variant="caption" color="text.secondary">
+          تصمیم برای خود مشکل است و هر جا دیده شود (کیبورد، بات یا قلم) حساب می‌شود.
+        </Typography>
+      )}
       <Box
         sx={{
           display: 'grid',

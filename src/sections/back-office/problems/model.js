@@ -63,6 +63,7 @@ export function arrange(items = []) {
       elsewhere: items
         .filter((other) => other.key === item.key && other.surface !== item.surface)
         .map((other) => other.surface),
+      back_anywhere: items.some((other) => other.key === item.key && other.came_back),
     }))
     .sort(
       (a, b) =>
@@ -129,7 +130,7 @@ export function signs(row, { days, now = Date.now() } = {}) {
   if (row.elsewhere?.length) {
     found.push({
       tone: 'info',
-      text: `در «${row.elsewhere.map(surfaceLabel).join('» و «')}» هم دیده شده است. تصمیم تو برای همه‌ی آن‌ها ثبت می‌شود.`,
+      text: `در «${row.elsewhere.map(surfaceLabel).join('» و «')}» هم دیده شده است${row.back_anywhere && !row.came_back ? ' و آنجا بعد از «درست شد» برگشته' : ''}.`,
     });
   }
   if (days > 1 && row.first_seen && now - new Date(row.first_seen).getTime() < 2 * DAY) {

@@ -128,7 +128,9 @@ export function ProblemsView() {
   const surface = SURFACES.some((option) => option.value === asked) ? asked : 'keyboard';
   const openCounts = countOpen(rows);
   const ofSurface = rows.filter((row) => row.surface === surface);
-  const areas = AREAS.filter((area) => ofSurface.some((row) => row.area === area.value));
+  const areas = AREAS.filter(
+    ({ value }) => value === filters.area || ofSurface.some((row) => row.area === value)
+  );
   const matching = useMemo(
     () => filterRows(rows, { surface, ...filters }),
     [rows, surface, filters]
@@ -165,7 +167,7 @@ export function ProblemsView() {
   };
 
   const decide = async (state, note) => {
-    const { key, title, decision: before, came_back: wasBack } = selected;
+    const { key, title, decision: before, back_anywhere: wasBack } = selected;
     // Taken before saving: the row leaves this tab once it is decided.
     const following = shown.some((row) => row.key === key) ? nextKey(shown, key) : null;
     if (!(await save(key, state, note))) return;
