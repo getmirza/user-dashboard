@@ -33,10 +33,13 @@ import {
   arrange,
   PERIODS,
   nextKey,
+  SURFACES,
   DECISIONS,
+  countOpen,
   filterRows,
   countStates,
   relativeTime,
+  surfaceLabel,
 } from './model';
 
 // ----------------------------------------------------------------------
@@ -88,11 +91,16 @@ function SyncNotice({ sync }) {
   );
 }
 
+const subtitleOf = (surface, people) =>
+  surface === 'server'
+    ? 'خطاهای سرورهایی که همه‌ی برنامه‌ها از آن‌ها استفاده می‌کنند. معلوم نیست به کدام کاربر خورده است.'
+    : `${surfaceLabel(surface)}: ${fmtNumber(people)} نفر در این بازه دست‌کم یک خطا داشته‌اند. مشکلی که افراد بیشتری را گرفته بالاتر است.`;
+
 export function ProblemsView() {
   const router = useRouter();
-  const selectedKey = useSearchParams().get('p');
+  const params = useSearchParams();
+  const selectedKey = params.get('p');
   const [days, setDays] = useState(7);
-  const [side, setSide] = useState('users');
   const [tab, setTab] = useState('open');
   const [filters, setFilters] = useState(NO_FILTERS);
   // Decisions saved since the list was read; the list itself is not read again.
@@ -114,19 +122,30 @@ export function ProblemsView() {
       ),
     [data, saved]
   );
-  const matching = useMemo(() => filterRows(rows, { side, ...filters }), [rows, side, filters]);
+  // In the address, so a reload or a shared link opens the same place. An old
+  // link has only the problem: then its own surface is opened.
+  const asked = params.get('in') ?? rows.find((row) => row.key === selectedKey)?.surface;
+  const surface = SURFACES.some((option) => option.value === asked) ? asked : 'keyboard';
+  const openCounts = countOpen(rows);
+  const ofSurface = rows.filter((row) => row.surface === surface);
+  const areas = AREAS.filter(
+    ({ value }) => value === filters.area || ofSurface.some((row) => row.area === value)
+  );
+  const matching = useMemo(
+    () => filterRows(rows, { surface, ...filters }),
+    [rows, surface, filters]
+  );
   const counts = countStates(matching);
   const shown = matching.filter((row) => row.state === tab);
-  const selected = rows.find((row) => row.key === selectedKey) ?? null;
+  const selected = ofSurface.find((row) => row.key === selectedKey) ?? null;
   const filtered = Object.values(filters).some(Boolean);
 
-  const open = (key) =>
+  const go = (place, key) =>
     router.replace(
-      key
-        ? `${paths.backOffice.problems}/?p=${encodeURIComponent(key)}`
-        : `${paths.backOffice.problems}/`,
+      `${paths.backOffice.problems}/?in=${place}${key ? `&p=${encodeURIComponent(key)}` : ''}`,
       { scroll: false }
     );
+  const open = (key) => go(surface, key);
   const setFilter = (name) => (value) => setFilters((prev) => ({ ...prev, [name]: value }));
 
   const save = async (key, state, note) => {
@@ -148,7 +167,7 @@ export function ProblemsView() {
   };
 
   const decide = async (state, note) => {
-    const { key, title, decision: before, came_back: wasBack } = selected;
+    const { key, title, decision: before, back_anywhere: wasBack } = selected;
     // Taken before saving: the row leaves this tab once it is decided.
     const following = shown.some((row) => row.key === key) ? nextKey(shown, key) : null;
     if (!(await save(key, state, note))) return;
@@ -173,11 +192,7 @@ export function ProblemsView() {
   return (
     <BackOfficeShell
       title="مشکلات کاربران"
-      subtitle={
-        data
-          ? `${fmtNumber(data.people)} نفر در این بازه دست‌کم یک خطا داشته‌اند. مشکلی که افراد بیشتری را گرفته بالاتر است.`
-          : null
-      }
+      subtitle={data ? subtitleOf(surface, data.people[surface]) : null}
       actions={
         <Stack direction="row" gap={1} alignItems="center">
           <ToggleButtonGroup
@@ -204,28 +219,27 @@ export function ProblemsView() {
         <ToggleButtonGroup
           exclusive
           size="small"
-          value={side}
+          value={surface}
           onChange={(_, value) => {
             if (!value) return;
-            setSide(value);
             setFilters(NO_FILTERS);
+            go(value);
           }}
-          aria-label="کدام خطاها"
+          aria-label="مشکلات کجا"
         >
-          <ToggleButton value="users" sx={{ px: 1.5 }}>
-            کاربر دیده
-          </ToggleButton>
-          <ToggleButton value="server" sx={{ px: 1.5 }}>
-            خطای سرور
-          </ToggleButton>
+          {SURFACES.map((option) => (
+            <ToggleButton key={option.value} value={option.value} sx={{ px: 1.5 }}>
+              {data ? `${option.label} (${fmtNumber(openCounts[option.value])})` : option.label}
+            </ToggleButton>
+          ))}
         </ToggleButtonGroup>
-        {side === 'users' && (
+        {surface !== 'server' && (
           <>
             <FilterSelect
               label="بخش"
               value={filters.area}
               onChange={setFilter('area')}
-              options={AREAS}
+              options={areas}
             />
             <FilterSelect
               label="اثر روی کاربر"
