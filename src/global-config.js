@@ -23,6 +23,8 @@ export const CONFIG = {
   appVersion: packageJson.version,
   serverUrl: process.env.NEXT_PUBLIC_SERVER_URL ?? '',
   toolkitUrl: process.env.NEXT_PUBLIC_TOOLKIT_URL ?? 'https://getmirza.ir/api/ai/v1',
+  // Mirza's agent; empty = not offered in this build.
+  agentUrl: process.env.NEXT_PUBLIC_AGENT_URL ?? '',
   mediaUrl: process.env.NEXT_PUBLIC_MEDIA_URL ?? 'https://getmirza.ir/api/media/v1',
   ussoApiBase: process.env.NEXT_PUBLIC_USSO_API_BASE ?? 'https://sso.getmirza.ir/api/sso/v1',
   // Short OpenAI-compatible base URL (Traefik rewrites /v1 to the AI service).

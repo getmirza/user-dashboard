@@ -931,5 +931,138 @@
     "loadingRest": "Loading the rest of your files: {{loaded}} of {{total}}",
     "rowsPerPage": "Per page",
     "pageRange": "{{from}}–{{to}} of {{count}}"
+  },
+  "libraryPage": {
+    "title": "Mirza",
+    "libraries": "Libraries",
+    "all": "All",
+    "mainLibrary": "Main library",
+    "search": "Search file names",
+    "untitled": "Untitled",
+    "minutes": "{{n}} min",
+    "comma": ", ",
+    "more": "{{n}} more files",
+    "noMatch": "No file has this name.",
+    "empty": "No files yet. Send a voice or a document from Qalam or Mirza's bot.",
+    "kinds": {
+      "recording": "Recording",
+      "document": "Document",
+      "link": "Link",
+      "file": "File",
+      "text": "Text",
+      "voice": "Voice"
+    },
+    "states": {
+      "failed": "No text came out",
+      "local_only": "Only on the phone",
+      "uploading": "Sending",
+      "synced": "No text",
+      "text_pending": "Text is being written",
+      "server_only": "Only on the server"
+    },
+    "again": "Try again",
+    "failed": "No answer came.",
+    "noCredit": "The account has too few coins.",
+    "yes": "Yes",
+    "no": "No",
+    "notSent": "Not sent. Tap again.",
+    "down": "Mirza cannot be reached now. The talk is kept.",
+    "noAgent": "Talking to Mirza on the site is open for accounts connected to Mirza’s Telegram bot. This account is not connected yet; you can read its files here.",
+    "making": "Making {{what}} from “{{title}}”",
+    "downloadFailed": "The file did not come. Tap again.",
+    "fileMissing": "This file was not found in the library.",
+    "sound": "Play the sound",
+    "noSound": "The sound did not play; you can read the text.",
+    "openLink": "Open the link",
+    "reading": "Loading",
+    "textFailed": "The whole text did not come.",
+    "texts": {
+      "pending": "The text is not ready yet.",
+      "none": "This file has no text."
+    },
+    "close": "Close",
+    "loadFailed": "The library did not open.",
+    "panes": {
+      "ask": "Talk",
+      "orders": "Standing orders",
+      "sources": "Files"
+    },
+    "start": "Say what you want done. Mirza finds the files, reads them and brings the result here.",
+    "jobs": {
+      "meeting": "Get me ready for the next meeting: what was decided before, and what is still open?",
+      "tasks": "Find the tasks given to people in this week’s recordings and make a PDF.",
+      "compare": "Compare the last two meetings: what changed?"
+    },
+    "say": "What should Mirza do?",
+    "send": "Send",
+    "give": "Give “{{name}}” to Mirza",
+    "giveShort": "Give to Mirza",
+    "ungive": "Remove “{{name}}”",
+    "working": "Mirza is working…",
+    "steps": "What it did: {{n}} steps",
+    "standing": "Standing order",
+    "notMeant": "This file was not what the order is about; nothing was done.",
+    "switchedOff": "The order was switched off before it started; nothing was done.",
+    "did": {
+      "library_list": "Looked through the files",
+      "library_search": "Searched the files",
+      "library_read": "Read",
+      "chat_history": "Searched earlier talk",
+      "web_search": "Searched the web",
+      "library_edit": "Change in the library",
+      "standing_order": "Standing orders",
+      "wants": "What it knows of your goals",
+      "bot": "Account and settings",
+      "make": "Ordered: {{what}}",
+      "skill": "Read the guide for this work",
+      "chats": "Talks",
+      "other": "Did something else",
+      "failed": "did not work"
+    },
+    "orders": {
+      "none": "Say once what you always need; from then on Mirza does it by itself. It asks for your yes before it starts.",
+      "examples": {
+        "minutes": "Make minutes of every new meeting",
+        "evening": "Every night at 9, tell me what was recorded today and what is still open"
+      },
+      "notYet": "Has not run yet.",
+      "noCredit": "Credit ran out, so this is off. Switch it on after buying more.",
+      "limit": "Today’s limit is reached; the files left are done tomorrow.",
+      "last": {
+        "given": "Waiting",
+        "running": "Running",
+        "done": "Last run done",
+        "skipped": "Last file was not relevant",
+        "switchedOff": "Switched off before it started",
+        "failed": "Last run failed"
+      }
+    },
+    "made": {
+      "summary": "summary",
+      "notes": "notes",
+      "minutes": "minutes",
+      "quiz": "quiz",
+      "outline": "outline",
+      "highlights": "highlights",
+      "translation": "translation",
+      "as_is": "text file",
+      "voice": "reading aloud",
+      "subtitles": "subtitles",
+      "audio": "audio",
+      "subtitled_video": "subtitled video",
+      "highlight_clip": "clip",
+      "other": "file"
+    },
+    "buy": "Buy coins",
+    "costs": "Each message to Mirza uses coins of this account.",
+    "refused": "Your message did not arrive. It is kept here.",
+    "tooMany": "Several of your messages are still waiting. Tap “Try again” a little later.",
+    "openBot": "Open the Telegram bot",
+    "connect": {
+      "telegram": "You use Mirza in Telegram? Sign out here and sign in with that same Telegram.",
+      "bale": "You use Mirza in Bale? Do not open the Telegram bot directly. In the Bale bot, under “My account”, tap “Connect to Mirza on Telegram”, so this same account opens there.",
+      "neither": "Neither? Open the Telegram bot, then sign in here with that same Telegram. That is a separate account, without the files and coins of this one."
+    },
+    "fileInBot": "You gave this document to the bot and it does not open on the site. See it in the bot."
   }
 }
