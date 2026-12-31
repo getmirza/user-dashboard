@@ -12,7 +12,8 @@ import { fmtNumber } from '../format';
 
 const HEIGHT = 48;
 
-const dayNumber = (date) => new Date(date).toLocaleDateString('fa-IR', { day: 'numeric' });
+const dayNumber = (date) =>
+  new Date(date).toLocaleDateString('fa-IR', { day: 'numeric', timeZone: 'Asia/Tehran' });
 
 /** The last 30 days, oldest on the right. Height: how much was done; red: how much failed. */
 export function DayStrip({ days, selected, onSelect }) {
