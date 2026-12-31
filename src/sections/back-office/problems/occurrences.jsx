@@ -17,6 +17,7 @@ import { getContacts, getProblemSteps } from 'src/lib/toolkit/backoffice';
 
 import { useLoad } from '../hooks';
 import { fmtNumber } from '../format';
+import { dayKey } from '../journey/model';
 import { APPS, describeStep } from './catalog';
 import { stepTime, relativeTime } from './model';
 import { monoLtr, UserLink, ContactValue, ApiErrorAlert } from '../components';
@@ -64,9 +65,16 @@ export function People({ people, total }) {
               )}
               <UserLink userId={person.user_id} />
             </Stack>
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" color="text.secondary" component="div">
               {phoneOf(person)}
             </Typography>
+            <Link
+              component={NextLink}
+              href={paths.backOffice.journey(person.user_id, dayKey(person.last_at))}
+              variant="body2"
+            >
+              آن روز چه کرد؟
+            </Link>
           </Box>
           <Box sx={{ textAlign: 'end', whiteSpace: 'nowrap' }}>
             <Typography variant="body2">{fmtNumber(person.count)} بار</Typography>

@@ -15,6 +15,7 @@ import { themeConfig, ThemeProvider, primary as primaryColor } from 'src/theme';
 
 import { Snackbar } from 'src/components/snackbar';
 import { ProgressBar } from 'src/components/progress-bar';
+import { NabzAnalytics } from 'src/components/nabz-analytics';
 import { MotionLazy } from 'src/components/animate/motion-lazy';
 import { detectSettings } from 'src/components/settings/server';
 import { ErrorMiddleware } from 'src/components/error/error-middleware';
@@ -88,7 +89,8 @@ export default async function RootLayout({ children }) {
       <head>
         <script src="https://rybbit.uln.me/api/script.js?siteId=80a29ee327e2" defer />
       </head>
-      <body>
+      <body data-nabz-no-identify>
+        <NabzAnalytics />
         <InitColorSchemeScript
           modeStorageKey={themeConfig.modeStorageKey}
           attribute={themeConfig.cssVariables.colorSchemeSelector}

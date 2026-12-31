@@ -200,3 +200,13 @@ export async function decideProblem(key, { state, note }) {
   });
   return data;
 }
+
+// ----------------------------------------------------------------------
+
+/** What one person did on one day (YYYY-MM-DD; newest active day without it). Audited. */
+export async function getJourney(userId, day) {
+  const { data } = await toolkitClient.get(`${BASE}/journeys/${seg(userId)}`, {
+    params: compactParams({ day }),
+  });
+  return data;
+}

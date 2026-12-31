@@ -63,6 +63,8 @@ export const paths = {
     judgeOcr: `${ROOTS.BACK_OFFICE}/compare-result/ocr`,
     users: `${ROOTS.BACK_OFFICE}/users`,
     user: (userId) => `${ROOTS.BACK_OFFICE}/users/${encodeURIComponent(userId)}`,
+    journey: (userId, day) =>
+      `${ROOTS.BACK_OFFICE}/users/${encodeURIComponent(userId)}/journey${day ? `?day=${day}` : ''}`,
     tasks: `${ROOTS.BACK_OFFICE}/tasks`,
     task: (type, uid) => `${ROOTS.BACK_OFFICE}/tasks/${type}/${encodeURIComponent(uid)}`,
     benchmarks: `${ROOTS.BACK_OFFICE}/benchmarks`,

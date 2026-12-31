@@ -4,7 +4,7 @@ export const legalContent = {
     title: 'سیاست حفظ حریم خصوصی',
     intro:
       'در میرزا، حفظ حریم خصوصی شما بخشی از تجربه‌ای است که می‌سازیم. این سیاست توضیح می‌دهد چه اطلاعاتی را دریافت می‌کنیم، چرا به آن‌ها نیاز داریم و چگونه از آن‌ها محافظت می‌کنیم.',
-    updatedAt: 'آخرین به‌روزرسانی: ۲۴ شهریور ۱۴۰۵',
+    updatedAt: 'آخرین به‌روزرسانی: ۱۰ دی ۱۴۰۵',
     related: [
       {
         label: 'سیاست حریم خصوصی برنامهٔ «کیبرد صوتی میرزا»',
@@ -30,6 +30,7 @@ export const legalContent = {
         title: 'نگهداری و امنیت داده‌ها',
         paragraphs: [
           'ما اقدامات فنی و سازمانی متناسبی برای محافظت از اطلاعات در برابر دسترسی غیرمجاز، تغییر یا افشای ناخواسته به کار می‌گیریم.',
+          'برای پیدا کردن و رفع خطا، نتیجه‌ی هر دیکته (زمان، مدت، موفق یا ناموفق بودن و علت خطا) را بدون متن و صدا تا ۳۰ روز همراه حساب شما نگه می‌داریم.',
           'مدت نگهداری اطلاعات به نوع داده و نیاز سرویس بستگی دارد. می‌توانید برای پرسش درباره داده‌های حساب خود با ما تماس بگیرید.',
         ],
       },
@@ -50,7 +51,7 @@ export const legalContent = {
     title: 'سیاست حفظ حریم خصوصی کیبرد صوتی میرزا',
     intro:
       'این صفحه فقط درباره‌ی برنامه‌ی «کیبرد صوتی میرزا» است. می‌گوید برنامه چه چیزی از شما می‌گیرد، چرا، به کجا می‌فرستد، تا کی نگه می‌دارد و شما چه کنترلی دارید. چیزهایی را که هنوز مشخص نکرده‌ایم هم صریح نوشته‌ایم.',
-    updatedAt: 'آخرین به‌روزرسانی: ۵ دی ۱۴۰۵',
+    updatedAt: 'آخرین به‌روزرسانی: ۱۰ دی ۱۴۰۵',
     related: [
       { label: 'سیاست حریم خصوصی کلی میرزا', href: '/privacy' },
       { label: 'English', href: '/privacy/keyboard/en' },
@@ -121,6 +122,7 @@ export const legalContent = {
           'صدایی که برای تشخیص گفتار به Soniox فرستاده می‌شود: بعد از پایان کار، حذفش را درخواست می‌کنیم.',
           'صدا و متنِ ذخیره‌شده در سرورهای میرزا: در حساب شما می‌مانند تا خودتان یا ما حذفشان کنیم. هنوز حذف خودکار با زمان مشخص نداریم.',
           'گزارش‌های خطا: ۳۰ روز.',
+          'برای پیدا کردن و رفع خطا، نتیجه‌ی هر دیکته (زمان، مدت، موفق یا ناموفق بودن و علت خطا) را بدون متن و صدا تا ۳۰ روز همراه حساب شما نگه می‌داریم.',
           'شمارش ناشناس استفاده و آمار کیفیت تایپ: هنوز مدت نگهداری مشخصی برایشان تعیین نکرده‌ایم.',
           'پشتیبان رمزها: تا وقتی خاموشش کنید یا حذفش را بخواهید.',
           'تنظیمات کیبورد روی حساب: تا وقتی حذفش را بخواهید.',
@@ -167,7 +169,7 @@ export const legalContent = {
     title: 'Mirza Voice Keyboard privacy policy',
     intro:
       'This page is only about the app “Mirza Voice Keyboard”. It says what the app takes from you, why, where it sends it, how long we keep it, and what control you have. Where we have not decided something yet, we say so.',
-    updatedAt: 'Last updated: 26 December 2026',
+    updatedAt: 'Last updated: 31 December 2026',
     related: [
       { label: 'Mirza privacy policy (all services)', href: '/privacy' },
       { label: 'فارسی', href: '/privacy/keyboard' },
@@ -238,6 +240,7 @@ export const legalContent = {
           'Audio sent to Soniox for speech recognition: after the job ends, we ask for it to be deleted.',
           'Audio and text stored on Mirza servers: they stay in your account until you or we delete them. We do not yet have automatic deletion after a set time.',
           'Error reports: 30 days.',
+          'To find and fix errors, we keep the result of each dictation (time, duration, whether it succeeded, and the cause of an error), without text or audio, with your account for up to 30 days.',
           'Anonymous usage counts and typing quality stats: we have not yet set a fixed retention period.',
           'Password backup: until you turn it off or ask us to delete it.',
           'Keyboard settings on your account: until you ask us to delete them.',
