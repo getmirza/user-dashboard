@@ -39,6 +39,11 @@ const nextConfig = {
           },
         ],
       },
+      // Private addresses (share tokens, file ids) must not reach visitor statistics through the referrer.
+      ...['dashboard', 'auth', 'back-office', 'share', 'view'].map((name) => ({
+        source: `/${name}/:path*`,
+        headers: [{ key: 'Referrer-Policy', value: 'strict-origin' }],
+      })),
     ];
   },
   // Without --turbopack (next dev)
