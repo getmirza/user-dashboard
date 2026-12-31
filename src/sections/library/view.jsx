@@ -29,6 +29,8 @@ import { withFiles, MAX_GIVEN } from './library-model';
 
 // ----------------------------------------------------------------------
 
+// A document given to the bot: the agent reads it, the library does not have it.
+const BOT_FILE = 'doc-';
 const EMPTY = { text: '', files: [] };
 // The rest of the height: header, title, tabs, and the floating button below.
 const HEIGHT = { xs: 'calc(100dvh - 335px)', lg: 'calc(100dvh - 225px)' };
@@ -46,14 +48,14 @@ export function LibraryView() {
   const [reading, setReading] = useState(null); // { source, second }
   const agent = useAgent(useAccountGuard());
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (again = false) => {
     const startedAt = Date.now();
     setFailed(false);
     try {
       const [libraries, sources] = await Promise.all([listLibraries(), listSources()]);
       const found = { libraries: libraries.filter((l) => !l.archived), sources };
       setData(found);
-      track('library_opened', {
+      track(again ? 'library_reloaded' : 'library_opened', {
         ok: true,
         files: sources.length,
         libraries: libraries.length,
@@ -62,7 +64,10 @@ export function LibraryView() {
       return found;
     } catch {
       setFailed(true);
-      track('library_opened', { ok: false, ms: Date.now() - startedAt });
+      track(again ? 'library_reloaded' : 'library_opened', {
+        ok: false,
+        ms: Date.now() - startedAt,
+      });
       return null;
     }
   }, []);
@@ -82,14 +87,22 @@ export function LibraryView() {
 
   const known = useRef(null);
   known.current = data;
+  const wanted = useRef(null); // the last file tapped: a slow list must not replace it
   const open = useCallback(
     async (id, second = null) => {
       const find = (from) => from?.sources.find((s) => s.id === id && !s.deleted);
+      wanted.current = id;
+      if (id.startsWith(BOT_FILE)) {
+        track('library_file_opened', { found: false, bot: true });
+        toast.info(t('libraryPage.fileInBot'));
+        return;
+      }
       let source = find(known.current);
       let list = known.current;
       if (!source) {
         // Made or sent after the list was read, or the list is still on its way.
-        list = await load();
+        list = await load(true);
+        if (wanted.current !== id) return;
         source = find(list);
       }
       track('library_file_opened', { found: !!source, timed: second !== null });
@@ -139,7 +152,7 @@ export function LibraryView() {
           <Alert
             severity="error"
             action={
-              <Button color="inherit" size="small" onClick={load}>
+              <Button color="inherit" size="small" onClick={() => load(true)}>
                 {t('libraryPage.again')}
               </Button>
             }

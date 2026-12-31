@@ -83,7 +83,15 @@ async function openMirza(
       value: { event: (name, props) => window.events.push([name, props]) },
     });
   });
-  await page.route('**/auth/me', (route) => route.fulfill(json(account)));
+  await page.route('**/auth/me', (route) =>
+    route.fulfill(account.expired ? json({}, 401) : json(account))
+  );
+  await page.route('**/auth/refresh', async (route) => {
+    account.refreshes = (account.refreshes ?? 0) + 1;
+    await new Promise((done) => setTimeout(done, 300));
+    account.expired = false;
+    return route.fulfill(json({ access_token: 'x' }));
+  });
   await page.route('**/workspaces/mine**', (route) => route.fulfill(json({ items: [] })));
   await page.route('**/api/media/v1/f/**', (route) => route.fulfill({ status: 404, headers }));
   await page.route('**/library/libraries**', (route) => route.fulfill(json(libraries)));
@@ -314,8 +322,11 @@ test('a failed question is asked again under the same id', async ({ page }) => {
 
 test('without an agent the files still open', async ({ page, isMobile }) => {
   await openMirza(page, { agent: 'none' });
-  await expect(page.getByText('این حساب هنوز به آن وصل نیست')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'باز کردن بات' })).toHaveAttribute('href', /t\.me/);
+  await expect(page.getByText('این حساب هنوز وصل نیست')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'باز کردن بات تلگرام' })).toHaveAttribute(
+    'href',
+    /t\.me/
+  );
   await show(page, isMobile, 'پرونده‌ها');
   await page.getByRole('button', { name: /پیام قرارداد/ }).click();
   await expect(page.getByRole('dialog').getByText('جمله‌ی 0', { exact: true })).toBeVisible();
@@ -325,7 +336,7 @@ test('a broken agent is said and the page stays', async ({ page }) => {
   // A proxy answers a bare 404 while the agent restarts: not "no agent".
   await openMirza(page, { agent: 'down' });
   await expect(page.getByText('میرزا الان در دسترس نیست')).toBeVisible();
-  await expect(page.getByText('این حساب هنوز به آن وصل نیست')).toHaveCount(0);
+  await expect(page.getByText('این حساب هنوز وصل نیست')).toHaveCount(0);
 });
 
 test('a yes/no question is answered on the page', async ({ page }) => {
@@ -429,4 +440,30 @@ test('no credit leads to buying, and an unknown step has words', async ({ page }
   await expect(page.getByText('راهنمای این کار را خواند: نامه')).toBeVisible();
   await expect(page.getByText('کار دیگری کرد')).toBeVisible();
   await expect(page.getByText(/libraryPage/)).toHaveCount(0);
+});
+
+test('back after the sign-in ran out: one refresh, and the talk goes on', async ({ page }) => {
+  const { said, account } = await openMirza(page);
+  await expect(page.getByText(/^کاری را که می‌خواهی بگو/)).toBeVisible();
+  account.expired = true;
+  await page.evaluate(() => {
+    window.stayed = true;
+    window.dispatchEvent(new Event('focus'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new Event('focus'));
+  });
+  await ask(page, 'سقف تخفیف؟');
+  await expect(page.getByText(ANSWER)).toBeVisible();
+  expect(account.refreshes).toBe(1);
+  expect(said).toHaveLength(1);
+  expect(await page.evaluate(() => window.stayed)).toBe(true);
+});
+
+test('a document of the bot is said to be there', async ({ page }) => {
+  const text = '[قرارداد](file:doc-7)';
+  await openMirza(page, {
+    items: [{ ref: 'a1', role: 'assistant', kind: 'text', text, state: 'done', at: 1 }],
+  });
+  await page.getByRole('button', { name: 'قرارداد', exact: true }).click();
+  await expect(page.getByText('این سند را به بات داده‌ای')).toBeVisible();
 });

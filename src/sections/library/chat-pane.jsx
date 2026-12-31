@@ -191,7 +191,9 @@ const Work = memo(({ message, live, number, onOpen, onRetry }) => {
 /** A finished file, where the talk is: that is where it was asked for. */
 function Made({ message }) {
   const { t } = useTranslate();
+  const [busy, setBusy] = useState(false);
   const download = async () => {
+    setBusy(true);
     const kind = message.file?.kind ?? '';
     try {
       const url = URL.createObjectURL(await downloadAgentFile(message.ref));
@@ -204,6 +206,8 @@ function Made({ message }) {
     } catch {
       track('library_output_opened', { kind, ok: false });
       toast.error(t('libraryPage.downloadFailed'));
+    } finally {
+      setBusy(false);
     }
   };
   return (
@@ -211,7 +215,8 @@ function Made({ message }) {
       variant="outlined"
       color="inherit"
       onClick={download}
-      startIcon={<Iconify icon="solar:download-bold" />}
+      disabled={busy}
+      startIcon={busy ? <CircularProgress size={16} /> : <Iconify icon="solar:download-bold" />}
       sx={{ alignSelf: 'flex-start', textAlign: 'start', overflowWrap: 'anywhere' }}
     >
       <bdi>{message.title || t('libraryPage.untitled')}</bdi>
@@ -282,7 +287,12 @@ export function ChatPane({ agent, draft, onDraft, onSend, onOpen, locale }) {
   if (agent.status === 'none') {
     return (
       <Alert severity="info">
-        {t('libraryPage.noAgent')}{' '}
+        {t('libraryPage.noAgent')}
+        <Box component="ul" sx={{ my: 1, ps: 2.5 }}>
+          {['telegram', 'bale', 'neither'].map((who) => (
+            <li key={who}>{t(`libraryPage.connect.${who}`)}</li>
+          ))}
+        </Box>
         <Link
           href={CONFIG.telegramBotUrl}
           target="_blank"

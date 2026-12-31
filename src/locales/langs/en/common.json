@@ -967,7 +967,7 @@
     "no": "No",
     "notSent": "Not sent. Tap again.",
     "down": "Mirza cannot be reached now. The talk is kept.",
-    "noAgent": "This is your talk with Mirza’s Telegram bot, and this account is not connected to it yet. Open the bot in Telegram, then sign out here and sign in with the same Telegram. You can read this account’s files here.",
+    "noAgent": "Talking to Mirza on the site is open for accounts connected to Mirza’s Telegram bot. This account is not connected yet; you can read its files here.",
     "making": "Making {{what}} from “{{title}}”",
     "downloadFailed": "The file did not come. Tap again.",
     "fileMissing": "This file was not found in the library.",
@@ -1057,6 +1057,12 @@
     "costs": "Each message to Mirza uses coins of this account.",
     "refused": "Your message did not arrive. It is kept here.",
     "tooMany": "Several of your messages are still waiting. Tap “Try again” a little later.",
-    "openBot": "Open the bot"
+    "openBot": "Open the Telegram bot",
+    "connect": {
+      "telegram": "You use Mirza in Telegram? Sign out here and sign in with that same Telegram.",
+      "bale": "You use Mirza in Bale? Do not open the Telegram bot directly. In the Bale bot, under “My account”, tap “Connect to Mirza on Telegram”, so this same account opens there.",
+      "neither": "Neither? Open the Telegram bot, then sign in here with that same Telegram. That is a separate account, without the files and coins of this one."
+    },
+    "fileInBot": "You gave this document to the bot and it does not open on the site. See it in the bot."
   }
 }

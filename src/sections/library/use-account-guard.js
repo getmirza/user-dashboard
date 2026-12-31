@@ -2,6 +2,7 @@ import { useRef, useEffect, useCallback } from 'react';
 
 import { track } from 'src/lib/track';
 import { ussoMe } from 'src/lib/usso/auth';
+import { refreshAccessTokenOnce } from 'src/lib/http/refresh';
 
 import { useAuthContext } from 'src/auth/hooks';
 
@@ -11,11 +12,24 @@ import { accountOf, otherAccount } from './library-model';
 
 const WAIT_MS = 5_000;
 
+const readMe = async () => {
+  const me = await ussoMe({ allowRefresh: false });
+  if (me) return me;
+  // A refresh token works once: share the one refresh of all the page's requests.
+  return (await refreshAccessTokenOnce()) ? ussoMe({ allowRefresh: false }) : null;
+};
+
+let asking = null; // focus, visibility and the feed ask at the same moment
+
 /** Who is signed in; null when not known (offline, slow, signed out). */
-const whoNow = () =>
-  Promise.race([ussoMe(), new Promise((done) => setTimeout(done, WAIT_MS, null))]).catch(
-    () => null
-  );
+const whoNow = () => {
+  asking ??= readMe()
+    .catch(() => null)
+    .finally(() => {
+      asking = null;
+    });
+  return Promise.race([asking, new Promise((done) => setTimeout(done, WAIT_MS, null))]);
+};
 
 /**
  * The sign-in is a cookie of the whole browser, so another tab can change the
