@@ -99,11 +99,14 @@ test('the day facts count failures and repairs', () => {
     step('autocorrect_applied'),
     step('autocorrect_applied'),
     step('autocorrect_undone'),
-    { kind: 'to_keys', at: at(1) },
+    { kind: 'to_keys', at: at(1), during: 'idle', next: 'letter' },
+    { kind: 'to_keys', at: at(1), during: 'idle', next: 'delete' },
   ]).map((f) => f.text);
   expect(texts).toEqual([
-    '۲ دیکته، ۱ بار متن نگرفت',
-    '۱ بار از صدا به کلیدها رفت',
+    '۲ دیکته',
+    '۱ بار متن رسید',
+    '۱ بار متن نگرفت',
+    '۱ بار صدا را رها کرد یا متنش را پاک کرد',
     '۱ بار اصلاح خودکار را برگرداند (از ۲ بار ثبت‌شده)',
   ]);
   expect(dayFacts([])).toEqual([]);
@@ -142,9 +145,11 @@ test('times are Tehran times', () => {
   expect(dayKey('2026-12-21T21:00:00Z')).toBe('2026-12-22');
 });
 
-test('the text for an agent has the day, the facts and the technical reason', () => {
-  const lines = toLines([problem()]);
+test('the text for an agent has the day, the facts and the report id', () => {
+  const lines = toLines([problem({ event_id: 'e1' })]);
   const text = journeyBrief(lines, { date: '2026-12-21', facts: dayFacts([problem()]) });
   expect(text).toContain('2026-12-21');
-  expect(text).toContain('Unable to resolve host');
+  expect(text).toContain('گزارش e1');
+  // Free error text can hold a file name.
+  expect(text).not.toContain('Unable to resolve host');
 });

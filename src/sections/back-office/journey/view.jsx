@@ -37,9 +37,9 @@ function Gaps({ data }) {
     notes.push('از این روز فقط کارهای سرور و گزارش خطاها مانده است؛ جزئیات دیکته ثبت نشده بود.');
   }
   if (!data.steps_complete) {
-    notes.push('بعضی قدم‌های این روز خوانده نشد. صفحه را دوباره باز کن.');
+    notes.push('بعضی قدم‌های این روز نیامده است.');
   }
-  if (data.sync.failed.length) notes.push('گزارش خطاها کاملاً تازه نیست.');
+  if (!data.sync.configured || data.sync.failed.length) notes.push('گزارش خطاها کاملاً تازه نیست.');
   if (data.truncated) notes.push('کارهای این کاربر زیاد است و قدیمی‌ترها نیامده است.');
   return notes.map((note) => (
     <Alert key={note} severity="info" sx={{ py: 0 }}>
@@ -123,6 +123,7 @@ export function JourneyView({ userId, initialDay }) {
               value={filter}
               onChange={(_, value) => value && setFilter(value)}
               aria-label="چه چیزهایی نشان داده شود"
+              sx={{ alignSelf: 'flex-start' }}
             >
               {FILTERS.map((option) => (
                 <ToggleButton key={option.value} value={option.value}>
@@ -130,6 +131,10 @@ export function JourneyView({ userId, initialDay }) {
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
+            <Typography variant="caption" color="text.secondary">
+              قدم‌های ریز، مثل برگرداندن اصلاح خودکار، فقط وقتی می‌رسد که گوشی گزارش خطا بفرستد.
+              نبودنشان یعنی خبر نداریم، نه اینکه نبوده است.
+            </Typography>
             {shown.length ? (
               <Timeline key={`${data.date}:${filter}`} lines={shown} />
             ) : (

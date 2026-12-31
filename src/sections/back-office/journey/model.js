@@ -56,13 +56,14 @@ function problemLine(item) {
     why: plainReason(item.detail) ?? found.felt,
     impact: impactOf(found.impact)?.label,
     raw: item.detail,
+    id: item.event_id,
   };
 }
 
 const OUTCOMES = {
   ok: { tone: 'ok', title: 'دیکته کرد و متن رسید' },
   server_done: {
-    tone: 'ok',
+    tone: 'quiet',
     title: 'دیکته کرد',
     why: 'سرور کارش را تمام کرد. رسیدن متن به گوشی ثبت نشده است.',
   },
@@ -86,7 +87,7 @@ function dictationLine(item) {
     (slow ? `متن ${seconds(item.wait_ms / 1000)} بعد از تمام‌شدن حرف آمد.` : null);
   return {
     tone:
-      base.tone === 'ok' && (slow || problems.some((p) => p.tone !== 'quiet'))
+      ['ok', 'quiet'].includes(base.tone) && (slow || problems.some((p) => p.tone !== 'quiet'))
         ? 'warning'
         : base.tone,
     title: item.undone ? `${base.title} (اول لغو کرد و برگشت)` : base.title,
@@ -175,7 +176,8 @@ export function describeItem(item) {
       return taskLine(item);
     case 'to_keys':
       return {
-        tone: 'fix',
+        // Going to the keys after the text came is normal; deleting it is not.
+        tone: DURING[item.during] || item.next === 'delete' ? 'fix' : 'quiet',
         title: DURING[item.during] ?? 'از صدا به کلیدها رفت',
         why: NEXT_KEYS[item.next] ?? null,
       };
@@ -190,7 +192,7 @@ export function describeItem(item) {
     case 'purchase':
       return item.failed
         ? { tone: 'error', title: 'خرید اشتراک انجام نشد' }
-        : { tone: 'quiet', title: 'خرید اشتراک را شروع کرد' };
+        : { tone: 'quiet', title: 'خرید اشتراک را شروع کرد', why: 'موفق شدنش اینجا دیده نمی‌شود.' };
     case 'version':
       return { tone: 'quiet', title: `کیبورد ${ltr(item.version)} روی گوشی آمد` };
     case 'step': {
@@ -253,21 +255,25 @@ export function pauseBefore(line, previous) {
 export function dayFacts(items = []) {
   const count = (test) => items.filter(test).length;
   const dictations = items.filter((i) => i.kind === 'dictation');
-  const lost = dictations.filter((d) => d.outcome === 'failed' || d.outcome === 'no_speech').length;
+  const outcomes = (...names) => dictations.filter((d) => names.includes(d.outcome)).length;
+  const alone = (i) => i.kind === 'problem' && /^dictation_failed(?!\.raw_text)/.test(i.problem);
   const step = (name) => count((i) => i.kind === 'step' && i.text === name);
   const applied = step('autocorrect_applied');
   const undone = step('autocorrect_undone');
   const facts = [
-    dictations.length && {
-      tone: lost ? 'error' : 'ok',
-      text: lost
-        ? `${fmtNumber(dictations.length)} دیکته، ${fmtNumber(lost)} بار متن نگرفت`
-        : `${fmtNumber(dictations.length)} دیکته، بدون شکست ثبت‌شده`,
-    },
+    [dictations.length, 'quiet', 'دیکته'],
+    [outcomes('ok'), 'ok', 'بار متن رسید'],
+    [outcomes('failed', 'no_speech') + count(alone), 'error', 'بار متن نگرفت'],
+    [outcomes('partial'), 'warning', 'بار متن مرتب‌نشده گرفت'],
+    [outcomes('server_done', 'unknown'), 'quiet', 'بار رسیدن متن معلوم نیست'],
     [count((i) => i.kind === 'task' && i.trouble), 'error', 'کار ناموفق'],
-    [count((i) => i.kind === 'problem'), 'warning', 'گزارش خطای جدا از دیکته'],
-    [count((i) => i.kind === 'to_keys'), 'fix', 'بار از صدا به کلیدها رفت'],
-    [dictations.filter((d) => d.outcome === 'cancelled').length, 'fix', 'دیکته را لغو کرد'],
+    [count((i) => i.kind === 'problem' && !alone(i)), 'warning', 'گزارش خطای جدا از دیکته'],
+    [
+      count((i) => i.kind === 'to_keys' && describeItem(i).tone === 'fix'),
+      'fix',
+      'بار صدا را رها کرد یا متنش را پاک کرد',
+    ],
+    [outcomes('cancelled'), 'fix', 'بار دیکته را لغو کرد'],
     undone && {
       tone: 'fix',
       text: `${fmtNumber(undone)} بار اصلاح خودکار را برگرداند${applied ? ` (از ${fmtNumber(applied)} بار ثبت‌شده)` : ''}`,
@@ -302,7 +308,13 @@ export const dayName = (at) =>
 /** YYYY-MM-DD of a moment in Tehran, as the server names the days. */
 export const dayKey = (at) => new Date(at).toLocaleDateString('en-CA', { timeZone: ZONE });
 
-/** The day as text for an agent. No contact data and no user id. */
+// Free error text can hold a file name, so an agent gets the ids to look it up.
+const idsOf = (line) => [
+  line.task?.join(':'),
+  ...[line, ...(line.problems ?? [])].filter((p) => p.id).map((p) => `گزارش ${p.id}`),
+];
+
+/** The day as text for an agent. No contact data, no user id, no raw error text. */
 export function journeyBrief(lines, { date, facts }) {
   return [
     `# مسیر یک کاربر، ${dayName(date)} (${date}، ساعت تهران)`,
@@ -310,14 +322,7 @@ export function journeyBrief(lines, { date, facts }) {
     '',
     ...lines.map((line) => {
       const times = line.count > 1 ? ` (${line.count} بار تا ${clock(line.until)})` : '';
-      const extra = [
-        line.why,
-        line.meta,
-        line.raw && `متن فنی: ${line.raw}`,
-        line.task && line.task.join(':'),
-      ]
-        .filter(Boolean)
-        .join(' | ');
+      const extra = [line.why, line.meta, ...idsOf(line)].filter(Boolean).join(' | ');
       return `${clock(line.at)} ${line.title}${times}${extra ? ` | ${extra}` : ''}`;
     }),
   ].join('\n');

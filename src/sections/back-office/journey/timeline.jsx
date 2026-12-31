@@ -47,6 +47,16 @@ function Line({ line }) {
   const loud = line.tone === 'error' || line.tone === 'warning';
   const problems = line.problems ?? [];
   const hasMore = Boolean(line.raw) || problems.length > 0;
+  const taskLink = line.task && (
+    <Link
+      component={NextLink}
+      href={paths.backOffice.task(...line.task)}
+      color="inherit"
+      underline="always"
+    >
+      دیدن تسک
+    </Link>
+  );
 
   return (
     <Stack
@@ -79,35 +89,23 @@ function Line({ line }) {
           )}
         </Typography>
         {line.why && <Typography variant="body2">{line.why}</Typography>}
-        {line.meta && (
+        {(line.meta || taskLink) && (
           <Typography variant="caption" color="text.secondary" component="div">
             {line.meta}
+            {line.meta && taskLink && ' · '}
+            {taskLink}
           </Typography>
         )}
-        {(hasMore || line.task) && (
-          <Stack direction="row" gap={2} alignItems="center">
-            {hasMore && (
-              <Button
-                size="small"
-                color="inherit"
-                onClick={() => setOpen(!open)}
-                aria-expanded={open}
-                sx={{ px: 0, minWidth: 0, color: 'text.secondary' }}
-              >
-                {open ? 'بستن جزئیات' : 'جزئیات خطا'}
-              </Button>
-            )}
-            {line.task && line.tone !== 'quiet' && (
-              <Link
-                component={NextLink}
-                href={paths.backOffice.task(...line.task)}
-                variant="caption"
-                color="text.secondary"
-              >
-                دیدن تسک
-              </Link>
-            )}
-          </Stack>
+        {hasMore && (
+          <Button
+            size="small"
+            color="inherit"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            sx={{ px: 0, minWidth: 0, color: 'text.secondary' }}
+          >
+            {open ? 'بستن جزئیات' : 'جزئیات خطا'}
+          </Button>
         )}
         {open && (
           <Stack
