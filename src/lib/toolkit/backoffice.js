@@ -168,3 +168,35 @@ export async function getKeyboardQuality(params) {
   });
   return data;
 }
+
+// ----------------------------------------------------------------------
+// User problems: error reports and failed tasks, grouped for a decision.
+
+export async function listProblems(days) {
+  // The first read after a quiet time also copies the new reports.
+  const { data } = await toolkitClient.get(`${BASE}/problems`, { params: { days } });
+  return data;
+}
+
+/** Who met one problem and its newest occurrences. Writes an audit row. */
+export async function getProblemPeople(key, days) {
+  const { data } = await toolkitClient.get(`${BASE}/problems/${seg(key)}/people`, {
+    params: { days },
+  });
+  return data;
+}
+
+/** What the person did before one report. Writes an audit row. */
+export async function getProblemSteps(eventId) {
+  const { data } = await toolkitClient.get(`${BASE}/problems/steps/${seg(eventId)}`);
+  return data;
+}
+
+/** @param {'fix'|'later'|'ignore'|'fixed'|null} state null takes the decision back */
+export async function decideProblem(key, { state, note }) {
+  const { data } = await toolkitClient.put(`${BASE}/problems/${seg(key)}/decision`, {
+    state,
+    note: note || null,
+  });
+  return data;
+}
