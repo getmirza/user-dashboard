@@ -55,6 +55,7 @@ export const paths = {
   // Back-office (admin-only tools)
   backOffice: {
     root: ROOTS.BACK_OFFICE,
+    problems: `${ROOTS.BACK_OFFICE}/problems`,
     keyboardQuality: `${ROOTS.BACK_OFFICE}/keyboard-quality`,
     // Old address of manual judging; it forwards to judgeGist or judgeOcr.
     compareResult: `${ROOTS.BACK_OFFICE}/compare-result`,
