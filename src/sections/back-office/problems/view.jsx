@@ -184,6 +184,7 @@ export function ProblemsView() {
             exclusive
             size="small"
             value={days}
+            disabled={saving}
             onChange={(_, value) => value && setDays(value)}
             aria-label="بازه‌ی زمانی"
           >
@@ -193,7 +194,7 @@ export function ProblemsView() {
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
-          <Button variant="outlined" onClick={reload} disabled={loading}>
+          <Button variant="outlined" onClick={reload} disabled={loading || saving}>
             به‌روزرسانی
           </Button>
         </Stack>
