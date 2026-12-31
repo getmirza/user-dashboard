@@ -48,13 +48,13 @@ export function useAccountGuard() {
   const guard = useCallback(async (maxAge = 0) => {
     if (!shown.current || Date.now() - checkedAt.current < maxAge) return true;
     const now = await whoNow();
+    checkedAt.current = Date.now(); // a failed check too: no storm while sign-in is down
     if (!now) return true; // the request itself will tell
     if (otherAccount(shown.current, now)) {
       track('agent_account_changed', {});
       window.location.reload();
       return false;
     }
-    checkedAt.current = Date.now();
     return true;
   }, []);
 
