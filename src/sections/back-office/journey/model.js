@@ -57,6 +57,8 @@ function problemLine(item) {
     impact: impactOf(found.impact)?.label,
     raw: item.detail,
     id: item.event_id,
+    // A server problem is named by its error text, which can hold a file name.
+    briefTitle: item.source === 'server' ? 'خطای سرور' : found.title,
   };
 }
 
@@ -323,7 +325,7 @@ export function journeyBrief(lines, { date, facts }) {
     ...lines.map((line) => {
       const times = line.count > 1 ? ` (${line.count} بار تا ${clock(line.until)})` : '';
       const extra = [line.why, line.meta, ...idsOf(line)].filter(Boolean).join(' | ');
-      return `${clock(line.at)} ${line.title}${times}${extra ? ` | ${extra}` : ''}`;
+      return `${clock(line.at)} ${line.briefTitle ?? line.title}${times}${extra ? ` | ${extra}` : ''}`;
     }),
   ].join('\n');
 }

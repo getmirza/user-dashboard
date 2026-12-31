@@ -150,6 +150,8 @@ test('the text for an agent has the day, the facts and the report id', () => {
   const text = journeyBrief(lines, { date: '2026-12-21', facts: dayFacts([problem()]) });
   expect(text).toContain('2026-12-21');
   expect(text).toContain('گزارش e1');
+  const server = toLines([problem({ source: 'server', title: 'No such file: secret.pdf' })]);
+  expect(journeyBrief(server, { date: '2026-12-21', facts: [] })).not.toContain('secret');
   // Free error text can hold a file name.
   expect(text).not.toContain('Unable to resolve host');
 });
