@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
 import remarkGfm from 'remark-gfm';
-import { useRef, useMemo, useState, useEffect } from 'react';
+import { memo, useRef, useMemo, useState, useEffect } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 
 import Box from '@mui/material/Box';
@@ -12,20 +12,25 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 
+import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
+
 import { track } from 'src/lib/track';
 import { useTranslate } from 'src/locales';
+import { CONFIG } from 'src/global-config';
 import { downloadAgentFile } from 'src/lib/agent/agent';
 
 import { Iconify } from 'src/components/iconify';
 
-import { isWorking, splitFiles, parseFileLink } from './library-model';
+import { isWorking, splitFiles, failureText, parseFileLink } from './library-model';
 
 // ----------------------------------------------------------------------
 
 /** Keep `file:` links for our own handler; every other address is cleaned. */
 const urlTransform = (url) => (parseFileLink(url) ? url : defaultUrlTransform(url));
 
-function Answer({ text, onOpen }) {
+// Memoised, like the questions: typing must not draw a long talk again.
+const Answer = memo(({ text, onOpen }) => {
   const components = {
     a: ({ href, children }) => {
       const file = parseFileLink(href);
@@ -61,16 +66,17 @@ function Answer({ text, onOpen }) {
       </ReactMarkdown>
     </Box>
   );
-}
+});
 
 /** "Read", "Searched the files", "Ordered: minutes" and what it was about. */
 function Step({ step, onOpen }) {
   const { t } = useTranslate();
   const [, kind] = /^make_(.+)$/.exec(step.tool) ?? [];
-  const what = kind && t(`libraryPage.made.${kind}`);
+  const what = kind && t([`libraryPage.made.${kind}`, 'libraryPage.made.other']);
   return (
     <Typography component="li" variant="body2" color="text.secondary">
-      {t(`libraryPage.did.${kind ? 'make' : step.tool}`, { what })}
+      {/* A tool this page does not know yet: said, never its code name. */}
+      {t([`libraryPage.did.${kind ? 'make' : step.tool}`, 'libraryPage.did.other'], { what })}
       {step.about && ': '}
       {step.file ? (
         <Link component="button" type="button" variant="body2" onClick={() => onOpen(step.file)}>
@@ -85,11 +91,12 @@ function Step({ step, onOpen }) {
 }
 
 /** What the user asked, or a standing order started, and how Mirza works on it. */
-function Work({ message, live, number, onOpen, onRetry }) {
+const Work = memo(({ message, live, number, onOpen, onRetry }) => {
   const { t } = useTranslate();
   const [open, setOpen] = useState(false);
   const working = message.state === 'local' || isWorking(message);
   const steps = (working ? live?.steps : message.steps) ?? [];
+  const failure = failureText(message.reason);
 
   return (
     <Box sx={{ alignSelf: 'flex-start', maxWidth: 0.9, minWidth: 0 }}>
@@ -169,12 +176,17 @@ function Work({ message, live, number, onOpen, onRetry }) {
             </Button>
           }
         >
-          {t(message.reason === 'no_credit' ? 'libraryPage.noCredit' : 'libraryPage.failed')}
+          {t(`libraryPage.${failure}`)}{' '}
+          {failure === 'noCredit' && (
+            <Link component={RouterLink} href={paths.dashboard.billing} color="inherit">
+              {t('libraryPage.buy')}
+            </Link>
+          )}
         </Alert>
       )}
     </Box>
   );
-}
+});
 
 /** A finished file, where the talk is: that is where it was asked for. */
 function Made({ message }) {
@@ -268,7 +280,19 @@ export function ChatPane({ agent, draft, onDraft, onSend, onOpen, locale }) {
   }, [count, agent.now, agent.jobs.length]);
 
   if (agent.status === 'none') {
-    return <Alert severity="info">{t('libraryPage.noAgent')}</Alert>;
+    return (
+      <Alert severity="info">
+        {t('libraryPage.noAgent')}{' '}
+        <Link
+          href={CONFIG.telegramBotUrl}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => track('agent_bot_link', {})}
+        >
+          {t('libraryPage.openBot')}
+        </Link>
+      </Alert>
+    );
   }
 
   const ready = !!draft.text.trim();
@@ -391,6 +415,9 @@ export function ChatPane({ agent, draft, onDraft, onSend, onOpen, locale }) {
           {t('libraryPage.send')}
         </Button>
       </Stack>
+      <Typography variant="caption" color="text.secondary">
+        {t('libraryPage.costs')}
+      </Typography>
     </Stack>
   );
 }

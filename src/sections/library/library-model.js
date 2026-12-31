@@ -70,3 +70,45 @@ export function clock(seconds) {
 
 /** The sentence being said at `second` (index), or -1. */
 export const sentenceAt = (segments, second) => segments.findLastIndex((s) => s.start <= second);
+
+const idOf = (user) => user.uid || user.user_id || user.sub || user.id || '';
+
+/** The account a page belongs to, for keeping things apart. */
+export const accountOf = (user) => (user ? idOf(user) : '');
+
+/** Another person, or the same one in another workspace (that is who pays). */
+export const otherAccount = (shown, now) =>
+  accountOf(shown) !== accountOf(now) ||
+  (!!shown.workspace_id && !!now.workspace_id && shown.workspace_id !== now.workspace_id);
+
+const UNSENT = 'mirza:unsent';
+
+/** Questions the server never took. They live as long as the tab. */
+export function readUnsent(store, account) {
+  try {
+    const kept = JSON.parse(store.getItem(UNSENT));
+    return kept?.account === account ? kept.items : [];
+  } catch {
+    return [];
+  }
+}
+
+export function keepUnsent(store, account, messages) {
+  const items = messages
+    .filter((m) => m.state === 'local' || m.reason?.startsWith('refused_'))
+    // Left while on its way: "again" is safe, one id is asked once.
+    .map((m) => ({ ...m, state: 'failed', reason: m.reason ?? 'refused_network' }));
+  try {
+    if (items.length) store.setItem(UNSENT, JSON.stringify({ account, items }));
+    else store.removeItem(UNSENT);
+  } catch {
+    // No storage in this browser: they last as long as the page.
+  }
+}
+
+/** Which words tell why there is no answer. */
+export function failureText(reason) {
+  if (reason === 'no_credit') return 'noCredit';
+  if (reason === 'refused_429') return 'tooMany';
+  return reason?.startsWith('refused_') ? 'refused' : 'failed';
+}

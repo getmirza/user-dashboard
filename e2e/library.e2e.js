@@ -66,7 +66,12 @@ const headers = {
 const json = (body, status = 200) => ({ status, headers, json: body });
 
 /** A small agent: keeps what is said and answers on the next look. */
-async function openMirza(page, { agent = 'ok', items = [], orders = [], slow = false } = {}) {
+async function openMirza(
+  page,
+  { agent = 'ok', items = [], orders = [], slow = false, late = null } = {}
+) {
+  const account = { uid: 'u1', user_id: 'u1' };
+  let reads = 0;
   const said = [];
   const switched = [];
   let working = null;
@@ -78,13 +83,15 @@ async function openMirza(page, { agent = 'ok', items = [], orders = [], slow = f
       value: { event: (name, props) => window.events.push([name, props]) },
     });
   });
-  await page.route('**/auth/me', (route) => route.fulfill(json({ uid: 'u1', user_id: 'u1' })));
+  await page.route('**/auth/me', (route) => route.fulfill(json(account)));
   await page.route('**/workspaces/mine**', (route) => route.fulfill(json({ items: [] })));
   await page.route('**/api/media/v1/f/**', (route) => route.fulfill({ status: 404, headers }));
   await page.route('**/library/libraries**', (route) => route.fulfill(json(libraries)));
-  await page.route('**/library/sources/changes**', (route) =>
-    route.fulfill(json({ items: sources, next_cursor: 'c', has_more: false }))
-  );
+  await page.route('**/library/sources/changes**', (route) => {
+    reads += 1;
+    const there = late && reads > 1 ? [...sources, late] : sources;
+    return route.fulfill(json({ items: there, next_cursor: 'c', has_more: false }));
+  });
   await page.route('**/library/sources/*/text**', (route) => {
     const offset = Number(new URL(route.request().url()).searchParams.get('offset'));
     const next = offset + 200 < segments.length ? offset + 200 : null;
@@ -129,6 +136,10 @@ async function openMirza(page, { agent = 'ok', items = [], orders = [], slow = f
     }
     const ref = path.split('/').at(-1);
     const body = request.postDataJSON();
+    if (agent === 'full' && !said.length) {
+      said.push({ ref, ...body });
+      return route.fulfill(json({ detail: 'Too many questions wait' }, 429));
+    }
     said.push({ ref, ...body });
     rev += 1;
     const question = {
@@ -171,7 +182,7 @@ async function openMirza(page, { agent = 'ok', items = [], orders = [], slow = f
   await expect(page.getByRole('heading', { name: 'میرزا', level: 1 })).toBeVisible({
     timeout: 20_000,
   });
-  return { said, switched };
+  return { said, switched, account };
 }
 
 const show = async (page, isMobile, pane) => {
@@ -303,7 +314,8 @@ test('a failed question is asked again under the same id', async ({ page }) => {
 
 test('without an agent the files still open', async ({ page, isMobile }) => {
   await openMirza(page, { agent: 'none' });
-  await expect(page.getByText('پرسیدن هنوز برای این حساب باز نشده است')).toBeVisible();
+  await expect(page.getByText('این حساب هنوز به آن وصل نیست')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'باز کردن بات' })).toHaveAttribute('href', /t\.me/);
   await show(page, isMobile, 'پرونده‌ها');
   await page.getByRole('button', { name: /پیام قرارداد/ }).click();
   await expect(page.getByRole('dialog').getByText('جمله‌ی 0', { exact: true })).toBeVisible();
@@ -313,7 +325,7 @@ test('a broken agent is said and the page stays', async ({ page }) => {
   // A proxy answers a bare 404 while the agent restarts: not "no agent".
   await openMirza(page, { agent: 'down' });
   await expect(page.getByText('میرزا الان در دسترس نیست')).toBeVisible();
-  await expect(page.getByText('پرسیدن هنوز برای این حساب')).toHaveCount(0);
+  await expect(page.getByText('این حساب هنوز به آن وصل نیست')).toHaveCount(0);
 });
 
 test('a yes/no question is answered on the page', async ({ page }) => {
@@ -341,4 +353,80 @@ test('no overflow, and private telemetry', async ({ page, isMobile }) => {
     .toContain('library_answered');
   const sent = JSON.stringify(await page.evaluate(() => window.events));
   for (const secret of ['s1', 'فروش', 'تخفیف', 'work']) expect(sent).not.toContain(secret);
+});
+
+test('another account in the browser: nothing is sent and the page starts over', async ({
+  page,
+}) => {
+  const { said, account } = await openMirza(page, {
+    items: [{ ref: 'a1', role: 'assistant', kind: 'text', text: 'حرف اول', state: 'done', at: 1 }],
+  });
+  await expect(page.getByText('حرف اول')).toBeVisible();
+  account.uid = 'u2';
+  account.user_id = 'u2';
+  const again = page.waitForEvent('load');
+  await ask(page, 'سقف تخفیف؟');
+  await again;
+  await expect(box(page)).toHaveValue('');
+  await expect(page.getByText('سقف تخفیف؟')).toHaveCount(0);
+  expect(said).toHaveLength(0);
+});
+
+test('a question the full line refused is still there after a visit elsewhere', async ({
+  page,
+}) => {
+  const { said } = await openMirza(page, { agent: 'full' });
+  await ask(page, 'سقف تخفیف؟');
+  await expect(page.getByText('هنوز در نوبت است')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('سقف تخفیف؟')).toBeVisible();
+  await page.getByRole('button', { name: 'دوباره' }).click();
+  await expect(page.getByText(ANSWER)).toBeVisible();
+  expect(said[1]).toMatchObject({ ref: said[0].ref, retry: false });
+  await page.reload();
+  await expect(page.getByText('سقف تخفیف؟')).toHaveCount(1);
+});
+
+test('a file that came after the list was read is found', async ({ page }) => {
+  await openMirza(page, {
+    late: source('s9', 'ضبط تازه'),
+    items: [
+      {
+        ref: 'a1',
+        role: 'assistant',
+        kind: 'text',
+        text: '[این‌جا](file:s9) و [آنجا](file:s10)',
+        state: 'done',
+        at: 1,
+      },
+    ],
+  });
+  await page.getByRole('button', { name: 'آنجا' }).click();
+  await expect(page.getByText('این پرونده در کتابخانه پیدا نشد.')).toBeVisible();
+  await page.getByRole('button', { name: 'این‌جا' }).click();
+  await expect(page.getByRole('dialog', { name: 'ضبط تازه' })).toBeVisible();
+});
+
+test('no credit leads to buying, and an unknown step has words', async ({ page }) => {
+  const ask1 = { role: 'user', kind: 'text', at: 1, rev: 1 };
+  await openMirza(page, {
+    items: [
+      { ...ask1, ref: 'q1', text: 'یک', state: 'failed', reason: 'no_credit' },
+      {
+        ...ask1,
+        ref: 'q2',
+        text: 'دو',
+        state: 'done',
+        steps: [
+          { tool: 'skill', about: 'نامه', state: 'done' },
+          { tool: 'brand_new', about: '', state: 'done' },
+        ],
+      },
+    ],
+  });
+  await expect(page.getByRole('link', { name: 'خرید سکه' })).toHaveAttribute('href', /billing/);
+  await page.getByRole('button', { name: 'چه کرد: ۲ قدم' }).click();
+  await expect(page.getByText('راهنمای این کار را خواند: نامه')).toBeVisible();
+  await expect(page.getByText('کار دیگری کرد')).toBeVisible();
+  await expect(page.getByText(/libraryPage/)).toHaveCount(0);
 });

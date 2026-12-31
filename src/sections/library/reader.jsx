@@ -82,7 +82,11 @@ export function Reader({ source, second, onClose, onGive }) {
   useEffect(() => {
     let current = true;
     setFailed(false);
-    readAll(source.id, setContent, () => current).catch(() => current && setFailed(true));
+    readAll(source.id, setContent, () => current).catch((error) => {
+      if (!current) return;
+      setFailed(true);
+      track('library_text_failed', { status: error?.response?.status ?? 0, retry: round > 0 });
+    });
     return () => {
       current = false;
     };
@@ -184,7 +188,9 @@ export function Reader({ source, second, onClose, onGive }) {
             />
           ))}
         </div>
-        {content?.text && <MarkdownRenderer content={content.text} allowHtml={false} />}
+        {content?.text && (
+          <MarkdownRenderer content={content.text} allowHtml={false} allowImages={false} />
+        )}
       </DialogContent>
       <DialogActions>
         {onGive && source.state === 'text_ready' && (

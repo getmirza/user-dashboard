@@ -1,7 +1,7 @@
 'use client';
 
 import { toast } from 'sonner';
-import { useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -24,6 +24,7 @@ import { useAgent } from './use-agent';
 import { ChatPane } from './chat-pane';
 import { OrdersPane } from './orders-pane';
 import { SourcesPane } from './sources-pane';
+import { useAccountGuard } from './use-account-guard';
 import { withFiles, MAX_GIVEN } from './library-model';
 
 // ----------------------------------------------------------------------
@@ -43,23 +44,26 @@ export function LibraryView() {
   const [draft, setDraft] = useState(EMPTY);
   const [pane, setPane] = useState('ask');
   const [reading, setReading] = useState(null); // { source, second }
-  const agent = useAgent();
+  const agent = useAgent(useAccountGuard());
 
   const load = useCallback(async () => {
     const startedAt = Date.now();
     setFailed(false);
     try {
       const [libraries, sources] = await Promise.all([listLibraries(), listSources()]);
-      setData({ libraries: libraries.filter((l) => !l.archived), sources });
+      const found = { libraries: libraries.filter((l) => !l.archived), sources };
+      setData(found);
       track('library_opened', {
         ok: true,
         files: sources.length,
         libraries: libraries.length,
         ms: Date.now() - startedAt,
       });
+      return found;
     } catch {
       setFailed(true);
       track('library_opened', { ok: false, ms: Date.now() - startedAt });
+      return null;
     }
   }, []);
   useEffect(() => {
@@ -76,12 +80,24 @@ export function LibraryView() {
     setDraft(EMPTY);
   };
 
-  const open = (id, second = null) => {
-    const source = data?.sources.find((s) => s.id === id && !s.deleted);
-    track('library_file_opened', { found: !!source, timed: second !== null });
-    if (source) setReading({ source, second });
-    else toast.info(t('libraryPage.fileMissing'));
-  };
+  const known = useRef(null);
+  known.current = data;
+  const open = useCallback(
+    async (id, second = null) => {
+      const find = (from) => from?.sources.find((s) => s.id === id && !s.deleted);
+      let source = find(known.current);
+      let list = known.current;
+      if (!source) {
+        // Made or sent after the list was read, or the list is still on its way.
+        list = await load();
+        source = find(list);
+      }
+      track('library_file_opened', { found: !!source, timed: second !== null });
+      if (source) setReading({ source, second });
+      else toast.info(t(list ? 'libraryPage.fileMissing' : 'libraryPage.loadFailed'));
+    },
+    [load, t]
+  );
 
   const give = (file) => {
     setDraft((old) =>

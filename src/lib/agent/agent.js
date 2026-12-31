@@ -6,9 +6,13 @@ import { createClient } from 'src/lib/http/create-client';
 // ----------------------------------------------------------------------
 
 // Mirza's agent, the same talk as in the Qalam app and the bot. Contract: hub
-// docs/LIBRARY_WORKSPACE_PLAN_2026-12.md. Trial builds only: with no address
+// docs/LIBRARY_WORKSPACE_PLAN_2026-12.md. With no address in the build
 // the page shows files and nobody to give work to.
 const client = createClient({ baseURL: CONFIG.agentUrl, loginUrl: paths.auth.signIn });
+// Which release asked. Only on our own origin, where a header needs no preflight.
+if (CONFIG.agentUrl.startsWith('/')) {
+  client.defaults.headers.common['X-App-Version'] = `web-${CONFIG.appVersion}`;
+}
 
 export const hasAgent = () => !!CONFIG.agentUrl;
 
@@ -37,6 +41,9 @@ export async function switchOrder(id, on) {
 }
 
 export async function downloadAgentFile(ref) {
-  const { data } = await client.get(`/files/${ref}`, { responseType: 'blob' });
+  const { data } = await client.get(`/files/${ref}`, {
+    responseType: 'blob',
+    timeout: 15 * 60_000, // a video on a slow line
+  });
   return data;
 }

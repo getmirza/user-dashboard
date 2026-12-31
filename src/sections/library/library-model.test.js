@@ -4,8 +4,12 @@ import {
   clock,
   newRef,
   withFiles,
+  keepUnsent,
+  readUnsent,
   sentenceAt,
   splitFiles,
+  failureText,
+  otherAccount,
   mergeMessages,
   parseFileLink,
   visibleSources,
@@ -94,4 +98,51 @@ test('clock, sentence at a moment and message ids', () => {
     1, 2, -1,
   ]);
   expect(newRef()).toMatch(/^app[0-9a-f]{32}$/);
+});
+
+describe('accounts and questions that were not taken', () => {
+  const store = () => {
+    const all = new Map();
+    return {
+      getItem: (k) => all.get(k) ?? null,
+      setItem: (k, v) => all.set(k, v),
+      removeItem: (k) => all.delete(k),
+    };
+  };
+  const mine = { ref: 'a', role: 'user', text: 'x', at: 1 };
+
+  test('another person or workspace is another account', () => {
+    const user = { uid: 'u1', workspace_id: 'w1' };
+    expect(otherAccount(user, { ...user })).toBe(false);
+    expect(otherAccount(user, { user_id: 'u1' })).toBe(false);
+    expect(otherAccount(user, { uid: 'u2', workspace_id: 'w1' })).toBe(true);
+    expect(otherAccount(user, { uid: 'u1', workspace_id: 'w2' })).toBe(true);
+  });
+
+  test('refused and half-sent ones are kept, for their own account only', () => {
+    const at = store();
+    keepUnsent(at, 'u1', [
+      { ...mine, state: 'failed', reason: 'refused_429' },
+      { ...mine, ref: 'b', state: 'local', reason: null },
+      { ...mine, ref: 'c', state: 'failed', reason: 'no_credit' },
+      { ...mine, ref: 'd', state: 'done' },
+    ]);
+    expect(readUnsent(at, 'u1').map((m) => [m.ref, m.state, m.reason])).toEqual([
+      ['a', 'failed', 'refused_429'],
+      ['b', 'failed', 'refused_network'],
+    ]);
+    expect(readUnsent(at, 'u2')).toEqual([]);
+    keepUnsent(at, 'u1', []);
+    expect(readUnsent(at, 'u1')).toEqual([]);
+  });
+
+  test('the words of a failure', () => {
+    expect(['no_credit', 'refused_429', 'refused_502', 'x', null].map(failureText)).toEqual([
+      'noCredit',
+      'tooMany',
+      'refused',
+      'failed',
+      'failed',
+    ]);
+  });
 });

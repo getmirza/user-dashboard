@@ -58,7 +58,8 @@ function DirectionalHeading({ level, node, children, ...props }) {
 // ----------------------------------------------------------------------
 
 // `allowHtml={false}` drops raw HTML in the text (untrusted OCR output, for example).
-export function MarkdownRenderer({ content, baseUrl, sx, allowHtml = true }) {
+// `allowImages={false}`: no picture is fetched from an address in the text.
+export function MarkdownRenderer({ content, baseUrl, sx, allowHtml = true, allowImages = true }) {
   const components = {
     p: DirectionalParagraph,
     h1: (props) => <DirectionalHeading level={1} {...props} />,
@@ -152,8 +153,8 @@ export function MarkdownRenderer({ content, baseUrl, sx, allowHtml = true }) {
 
           table: { width: '100%', borderCollapse: 'collapse', mb: 2, fontSize: '0.9rem' },
           'th,td': { border: '1px solid', borderColor: 'divider', px: 1.5, py: 0.875 },
-          th: { bgcolor: 'grey.50', fontWeight: 600 },
-          'tr:nth-of-type(even) td': { bgcolor: 'grey.50' },
+          th: { bgcolor: 'background.neutral', fontWeight: 600 },
+          'tr:nth-of-type(even) td': { bgcolor: 'background.neutral' },
 
           'ul,ol': { pl: 2.5, mb: 1.5 },
           li: { mb: 0.5, pl: 0.5 },
@@ -168,6 +169,7 @@ export function MarkdownRenderer({ content, baseUrl, sx, allowHtml = true }) {
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={allowHtml ? [rehypeRaw, rehypeHighlight] : [rehypeHighlight]}
+        disallowedElements={allowImages ? undefined : ['img']}
         components={components}
       >
         {content}

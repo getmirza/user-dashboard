@@ -962,12 +962,12 @@
     },
     "again": "Try again",
     "failed": "No answer came.",
-    "noCredit": "The account has too little credit.",
+    "noCredit": "The account has too few coins.",
     "yes": "Yes",
     "no": "No",
     "notSent": "Not sent. Tap again.",
     "down": "Mirza cannot be reached now. The talk is kept.",
-    "noAgent": "Asking is not open for this account yet. You can read and play your files.",
+    "noAgent": "This is your talk with Mirza’s Telegram bot, and this account is not connected to it yet. Open the bot in Telegram, then sign out here and sign in with the same Telegram. You can read this account’s files here.",
     "making": "Making {{what}} from “{{title}}”",
     "downloadFailed": "The file did not come. Tap again.",
     "fileMissing": "This file was not found in the library.",
@@ -1014,6 +1014,9 @@
       "wants": "What it knows of your goals",
       "bot": "Account and settings",
       "make": "Ordered: {{what}}",
+      "skill": "Read the guide for this work",
+      "chats": "Talks",
+      "other": "Did something else",
       "failed": "did not work"
     },
     "orders": {
@@ -1047,7 +1050,13 @@
       "subtitles": "subtitles",
       "audio": "audio",
       "subtitled_video": "subtitled video",
-      "highlight_clip": "clip"
-    }
+      "highlight_clip": "clip",
+      "other": "file"
+    },
+    "buy": "Buy coins",
+    "costs": "Each message to Mirza uses coins of this account.",
+    "refused": "Your message did not arrive. It is kept here.",
+    "tooMany": "Several of your messages are still waiting. Tap “Try again” a little later.",
+    "openBot": "Open the bot"
   }
 }
