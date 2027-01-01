@@ -7,6 +7,7 @@ import {
   nextKey,
   arrange,
   stepTime,
+  countOpen,
   filterRows,
   agentBrief,
   countStates,
@@ -14,6 +15,7 @@ import {
 
 const row = (over = {}) => ({
   key: 'app:dictation_slow',
+  surface: 'keyboard',
   source: 'app',
   kind: 'dictation_slow',
   title: 'dictation_slow',
@@ -49,16 +51,52 @@ test('with the same people, a lost result comes before a slow one', () => {
   expect(rows.map((r) => r.key)).toEqual(['lost', 'slow']);
 });
 
+test('keyboard and bot are apart, and a shared problem says one decision counts for both', () => {
+  const rows = arrange([
+    row({ key: 'k' }),
+    row({ key: 'task:x', source: 'task', kind: 'task.x', apps: ['keyboard'] }),
+    row({ key: 'task:x', source: 'task', kind: 'task.x', apps: ['bale'], surface: 'bot' }),
+    row({ key: 'done', surface: 'bot', decision: { state: 'fix' } }),
+  ]);
+  const keys = (surface) =>
+    filterRows(rows, { surface, area: '', impact: '', query: '' }).map((r) => r.key);
+  expect(keys('keyboard').sort()).toEqual(['k', 'task:x']);
+  expect(keys('bot').sort()).toEqual(['done', 'task:x']);
+  expect(countOpen(rows)).toEqual({ keyboard: 2, bot: 1, other: 0, server: 0 });
+  const said = (key) =>
+    signs(
+      rows.find((r) => r.key === key && r.surface === 'keyboard'),
+      { days: 7 }
+    )
+      .map((s) => s.text)
+      .join();
+  expect(said('task:x')).toContain('«بات»');
+  expect(said('k')).not.toContain('هم دیده شده است');
+});
+
+test('a problem that came back on the bot is known on the keyboard line too', () => {
+  const fixed = { source: 'task', kind: 'task.x', key: 'task:x', decision: { state: 'fixed' } };
+  const rows = arrange([row(fixed), row({ ...fixed, surface: 'bot', came_back: true })]);
+  const keyboard = rows.find((r) => r.surface === 'keyboard');
+  expect(keyboard.back_anywhere).toBe(true);
+  expect(keyboard.state).toBe('fixed');
+  expect(
+    signs(keyboard, { days: 7 })
+      .map((s) => s.text)
+      .join()
+  ).toContain('برگشته');
+});
+
 test('server errors stay apart, and search ignores the half space', () => {
   const rows = arrange([
     row({ kind: 'offline_engine_load_failed', key: 'a' }),
-    row({ source: 'server', kind: 'server', title: 'ReadTimeout', key: 's' }),
+    row({ source: 'server', surface: 'server', kind: 'server', title: 'ReadTimeout', key: 's' }),
   ]);
   const pick = (options) =>
     filterRows(rows, { area: '', impact: '', query: '', ...options }).map((r) => r.key);
-  expect(pick({ side: 'users' })).toEqual(['a']);
-  expect(pick({ side: 'server' })).toEqual(['s']);
-  expect(pick({ side: 'users', query: 'دیکته ی آفلاین' })).toEqual(['a']);
+  expect(pick({ surface: 'keyboard' })).toEqual(['a']);
+  expect(pick({ surface: 'server' })).toEqual(['s']);
+  expect(pick({ surface: 'keyboard', query: 'دیکته ی آفلاین' })).toEqual(['a']);
 });
 
 test('an unknown name is still shown, with its raw text', () => {

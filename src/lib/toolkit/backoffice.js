@@ -178,10 +178,10 @@ export async function listProblems(days) {
   return data;
 }
 
-/** Who met one problem and its newest occurrences. Writes an audit row. */
-export async function getProblemPeople(key, days) {
+/** Who met one problem on one surface and its newest occurrences. Writes an audit row. */
+export async function getProblemPeople(key, days, surface) {
   const { data } = await toolkitClient.get(`${BASE}/problems/${seg(key)}/people`, {
-    params: { days },
+    params: { days, surface },
   });
   return data;
 }
