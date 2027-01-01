@@ -17,7 +17,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { paths } from 'src/routes/paths';
 import { useRouter, useSearchParams } from 'src/routes/hooks';
 
-import { listProblems, decideProblem, listWordMisses } from 'src/lib/toolkit/backoffice';
+import { listProblems, decideProblem } from 'src/lib/toolkit/backoffice';
 
 import { toast } from 'src/components/snackbar';
 
@@ -120,7 +120,8 @@ export function ProblemsView() {
     return answer;
   });
 
-  const words = useLoad(`words:${days}`, () => listWordMisses(days));
+  // The words are read, and the reading is logged, only when their part is open.
+  const [wordReads, setWordReads] = useState(0);
 
   const rows = useMemo(
     () =>
@@ -134,7 +135,11 @@ export function ProblemsView() {
   // In the address, so a reload or a shared link opens the same place. An old
   // link has only the problem: then its own surface is opened.
   const asked = params.get('in') ?? rows.find((row) => row.key === selectedKey)?.surface;
-  const surface = PLACES.some((option) => option.value === asked) ? asked : WORDS;
+  const surface = PLACES.some((option) => option.value === asked)
+    ? asked
+    : selectedKey
+      ? 'keyboard'
+      : WORDS;
   const openCounts = countOpen(rows);
   const ofSurface = rows.filter((row) => row.surface === surface);
   const areas = AREAS.filter(
@@ -220,8 +225,8 @@ export function ProblemsView() {
           </ToggleButtonGroup>
           <Button
             variant="outlined"
-            onClick={surface === WORDS ? words.reload : reload}
-            disabled={saving || (surface === WORDS ? words.loading : loading)}
+            onClick={surface === WORDS ? () => setWordReads((n) => n + 1) : reload}
+            disabled={saving || (surface !== WORDS && loading)}
           >
             به‌روزرسانی
           </Button>
@@ -279,7 +284,7 @@ export function ProblemsView() {
       </Stack>
 
       {surface === WORDS ? (
-        <KeyboardWords state={words} query={filters.query} />
+        <KeyboardWords days={days} reads={wordReads} query={filters.query} />
       ) : (
         <>
           <ApiErrorAlert error={error} onRetry={reload} />

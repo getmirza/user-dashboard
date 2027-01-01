@@ -11,6 +11,9 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import LinearProgress from '@mui/material/LinearProgress';
 
+import { listWordMisses } from 'src/lib/toolkit/backoffice';
+
+import { useLoad } from '../hooks';
 import { fmtNumber } from '../format';
 import { relativeTime } from './model';
 import { ApiErrorAlert } from '../components';
@@ -20,7 +23,7 @@ import { KINDS, viaLabel, changedPart, searchItems, restoreShare } from './words
 // What the person did, what we gave and what they ended up with. Said in the
 // same three places in every row, so the eye learns it once.
 
-function Said({ label, children, tone = 'text.primary', struck }) {
+function Said({ label, children, tone = 'text.primary' }) {
   return (
     <Box sx={{ minWidth: 110 }}>
       <Typography variant="caption" color="text.secondary" component="div">
@@ -32,9 +35,8 @@ function Said({ label, children, tone = 'text.primary', struck }) {
         dir="auto"
         sx={{
           color: tone,
-          textAlign: 'start',
+          textAlign: 'right',
           overflowWrap: 'anywhere',
-          ...(struck && { textDecoration: 'line-through' }),
         }}
       >
         {children || '—'}
@@ -78,7 +80,7 @@ function RestoredRow({ item }) {
         <Said label="کاربر زد و نگه داشت" tone="success.main">
           {item.typed}
         </Said>
-        <Said label="ما عوضش کردیم به" tone="error.main" struck>
+        <Said label="ما عوضش کردیم به" tone="error.main">
           {item.suggested}
         </Said>
       </Stack>
@@ -111,7 +113,7 @@ function NoOfferRow({ item }) {
     <Row
       facts={[
         ...groupFacts(item),
-        item.offered_at && `بالاخره بعد از ${fmtNumber(item.offered_at)} حرف آمد`,
+        item.offered_at && `آخرین بار بعد از ${fmtNumber(item.offered_at)} حرف آمد`,
       ]}
     >
       <Stack direction="row" gap={3} flexWrap="wrap">
@@ -186,7 +188,7 @@ function SwipeRow({ item }) {
           <Said label="کاربر می‌خواست" tone="success.main">
             {item.chosen}
           </Said>
-          <Said label="ما نوشتیم" tone="error.main" struck>
+          <Said label="ما نوشتیم" tone="error.main">
             {item.written}
           </Said>
           <Box>
@@ -249,8 +251,8 @@ const ROWS = {
 
 // ----------------------------------------------------------------------
 
-export function KeyboardWords({ state, query }) {
-  const { data, error, loading, reload } = state;
+export function KeyboardWords({ days, reads, query }) {
+  const { data, error, loading, reload } = useLoad(`${days}:${reads}`, () => listWordMisses(days));
   const [kind, setKind] = useState('restored');
   const KindRow = ROWS[kind];
   const items = data ? searchItems(data.kinds[kind].items, query) : [];
@@ -288,6 +290,12 @@ export function KeyboardWords({ state, query }) {
       {waiting && (
         <Alert severity="info">
           این مورد هنوز ضبط نمی‌شود. با نسخه‌ی تازه‌ی کیبورد شروع می‌شود.
+        </Alert>
+      )}
+      {data?.kinds[kind].truncated && (
+        <Alert severity="warning">
+          فهرست کامل نیست؛ فقط {fmtNumber(data.kinds[kind].items.length)} ردیف اول آمده و جست‌وجو هم
+          فقط در همین‌هاست. بازه را کوتاه‌تر کن.
         </Alert>
       )}
       {items.length > 0 && (
