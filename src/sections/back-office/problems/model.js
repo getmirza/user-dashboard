@@ -23,7 +23,7 @@ export const DECISIONS = [
 
 /** Where the problem was met. Keyboard and bot never share a line or a number. */
 export const SURFACES = [
-  { value: 'keyboard', label: 'کیبورد' },
+  { value: 'keyboard', label: 'خطاهای کیبورد' },
   { value: 'bot', label: 'بات' },
   { value: 'other', label: 'قلم و بقیه' },
   { value: 'server', label: 'سرورهای مشترک' },
