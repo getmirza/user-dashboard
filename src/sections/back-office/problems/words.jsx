@@ -32,14 +32,12 @@ function Said({ label, children, tone = 'text.primary' }) {
       <Typography
         variant="subtitle1"
         component="div"
-        dir="auto"
         sx={{
           color: tone,
-          textAlign: 'right',
           overflowWrap: 'anywhere',
         }}
       >
-        {children || '—'}
+        <bdi>{children || '—'}</bdi>
       </Typography>
     </Box>
   );
