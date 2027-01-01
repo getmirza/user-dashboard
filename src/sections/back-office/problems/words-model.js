@@ -12,7 +12,7 @@ export const KINDS = [
   },
   {
     value: 'never',
-    label: 'پیشنهاد ندادیم',
+    label: 'پیشنهادی ندادیم',
     hint: 'کلمه‌ی کوتاه (کمتر از ۵ حرف) که تا آخر در پیشنهادها نیامد.',
   },
   {
@@ -22,12 +22,12 @@ export const KINDS = [
   },
   {
     value: 'voice',
-    label: 'از صدا به دکمه رفت',
+    label: 'از صدا رفت سراغ دکمه‌ها',
     hint: 'کاربر بعد از حرف‌زدن، متن ما را با دکمه‌ها عوض کرد یا چیزی از صدا درنیامده بود.',
   },
   {
     value: 'late',
-    label: '۵ حرف زد و نیامد',
+    label: 'کلمه را تا آخر تایپ کرد',
     hint: 'کاربر ۵ حرف یا بیشتر زد و کلمه‌اش هنوز در پیشنهادها نبود.',
   },
 ];
@@ -38,6 +38,27 @@ const VIA = {
   typed: 'با دکمه نوشت',
 };
 export const viaLabel = (via) => VIA[via] ?? via;
+
+// What «چند بار» and «از چند تا» count for a kind. A kind that is not here is not
+// counted by the released keyboards: the page says so and never shows a zero.
+export const COUNTED = {
+  restored: { missed: 'اصلاح برگردانده‌شده', of: 'اصلاح خودکار' },
+  swipe: { missed: 'سوایپی که کاربر دوباره زد، با دکمه نوشت یا از پیشنهادها عوض کرد', of: 'سوایپ' },
+  voice: {
+    missed: 'دیکته‌ای که نشد، لغو شد یا متنش فوری پاک شد و کاربر تا ۵ ثانیه بعد با دکمه نوشت',
+    of: 'دیکته',
+  },
+};
+
+const FEW = 30;
+
+/** «۱۹٪», or null when there was nothing to fall short of. */
+export function shareOf({ missed, of }) {
+  return of ? `${fmtNumber((missed / of) * 100, 0)}٪` : null;
+}
+
+/** A share of a handful of tries says little; the page marks it. */
+export const isFew = ({ of }) => of > 0 && of < FEW;
 
 /** «۳۵ اصلاح از ۹۷۰» as a share, or null when nothing was corrected. */
 export function restoreShare({ corrections, kinds }) {

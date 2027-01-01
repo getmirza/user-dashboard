@@ -184,6 +184,12 @@ export async function listWordMisses(days) {
   return data;
 }
 
+/** How often the keyboard fell short, by week and released version. Writes an audit row. */
+export async function listShortfalls(days) {
+  const { data } = await toolkitClient.get(`${BASE}/problems/shortfalls`, { params: { days } });
+  return data;
+}
+
 /** Who met one problem on one surface and its newest occurrences. Writes an audit row. */
 export async function getProblemPeople(key, days, surface) {
   const { data } = await toolkitClient.get(`${BASE}/problems/${seg(key)}/people`, {
