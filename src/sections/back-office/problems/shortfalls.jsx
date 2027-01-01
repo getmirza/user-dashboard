@@ -12,14 +12,15 @@ import TableHead from '@mui/material/TableHead';
 import Typography from '@mui/material/Typography';
 import TableContainer from '@mui/material/TableContainer';
 
-import { fDate } from 'src/utils/format-time';
-
 import { fmtNumber } from '../format';
 import { KINDS, isFew, COUNTED, shareOf } from './words-model';
 
 // ----------------------------------------------------------------------
 // How often the keyboard fell short, out of how many tries. Released versions of
 // signed-in people only; the sums carry no text and no phone id.
+
+const SATURDAY = { day: 'numeric', month: 'long', timeZone: 'Asia/Tehran' };
+const fmtWeek = (start) => new Date(start).toLocaleDateString('fa-IR', SATURDAY);
 
 function Share({ row }) {
   const share = shareOf(row);
@@ -31,7 +32,14 @@ function Share({ row }) {
       </Box>
       <Box
         aria-hidden
-        sx={{ width: 72, height: 8, borderRadius: 1, bgcolor: 'action.hover', overflow: 'hidden' }}
+        sx={{
+          width: 72,
+          height: 8,
+          borderRadius: 1,
+          overflow: 'hidden',
+          bgcolor: 'action.hover',
+          display: { xs: 'none', sm: 'block' },
+        }}
       >
         <Box
           sx={{
@@ -83,7 +91,8 @@ const Frame = ({ children, label }) => (
 );
 
 /** The five kinds side by side; a kind nobody counts says so. */
-export function Overview({ kinds, selected, onSelect }) {
+export function Overview({ kinds, days, began, selected, onSelect }) {
+  const short = began && Date.now() - new Date(began) < days * 86_400_000;
   return (
     <Stack spacing={1}>
       <Frame label="کم‌آوردن‌های کیبورد در این بازه">
@@ -108,6 +117,7 @@ export function Overview({ kinds, selected, onSelect }) {
         </TableBody>
       </Frame>
       <Typography variant="caption" color="text.secondary">
+        {short && `شمارش از ${fmtWeek(began)} شروع شده است، پس این بازه کامل نیست. `}
         فقط نسخه‌های منتشرشده و کاربران واردشده. تعداد دقیق گوشی معلوم نیست، چون شمارش‌ها شناسه‌ی
         گوشی ندارند؛ «مدل گوشی» کمترین تعداد ممکن است. «نشست» یعنی یک بار بازشدن کیبورد در یک کادر.
       </Typography>
@@ -115,14 +125,12 @@ export function Overview({ kinds, selected, onSelect }) {
   );
 }
 
-function SwipeParts({ parts }) {
-  return (
-    <Typography variant="body2">
-      {fmtNumber(parts.swipe_retry)} بار دوباره سوایپ کرد و {fmtNumber(parts.swipe_manual)} بار با
-      دکمه نوشت. فقط اگر تا ۵ ثانیه بعد از سوایپِ ناموفق یا پاک‌شده باشد شمرده می‌شود.
-    </Typography>
-  );
-}
+const NOTES = {
+  swipe: ({ swipe_retry: again, swipe_manual: keys, swipe_corrected: picked }) =>
+    `${fmtNumber(again)} بار دوباره سوایپ کرد، ${fmtNumber(keys)} بار با دکمه نوشت و ${fmtNumber(picked)} بار پیشنهاد دیگری برداشت. دو مورد اول فقط تا ۵ ثانیه بعد از سوایپِ ناموفق یا پاک‌شده شمرده می‌شوند.`,
+  voice: () =>
+    'اگر کاربر دیکته‌ی موفق را بعداً با دکمه اصلاح کند یا ادامه‌اش را تایپ کند، اینجا شمرده نمی‌شود. عدد واقعی احتمالاً بیشتر است.',
+};
 
 /** One kind over the weeks and over the released versions. */
 export function KindCounts({ kind, counts }) {
@@ -132,8 +140,8 @@ export function KindCounts({ kind, counts }) {
       <Typography variant="body2">
         «چند بار»: {missed}. «از چند تا»: همه‌ی موردهای «{of}».
       </Typography>
-      {kind === 'swipe' && <SwipeParts parts={counts.total.parts} />}
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' } }}>
+      {NOTES[kind] && <Typography variant="body2">{NOTES[kind](counts.total.parts)}</Typography>}
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' } }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="subtitle2" component="h3" sx={{ mb: 1 }}>
             هفته به هفته
@@ -144,7 +152,7 @@ export function KindCounts({ kind, counts }) {
               {counts.weeks.map((week) => (
                 <TableRow key={week.start}>
                   <TableCell component="th" scope="row" sx={{ whiteSpace: 'nowrap' }}>
-                    {fDate(week.start)}
+                    {fmtWeek(week.start)}
                     {week.partial && (
                       <Typography variant="caption" color="text.secondary" component="div">
                         هفته‌ی ناقص

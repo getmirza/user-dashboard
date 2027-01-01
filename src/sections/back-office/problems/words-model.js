@@ -43,8 +43,11 @@ export const viaLabel = (via) => VIA[via] ?? via;
 // counted by the released keyboards: the page says so and never shows a zero.
 export const COUNTED = {
   restored: { missed: 'اصلاح برگردانده‌شده', of: 'اصلاح خودکار' },
-  swipe: { missed: 'سوایپِ دوباره یا تایپ به‌جای سوایپ', of: 'سوایپ' },
-  voice: { missed: 'دیکته‌ای که کاربر بعدش سراغ دکمه‌ها رفت', of: 'دیکته' },
+  swipe: { missed: 'سوایپی که کاربر دوباره زد، با دکمه نوشت یا از پیشنهادها عوض کرد', of: 'سوایپ' },
+  voice: {
+    missed: 'دیکته‌ای که نشد، لغو شد یا متنش فوری پاک شد و کاربر تا ۵ ثانیه بعد با دکمه نوشت',
+    of: 'دیکته',
+  },
 };
 
 const FEW = 30;

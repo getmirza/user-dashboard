@@ -264,7 +264,7 @@ export function KeyboardWords({ days, reads, query }) {
     <Stack spacing={2}>
       <ApiErrorAlert error={counted.error} onRetry={counted.reload} />
       {counted.loading && <LinearProgress aria-label="در حال خواندن شمارش‌ها" />}
-      {counted.data && <Overview kinds={counted.data.kinds} selected={kind} onSelect={setKind} />}
+      {counted.data && <Overview {...counted.data} selected={kind} onSelect={setKind} />}
 
       <Tabs
         value={kind}
