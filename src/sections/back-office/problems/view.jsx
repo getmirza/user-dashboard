@@ -47,7 +47,7 @@ import {
 
 // The keyboard's words are not errors: nothing failed, yet the person was not served.
 const WORDS = 'words';
-const PLACES = [{ value: WORDS, label: 'کلمه‌های کیبورد' }, ...SURFACES];
+const PLACES = [{ value: WORDS, label: 'کم‌آوردن‌های کیبورد' }, ...SURFACES];
 
 const NO_FILTERS = { area: '', impact: '', query: '' };
 
@@ -98,7 +98,7 @@ function SyncNotice({ sync }) {
 
 const subtitleOf = (surface, people) =>
   surface === WORDS
-    ? 'کیبورد کجا کار کاربر را راه نینداخت: چه زد، ما چه دادیم، آخرش چه نوشت. معلوم نیست مال کدام کاربر است.'
+    ? 'کیبورد کجا کم آورد؟ هر جا کاربر خودش مجبور شد کار ما را کامل یا درست کند. معلوم نیست مال کدام کاربر است.'
     : surface === 'server'
       ? 'خطاهای سرورهایی که همه‌ی برنامه‌ها از آن‌ها استفاده می‌کنند. معلوم نیست به کدام کاربر خورده است.'
       : `${surfaceLabel(surface)}: ${fmtNumber(people)} نفر در این بازه دست‌کم یک خطا داشته‌اند. مشکلی که افراد بیشتری را گرفته بالاتر است.`;

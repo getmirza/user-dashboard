@@ -1,6 +1,14 @@
 import { test, expect } from 'bun:test';
 
-import { KINDS, changedPart, searchItems, restoreShare } from './words-model';
+import {
+  KINDS,
+  isFew,
+  COUNTED,
+  shareOf,
+  changedPart,
+  searchItems,
+  restoreShare,
+} from './words-model';
 
 test('the five cases the owner asked for, one tab each', () => {
   expect(KINDS.map((kind) => kind.value)).toEqual(['restored', 'never', 'swipe', 'voice', 'late']);
@@ -30,4 +38,18 @@ test('only the changed words of a dictation are marked', () => {
     before: ['سلام', '', ''],
     after: ['سلام', '', ''],
   });
+});
+
+test('a share needs something to be a share of', () => {
+  expect(shareOf({ missed: 113, of: 589 })).toBe('۱۹٪');
+  expect(shareOf({ missed: 0, of: 40 })).toBe('۰٪');
+  expect(shareOf({ missed: 0, of: 0 })).toBe(null);
+  expect([isFew({ of: 29 }), isFew({ of: 30 }), isFew({ of: 0 })]).toEqual([true, false, false]);
+});
+
+test('words never offered are not counted yet by the released keyboards', () => {
+  expect(KINDS.filter((kind) => !COUNTED[kind.value]).map((kind) => kind.value)).toEqual([
+    'never',
+    'late',
+  ]);
 });

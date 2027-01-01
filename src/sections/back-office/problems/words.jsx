@@ -11,12 +11,13 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import LinearProgress from '@mui/material/LinearProgress';
 
-import { listWordMisses } from 'src/lib/toolkit/backoffice';
+import { listShortfalls, listWordMisses } from 'src/lib/toolkit/backoffice';
 
 import { useLoad } from '../hooks';
 import { fmtNumber } from '../format';
 import { relativeTime } from './model';
 import { ApiErrorAlert } from '../components';
+import { Overview, KindCounts } from './shortfalls';
 import { KINDS, viaLabel, changedPart, searchItems, restoreShare } from './words-model';
 
 // ----------------------------------------------------------------------
@@ -251,6 +252,7 @@ const ROWS = {
 
 export function KeyboardWords({ days, reads, query }) {
   const { data, error, loading, reload } = useLoad(`${days}:${reads}`, () => listWordMisses(days));
+  const counted = useLoad(`shortfalls:${days}:${reads}`, () => listShortfalls(days));
   const [kind, setKind] = useState('restored');
   const KindRow = ROWS[kind];
   const items = data ? searchItems(data.kinds[kind].items, query) : [];
@@ -260,34 +262,42 @@ export function KeyboardWords({ days, reads, query }) {
 
   return (
     <Stack spacing={2}>
+      <ApiErrorAlert error={counted.error} onRetry={counted.reload} />
+      {counted.loading && <LinearProgress aria-label="در حال خواندن شمارش‌ها" />}
+      {counted.data && <Overview kinds={counted.data.kinds} selected={kind} onSelect={setKind} />}
+
       <Tabs
         value={kind}
         onChange={(_, value) => setKind(value)}
         variant="scrollable"
-        aria-label="کیبورد کجا کار را راه نینداخت"
+        aria-label="کیبورد کجا کم آورد"
       >
         {KINDS.map((option) => (
-          <Tab
-            key={option.value}
-            value={option.value}
-            label={
-              data && (data.recording || option.value === 'restored')
-                ? `${option.label} (${fmtNumber(data.kinds[option.value].count)})`
-                : option.label
-            }
-          />
+          <Tab key={option.value} value={option.value} label={option.label} />
         ))}
       </Tabs>
 
       <Typography variant="body2" color="text.secondary">
-        {KINDS.find((option) => option.value === kind).hint} {share}
+        {KINDS.find((option) => option.value === kind).hint}
       </Typography>
+      {counted.data?.kinds[kind] && <KindCounts kind={kind} counts={counted.data.kinds[kind]} />}
+
+      <Typography variant="h6" component="h2">
+        خود کلمه‌ها
+        {data && !waiting && ` (${fmtNumber(data.kinds[kind].count)})`}
+      </Typography>
+      {share && (
+        <Typography variant="body2" color="text.secondary">
+          {share} این فهرست نسخه‌های آزمایشی و کاربران واردنشده را هم دارد؛ برای همین با شمارش بالا
+          فرق می‌کند.
+        </Typography>
+      )}
 
       <ApiErrorAlert error={error} onRetry={reload} />
       {loading && <LinearProgress aria-label="در حال خواندن کلمه‌ها" />}
       {waiting && (
         <Alert severity="info">
-          این مورد هنوز ضبط نمی‌شود. با نسخه‌ی تازه‌ی کیبورد شروع می‌شود.
+          متن و کلمه‌های این مورد هنوز ضبط نمی‌شود. با نسخه‌ی تازه‌ی کیبورد شروع می‌شود.
         </Alert>
       )}
       {data?.kinds[kind].truncated && (
