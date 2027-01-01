@@ -1,0 +1,33 @@
+import { test, expect } from 'bun:test';
+
+import { KINDS, changedPart, searchItems, restoreShare } from './words-model';
+
+test('the five cases the owner asked for, one tab each', () => {
+  expect(KINDS.map((kind) => kind.value)).toEqual(['restored', 'never', 'swipe', 'voice', 'late']);
+});
+
+test('share of corrections taken back', () => {
+  const data = (count, all) => ({ corrections: { count: all }, kinds: { restored: { count } } });
+  expect(restoreShare(data(35, 970))).toContain('۴ تا');
+  expect(restoreShare(data(0, 0))).toBe(null);
+});
+
+test('search ignores half-space and Arabic letters', () => {
+  const items = [{ typed: 'می‌خواهم', suggested: 'x' }, { word: 'کتاب' }];
+  expect(searchItems(items, 'مي خوا')).toEqual([items[0]]);
+  expect(searchItems(items, 'كتاب')).toEqual([items[1]]);
+  expect(searchItems(items, ' ')).toBe(items);
+});
+
+test('only the changed words of a dictation are marked', () => {
+  expect(changedPart('من فردا می‌آیم خانه', 'من فردا می‌رسم خانه')).toEqual({
+    before: ['من فردا ', 'می‌آیم', ' خانه'],
+    after: ['من فردا ', 'می‌رسم', ' خانه'],
+  });
+  expect(changedPart('', 'سلام').after.join('')).toBe('سلام');
+  expect(changedPart('سلام سلام', 'سلام').after.join('')).toBe('سلام');
+  expect(changedPart('سلام', 'سلام')).toEqual({
+    before: ['سلام', '', ''],
+    after: ['سلام', '', ''],
+  });
+});

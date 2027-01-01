@@ -24,6 +24,7 @@ import { toast } from 'src/components/snackbar';
 import { useLoad } from '../hooks';
 import { ProblemList } from './list';
 import { fmtNumber } from '../format';
+import { KeyboardWords } from './words';
 import { ProblemDrawer } from './detail';
 import { BackOfficeShell } from '../shell';
 import { AREAS, IMPACTS } from './catalog';
@@ -43,6 +44,10 @@ import {
 } from './model';
 
 // ----------------------------------------------------------------------
+
+// The keyboard's words are not errors: nothing failed, yet the person was not served.
+const WORDS = 'words';
+const PLACES = [{ value: WORDS, label: 'کلمه‌های کیبورد' }, ...SURFACES];
 
 const NO_FILTERS = { area: '', impact: '', query: '' };
 
@@ -92,9 +97,11 @@ function SyncNotice({ sync }) {
 }
 
 const subtitleOf = (surface, people) =>
-  surface === 'server'
-    ? 'خطاهای سرورهایی که همه‌ی برنامه‌ها از آن‌ها استفاده می‌کنند. معلوم نیست به کدام کاربر خورده است.'
-    : `${surfaceLabel(surface)}: ${fmtNumber(people)} نفر در این بازه دست‌کم یک خطا داشته‌اند. مشکلی که افراد بیشتری را گرفته بالاتر است.`;
+  surface === WORDS
+    ? 'کیبورد کجا کار کاربر را راه نینداخت: چه زد، ما چه دادیم، آخرش چه نوشت. معلوم نیست مال کدام کاربر است.'
+    : surface === 'server'
+      ? 'خطاهای سرورهایی که همه‌ی برنامه‌ها از آن‌ها استفاده می‌کنند. معلوم نیست به کدام کاربر خورده است.'
+      : `${surfaceLabel(surface)}: ${fmtNumber(people)} نفر در این بازه دست‌کم یک خطا داشته‌اند. مشکلی که افراد بیشتری را گرفته بالاتر است.`;
 
 export function ProblemsView() {
   const router = useRouter();
@@ -113,6 +120,9 @@ export function ProblemsView() {
     return answer;
   });
 
+  // The words are read, and the reading is logged, only when their part is open.
+  const [wordReads, setWordReads] = useState(0);
+
   const rows = useMemo(
     () =>
       arrange(
@@ -125,7 +135,11 @@ export function ProblemsView() {
   // In the address, so a reload or a shared link opens the same place. An old
   // link has only the problem: then its own surface is opened.
   const asked = params.get('in') ?? rows.find((row) => row.key === selectedKey)?.surface;
-  const surface = SURFACES.some((option) => option.value === asked) ? asked : 'keyboard';
+  const surface = PLACES.some((option) => option.value === asked)
+    ? asked
+    : selectedKey
+      ? 'keyboard'
+      : WORDS;
   const openCounts = countOpen(rows);
   const ofSurface = rows.filter((row) => row.surface === surface);
   const areas = AREAS.filter(
@@ -192,7 +206,7 @@ export function ProblemsView() {
   return (
     <BackOfficeShell
       title="مشکلات کاربران"
-      subtitle={data ? subtitleOf(surface, data.people[surface]) : null}
+      subtitle={surface === WORDS || data ? subtitleOf(surface, data?.people[surface]) : null}
       actions={
         <Stack direction="row" gap={1} alignItems="center">
           <ToggleButtonGroup
@@ -209,7 +223,11 @@ export function ProblemsView() {
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
-          <Button variant="outlined" onClick={reload} disabled={loading || saving}>
+          <Button
+            variant="outlined"
+            onClick={surface === WORDS ? () => setWordReads((n) => n + 1) : reload}
+            disabled={saving || (surface !== WORDS && loading)}
+          >
             به‌روزرسانی
           </Button>
         </Stack>
@@ -227,13 +245,15 @@ export function ProblemsView() {
           }}
           aria-label="مشکلات کجا"
         >
-          {SURFACES.map((option) => (
+          {PLACES.map((option) => (
             <ToggleButton key={option.value} value={option.value} sx={{ px: 1.5 }}>
-              {data ? `${option.label} (${fmtNumber(openCounts[option.value])})` : option.label}
+              {data && option.value !== WORDS
+                ? `${option.label} (${fmtNumber(openCounts[option.value])})`
+                : option.label}
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
-        {surface !== 'server' && (
+        {surface !== 'server' && surface !== WORDS && (
           <>
             <FilterSelect
               label="بخش"
@@ -263,45 +283,52 @@ export function ProblemsView() {
         )}
       </Stack>
 
-      <ApiErrorAlert error={error} onRetry={reload} />
-      {data && <SyncNotice sync={data.sync} />}
-      {data?.truncated && (
-        <Alert severity="warning">
-          گزارش‌های قدیمی‌ترِ این بازه کامل خوانده نشده‌اند. عددها ممکن است کمتر از واقعیت باشند.
-        </Alert>
-      )}
+      {surface === WORDS ? (
+        <KeyboardWords days={days} reads={wordReads} query={filters.query} />
+      ) : (
+        <>
+          <ApiErrorAlert error={error} onRetry={reload} />
+          {data && <SyncNotice sync={data.sync} />}
+          {data?.truncated && (
+            <Alert severity="warning">
+              گزارش‌های قدیمی‌ترِ این بازه کامل خوانده نشده‌اند. عددها ممکن است کمتر از واقعیت
+              باشند.
+            </Alert>
+          )}
 
-      <Tabs
-        value={tab}
-        onChange={(_, value) => setTab(value)}
-        variant="scrollable"
-        aria-label="وضعیت تصمیم"
-      >
-        {STATES.map((state) => (
-          <Tab
-            key={state.value}
-            value={state.value}
-            label={data ? `${state.label} (${fmtNumber(counts[state.value])})` : state.label}
+          <Tabs
+            value={tab}
+            onChange={(_, value) => setTab(value)}
+            variant="scrollable"
+            aria-label="وضعیت تصمیم"
+          >
+            {STATES.map((state) => (
+              <Tab
+                key={state.value}
+                value={state.value}
+                label={data ? `${state.label} (${fmtNumber(counts[state.value])})` : state.label}
+              />
+            ))}
+          </Tabs>
+
+          {loading && <LinearProgress aria-label="در حال خواندن خطاها" />}
+          {shown.length > 0 && <ProblemList rows={shown} selectedKey={selectedKey} onOpen={open} />}
+          {data && !shown.length && (
+            <Typography color="text.secondary" sx={{ py: 6, textAlign: 'center' }}>
+              {filtered ? 'با این فیلتر چیزی پیدا نشد.' : EMPTY[tab]}
+            </Typography>
+          )}
+
+          <ProblemDrawer
+            row={selected}
+            days={data?.days ?? days}
+            // A list being read would bring back the state from before the decision.
+            saving={saving || loading}
+            onDecide={decide}
+            onClose={() => open(null)}
           />
-        ))}
-      </Tabs>
-
-      {loading && <LinearProgress aria-label="در حال خواندن خطاها" />}
-      {shown.length > 0 && <ProblemList rows={shown} selectedKey={selectedKey} onOpen={open} />}
-      {data && !shown.length && (
-        <Typography color="text.secondary" sx={{ py: 6, textAlign: 'center' }}>
-          {filtered ? 'با این فیلتر چیزی پیدا نشد.' : EMPTY[tab]}
-        </Typography>
+        </>
       )}
-
-      <ProblemDrawer
-        row={selected}
-        days={data?.days ?? days}
-        // A list being read would bring back the state from before the decision.
-        saving={saving || loading}
-        onDecide={decide}
-        onClose={() => open(null)}
-      />
     </BackOfficeShell>
   );
 }

@@ -178,6 +178,12 @@ export async function listProblems(days) {
   return data;
 }
 
+/** Words the person changed or the keyboard did not offer. Writes an audit row. */
+export async function listWordMisses(days) {
+  const { data } = await toolkitClient.get(`${BASE}/problems/words`, { params: { days } });
+  return data;
+}
+
 /** Who met one problem on one surface and its newest occurrences. Writes an audit row. */
 export async function getProblemPeople(key, days, surface) {
   const { data } = await toolkitClient.get(`${BASE}/problems/${seg(key)}/people`, {
